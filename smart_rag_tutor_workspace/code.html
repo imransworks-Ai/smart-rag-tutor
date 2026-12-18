@@ -1,0 +1,890 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart RAG Tutor — Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Three-Panel Notebook-Style Workspace (min-h-screen per layout rule) -->
+  <div class="min-h-[1024px] flex bg-surface text-on-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile/Tablet Drawer Backdrop -->
+    <div id="drawer-backdrop" hidden onclick="closeDrawers()" class="fixed inset-0 z-30 bg-surface/80 lg:hidden" aria-hidden="true"></div>
+
+    <!-- LEFT SIDEBAR: Textbook and Chat Navigation (272px) -->
+    <aside id="left-sidebar" class="hidden lg:flex fixed inset-y-0 left-0 z-40 lg:static w-[272px] shrink-0 bg-panel-primary border-r border-border-subtle flex-col justify-between overflow-y-auto">
+      <div class="p-panel-pad flex flex-col gap-5">
+
+        <!-- Brand & Selected Textbook Identity -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-border-subtle">
+          <div class="flex items-center justify-between gap-2">
+            <a href="../textbook-library/TextbookLibrary.html" class="flex items-center gap-2.5 w-fit rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+              </div>
+              <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">Smart RAG Tutor</span>
+            </a>
+            <button type="button" onclick="closeDrawers()" aria-label="Close textbook navigation" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="p-3 rounded-md bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
+            <div class="w-8 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storage</span>
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Active Textbook</span>
+              <span id="sidebar-active-book" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Database Management Systems</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Textbooks Navigation Area -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">My Textbooks</h2>
+            <a href="../textbook-library/TextbookLibrary.html" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">All books</a>
+          </div>
+
+          <nav aria-label="My Textbooks" class="flex flex-col gap-1.5">
+            <button type="button" onclick="selectBook(this, &#39;Database Management Systems&#39;, &#39;768 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">menu_book</span>
+              <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Database Management Systems</span>
+            </button>
+
+            <button type="button" onclick="selectBook(this, &#39;Calculus and Analytical Geometry&#39;, &#39;1,120 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">menu_book</span>
+              <span class="font-label text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Calculus and Analytical Geometry</span>
+            </button>
+
+            <button type="button" onclick="selectBook(this, &#39;Operating Systems Concepts&#39;, &#39;976 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">menu_book</span>
+              <span class="font-label text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Operating Systems Concepts</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Recent Conversations Section -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-border-subtle">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Recent Conversations</h2>
+            <button type="button" onclick="setChatView(&#39;empty&#39;)" title="New conversation" aria-label="Start new conversation" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <nav aria-label="Recent Conversations" class="flex flex-col gap-1">
+            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Normalization &amp; 3NF</span>
+            </button>
+
+            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">ACID Transactions &amp; Locking</span>
+            </button>
+
+            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">B+ Tree Indexing Basics</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Minimal Student Account Footer -->
+      <div class="p-panel-pad border-t border-border-subtle flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0" aria-hidden="true">AS</div>
+          <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Aarav Sharma</span>
+        </div>
+        <a href="../textbook-library/TextbookLibrary.html" aria-label="Return to library" title="Return to library" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">grid_view</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- CENTRAL PANEL: AI Textbook Conversation (Dominant Space) -->
+    <main class="flex-1 min-w-0 bg-surface flex flex-col">
+
+      <!-- Central Header -->
+      <header class="h-14 shrink-0 px-4 sm:px-6 border-b border-border-subtle bg-surface flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" onclick="toggleDrawer(&#39;left&#39;)" aria-label="Open textbook navigation" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          </button>
+          <h1 id="center-book-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Database Management Systems</h1>
+          <span id="center-book-pages" class="hidden sm:inline-block font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">768 pages</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Ready</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md shrink-0 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
+            <span class="hidden sm:inline" data-design-text-token="label-md">Download Conversation as PDF</span>
+            <span class="sm:hidden" data-design-text-token="label-md">Export PDF</span>
+          </button>
+          <button type="button" onclick="toggleDrawer(&#39;right&#39;)" aria-label="Open study tools" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">quiz</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Conversation Area -->
+      <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+        <div class="max-w-3xl mx-auto flex flex-col gap-6">
+
+          <!-- Prototype Interaction State Previewer -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">AI Textbook Conversation</span>
+            <div class="flex flex-wrap items-center gap-1 p-0.5 rounded-full bg-panel-primary border border-border-subtle" role="group" aria-label="Chat interaction states">
+              <button type="button" onclick="setChatView(&#39;active&#39;, this)" class="view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Active Chat</button>
+              <button type="button" onclick="setChatView(&#39;empty&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Empty</button>
+              <button type="button" onclick="setChatView(&#39;thinking&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Thinking</button>
+              <button type="button" onclick="setChatView(&#39;insufficient&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">No Evidence</button>
+            </div>
+          </div>
+
+          <!-- STATE 1: EMPTY CHAT STATE -->
+          <section id="chat-empty-state" hidden class="py-12 flex flex-col items-center text-center gap-6">
+            <div class="w-12 h-12 rounded-lg bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[26px]" aria-hidden="true">auto_stories</span>
+            </div>
+            <div class="max-w-md flex flex-col gap-2">
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Ask anything about your textbook.</h2>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Your AI tutor uses the content of this book to answer your questions.
+              </p>
+            </div>
+            <div class="w-full max-w-lg flex flex-col gap-2.5">
+              <button type="button" onclick="useSuggestion(&#39;Explain the main concept of Chapter 1.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain the main concept of Chapter 1.</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" onclick="useSuggestion(&#39;Give me a short answer about normalization.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Give me a short answer about normalization.</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" onclick="useSuggestion(&#39;Explain an exercise question from this book.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain an exercise question from this book.</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- STATE 2: ACTIVE CONVERSATION STREAM -->
+          <div id="chat-active-stream" class="flex flex-col gap-6">
+
+            <!-- Student Message 1 -->
+            <div class="flex justify-end">
+              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
+                <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                  Can you explain Third Normal Form (3NF) with a simple SQL table example?
+                </p>
+              </div>
+            </div>
+
+            <!-- AI Response 1 (Supports Headings, Lists, Math Expression, Code Snippet, Multiple Citations) -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
+              <header class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smart_toy</span>
+                  </span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Long Answer</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">10:04 AM</span>
+              </header>
+
+              <div class="flex flex-col gap-3 font-body text-body-md text-on-surface text-pretty">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">What is Third Normal Form (3NF)?</h3>
+                <p data-design-text-token="body-md">
+                  A relation is in <strong>3NF</strong> when it is already in Second Normal Form (2NF) and has no <em>transitive dependencies</em>—meaning non-key columns depend only on the primary key, not on another non-key column.
+                </p>
+
+                <!-- Mathematical Expression -->
+                <div class="px-3.5 py-2.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-primary-container">
+                  R(StudentID, DeptID, DeptName) : StudentID → DeptID, DeptID → DeptName
+                </div>
+
+                <ol class="list-decimal pl-5 flex flex-col gap-1.5 text-on-surface-variant">
+                  <li data-design-text-token="body-md"><strong class="text-on-surface">Problem:</strong> <code class="font-mono text-mono-sm text-on-surface">DeptName</code> depends on <code class="font-mono text-mono-sm text-on-surface">DeptID</code> rather than directly on <code class="font-mono text-mono-sm text-on-surface">StudentID</code>.</li>
+                  <li data-design-text-token="body-md"><strong class="text-on-surface">Fix:</strong> Split the table into two clean relations so each fact is stored once.</li>
+                </ol>
+
+                <!-- Code Snippet -->
+                <pre class="p-3.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-surface overflow-x-auto"><code>CREATE TABLE Departments (DeptID INT PRIMARY KEY, DeptName TEXT);
+CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departments);</code></pre>
+              </div>
+
+              <!-- Multiple Source Reference Chips -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 3 · Page 85&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
+                  <span data-design-text-token="mono-sm">Source: Chapter 3 · Page 85</span>
+                </button>
+                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Pages 112–114&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
+                  <span data-design-text-token="mono-sm">Source: Chapter 4 · Pages 112–114</span>
+                </button>
+              </div>
+
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;What is Third Normal Form (3NF)?&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
+                    <span data-design-text-token="label-md">Download Answer as PDF</span>
+                  </button>
+                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                    <span data-design-text-token="label-md">Copy</span>
+                  </button>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Follow-up Student Message -->
+            <div class="flex justify-end">
+              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
+                <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                  Give me a quick takeaway for when to use 3NF vs denormalization.
+                </p>
+              </div>
+            </div>
+
+            <!-- AI Follow-up Response (Short Answer) -->
+            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smart_toy</span>
+                  </span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Short Answer</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">10:06 AM</span>
+              </header>
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Use <strong>3NF</strong> by default to prevent duplicate data and update errors. Only denormalize specific read-heavy reporting tables when query speed matters more than write consistency.
+              </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Page 118&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
+                  <span data-design-text-token="mono-sm">Source: Chapter 4 · Page 118</span>
+                </button>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;3NF vs Denormalization Takeaway&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
+                    <span data-design-text-token="label-md">Download Answer as PDF</span>
+                  </button>
+                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                    <span data-design-text-token="label-md">Copy</span>
+                  </button>
+                </div>
+              </footer>
+            </article>
+          </div>
+
+          <!-- STATE 3: AI THINKING / LOADING -->
+          <div id="chat-loading-state" hidden class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">autorenew</span>
+              </span>
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Searching Database Management Systems...</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="h-3 w-3/4 rounded bg-card"></div>
+              <div class="h-3 w-1/2 rounded bg-card"></div>
+            </div>
+          </div>
+
+          <!-- STATE 4: INSUFFICIENT EVIDENCE -->
+          <div id="chat-insufficient-state" hidden class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
+                <p class="font-body text-body-md" data-design-text-token="body-md">What is the exact release date of PostgreSQL 18?</p>
+              </div>
+            </div>
+            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+              <div class="flex flex-col gap-1">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Insufficient Textbook Evidence</span>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  I couldn&#39;t find sufficient supporting information for this question in the selected textbook.
+                </p>
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Fixed Bottom Chat Composer & Answer Length Selector -->
+      <div class="shrink-0 px-6 pb-5 pt-3 border-t border-border-subtle bg-surface">
+        <div class="max-w-3xl mx-auto flex flex-col gap-2.5">
+
+          <!-- Answer Length Selector with Descriptions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="inline-flex items-center p-0.5 rounded-full bg-panel-primary border border-border-subtle w-fit" role="group" aria-label="Answer length">
+              <button type="button" id="mode-short" onclick="setAnswerMode(&#39;short&#39;)" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Short Answer</span>
+              </button>
+              <button type="button" id="mode-long" onclick="setAnswerMode(&#39;long&#39;)" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Long Answer</span>
+              </button>
+            </div>
+            <p id="mode-description" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Concise explanation in the easiest possible language.
+            </p>
+          </div>
+
+          <!-- Composer Input Box -->
+          <form onsubmit="handleSend(event)" class="p-3 rounded-lg bg-panel-secondary border border-border-subtle focus-within:border-primary transition-colors duration-state-change flex flex-col gap-2">
+            <textarea id="chat-input" rows="2" oninput="syncSendButton()" onkeydown="handleComposerKey(event)" placeholder="Ask a question about this textbook..." class="w-full bg-transparent border-0 p-1 text-on-surface placeholder:text-on-surface-variant font-body text-body-md resize-none focus:ring-0 focus:outline-none"></textarea>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Press Enter to send</span>
+
+              <button id="btn-send" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" disabled class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md opacity-50 cursor-not-allowed transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Send</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Study Tools (288px, Strictly 2 Tools) -->
+    <aside id="right-sidebar" class="hidden lg:flex fixed inset-y-0 right-0 z-40 lg:static w-[288px] shrink-0 bg-panel-primary border-l border-border-subtle p-panel-pad flex-col gap-5 overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Study Tools</h2>
+        <button type="button" onclick="closeDrawers()" aria-label="Close study tools" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Tool 1: Generate Quiz Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+        <div class="w-9 h-9 rounded-sm bg-secondary-container text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">quiz</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Generate Quiz</h3>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Test your understanding of any textbook topic.
+          </p>
+        </div>
+        <a href="../create-quiz/CreateQuiz.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Create Quiz</span>
+        </a>
+      </article>
+
+      <!-- Tool 2: Export Learning Content PDF Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export Learning Content</h3>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Download your learning content as a PDF.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Download Conversation as PDF</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+          </button>
+          <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;What is Third Normal Form (3NF)?&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Download Answer as PDF</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+          </button>
+          <button type="button" onclick="openExportModal(&#39;quiz&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Download Quiz as PDF</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">quiz</span>
+          </button>
+          <button type="button" onclick="openExportModal(&#39;results&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Download Results as PDF</span>
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">fact_check</span>
+          </button>
+        </div>
+      </article>
+    </aside>
+
+  </div>
+
+  <!-- PDF Export Confirmation Modal -->
+  <dialog id="export-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="export-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+    <div class="p-5 flex flex-col gap-4">
+      <!-- Modal Header -->
+      <header class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+          </span>
+          <div class="min-w-0">
+            <h2 id="export-modal-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Export Conversation</h2>
+            <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Smart RAG Tutor PDF Export</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeExportModal()" aria-label="Close export modal" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Export Visual State Previewer -->
+      <div class="flex items-center gap-1 p-1 rounded bg-surface border border-border-subtle" role="group" aria-label="Export modal states">
+        <button type="button" onclick="setExportState(&#39;confirm&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center">Confirm</button>
+        <button type="button" onclick="setExportState(&#39;loading&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Generating</button>
+        <button type="button" onclick="setExportState(&#39;complete&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Completed</button>
+        <button type="button" onclick="setExportState(&#39;error&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Error</button>
+      </div>
+
+      <!-- STATE 1: EXPORT CONFIRMATION -->
+      <section id="export-state-confirm" class="flex flex-col gap-4">
+        <dl class="p-3.5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Textbook</dt>
+            <dd id="export-meta-book" class="font-label text-label-md text-on-surface text-right truncate" data-design-text-token="label-md">Database Management Systems</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt id="export-meta-title-label" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Conversation</dt>
+            <dd id="export-meta-title" class="font-label text-label-md text-on-surface text-right truncate" data-design-text-token="label-md">Normalization &amp; 3NF</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt id="export-meta-count-label" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Messages</dt>
+            <dd id="export-meta-count" class="font-mono text-mono-sm text-on-surface text-right" data-design-text-token="mono-sm">4 messages</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle">
+            <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Export format</dt>
+            <dd class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">PDF</dd>
+          </div>
+        </dl>
+
+        <p id="export-meta-note" hidden class="px-3 py-2.5 rounded-sm bg-surface border border-border-subtle font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm"></p>
+
+        <footer class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Cancel</span>
+          </button>
+          <button type="button" onclick="startPdfExport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-md">Download PDF</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- STATE 2: GENERATING PDF LOADING -->
+      <section id="export-state-loading" hidden class="py-6 flex flex-col items-center text-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-primary-container text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px] animate-spin" aria-hidden="true">progress_activity</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Generating PDF...</h3>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Formatting your textbook content and citations for download.
+          </p>
+        </div>
+      </section>
+
+      <!-- STATE 3: DOWNLOAD COMPLETED -->
+      <section id="export-state-complete" hidden class="py-4 flex flex-col items-center text-center gap-3.5">
+        <div class="w-11 h-11 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Download completed</h3>
+          <p id="export-complete-filename" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DBMS_Normalization_3NF_Conversation.pdf</p>
+        </div>
+        <div class="w-full flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Done</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STATE 4: EXPORT ERROR -->
+      <section id="export-state-error" hidden class="py-4 flex flex-col items-center text-center gap-3.5">
+        <div class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">error</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export failed</h3>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            We couldn&#39;t generate the PDF right now. Please try again.
+          </p>
+        </div>
+        <div class="w-full flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Cancel</span>
+          </button>
+          <button type="button" onclick="startPdfExport()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Retry Export</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
+    <span id="toast-message" data-design-text-token="label-md"></span>
+  </div>
+
+  <script>
+    let toastTimer = null;
+    let exportTimer = null;
+
+    function triggerToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    function openExportModal(kind, customTitle) {
+      const modal = document.getElementById('export-modal');
+      const bookTitle = document.getElementById('center-book-title').textContent.trim();
+      const titleEl = document.getElementById('export-modal-title');
+      const metaBook = document.getElementById('export-meta-book');
+      const metaTitleLabel = document.getElementById('export-meta-title-label');
+      const metaTitle = document.getElementById('export-meta-title');
+      const metaCountLabel = document.getElementById('export-meta-count-label');
+      const metaCount = document.getElementById('export-meta-count');
+      const metaNote = document.getElementById('export-meta-note');
+      const completeFilename = document.getElementById('export-complete-filename');
+
+      metaBook.textContent = bookTitle;
+      metaNote.hidden = true;
+      metaNote.textContent = '';
+
+      if (kind === 'answer') {
+        titleEl.textContent = 'Export Answer';
+        metaTitleLabel.textContent = 'Answer';
+        metaTitle.textContent = customTitle || 'What is Third Normal Form (3NF)?';
+        metaCountLabel.textContent = 'Messages';
+        metaCount.textContent = '1 AI response';
+        completeFilename.textContent = 'DBMS_Answer_3NF_Explanation.pdf';
+      } else if (kind === 'quiz') {
+        titleEl.textContent = 'Export Quiz';
+        metaTitleLabel.textContent = 'Quiz topic';
+        metaTitle.textContent = 'Normalization & Functional Dependencies';
+        metaCountLabel.textContent = 'Questions';
+        metaCount.textContent = '10 questions · 4 options each';
+        metaNote.textContent = 'Student copy: includes quiz topic, questions, and four options per question. Correct answer key is hidden before submission.';
+        metaNote.hidden = false;
+        completeFilename.textContent = 'DBMS_Normalization_Quiz.pdf';
+      } else if (kind === 'results') {
+        titleEl.textContent = 'Export Quiz Results';
+        metaTitleLabel.textContent = 'Quiz topic';
+        metaTitle.textContent = 'Normalization & Functional Dependencies';
+        metaCountLabel.textContent = 'Score summary';
+        metaCount.textContent = '8/10 correct · 2 incorrect · 80%';
+        metaNote.textContent = 'Includes quiz topic, 10 total questions, 8 correct, 2 incorrect, 80% final score, and completion timestamp (Dec 18, 2026).';
+        metaNote.hidden = false;
+        completeFilename.textContent = 'DBMS_Normalization_Quiz_Results.pdf';
+      } else {
+        titleEl.textContent = 'Export Conversation';
+        metaTitleLabel.textContent = 'Conversation';
+        metaTitle.textContent = 'Normalization & 3NF';
+        metaCountLabel.textContent = 'Messages';
+        metaCount.textContent = '4 messages';
+        completeFilename.textContent = 'DBMS_Normalization_3NF_Conversation.pdf';
+      }
+
+      setExportState('confirm', document.querySelector('.export-state-pill'));
+      if (!modal.open) {
+        modal.showModal();
+      }
+    }
+
+    function closeExportModal() {
+      clearTimeout(exportTimer);
+      const modal = document.getElementById('export-modal');
+      if (modal.open) modal.close();
+    }
+
+    function setExportState(state, pillBtn) {
+      clearTimeout(exportTimer);
+      const pills = document.querySelectorAll('.export-state-pill');
+      const stateOrder = ['confirm', 'loading', 'complete', 'error'];
+      pills.forEach((p, idx) => {
+        const isActive = pillBtn ? (p === pillBtn) : (stateOrder[idx] === state);
+        p.className = isActive
+          ? 'export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center'
+          : 'export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center';
+      });
+      document.getElementById('export-state-confirm').hidden = (state !== 'confirm');
+      document.getElementById('export-state-loading').hidden = (state !== 'loading');
+      document.getElementById('export-state-complete').hidden = (state !== 'complete');
+      document.getElementById('export-state-error').hidden = (state !== 'error');
+    }
+
+    function startPdfExport() {
+      setExportState('loading');
+      exportTimer = setTimeout(() => {
+        setExportState('complete');
+      }, 1100);
+    }
+
+    function selectBook(btn, title, pages) {
+      document.querySelectorAll('.book-nav-btn').forEach(b => {
+        b.className = 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change';
+      });
+      btn.className = 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change';
+      document.getElementById('sidebar-active-book').textContent = title;
+      document.getElementById('center-book-title').textContent = title;
+      document.getElementById('center-book-pages').textContent = pages;
+      triggerToast('Switched textbook to ' + title);
+    }
+
+    function selectConversation(btn, view) {
+      document.querySelectorAll('.conv-btn').forEach(b => {
+        b.className = 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change';
+      });
+      btn.className = 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change';
+      setChatView(view);
+    }
+
+    function setChatView(view, pillBtn) {
+      if (pillBtn) {
+        document.querySelectorAll('.view-pill').forEach(p => {
+          p.className = 'view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+        });
+        pillBtn.className = 'view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      }
+      document.getElementById('chat-empty-state').hidden = (view !== 'empty');
+      document.getElementById('chat-active-stream').hidden = (view !== 'active' && view !== 'thinking');
+      document.getElementById('chat-loading-state').hidden = (view !== 'thinking');
+      document.getElementById('chat-insufficient-state').hidden = (view !== 'insufficient');
+    }
+
+    function setAnswerMode(mode) {
+      const shortBtn = document.getElementById('mode-short');
+      const longBtn = document.getElementById('mode-long');
+      const desc = document.getElementById('mode-description');
+      if (mode === 'short') {
+        shortBtn.setAttribute('aria-pressed', 'true');
+        longBtn.setAttribute('aria-pressed', 'false');
+        shortBtn.className = 'px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change';
+        longBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+        desc.textContent = 'Concise explanation in the easiest possible language.';
+      } else {
+        longBtn.setAttribute('aria-pressed', 'true');
+        shortBtn.setAttribute('aria-pressed', 'false');
+        longBtn.className = 'px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md transition-colors duration-state-change';
+        shortBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+        desc.textContent = 'Detailed explanation covering the important textbook information in simple language.';
+      }
+    }
+
+    function syncSendButton() {
+      const input = document.getElementById('chat-input');
+      const btn = document.getElementById('btn-send');
+      const hasText = input.value.trim().length > 0;
+      btn.disabled = !hasText;
+      if (hasText) {
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function useSuggestion(text) {
+      const input = document.getElementById('chat-input');
+      input.value = text;
+      syncSendButton();
+      input.focus();
+    }
+
+    function handleComposerKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!document.getElementById('btn-send').disabled) {
+          handleSend(e);
+        }
+      }
+    }
+
+    function handleSend(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      setChatView('active');
+      const stream = document.getElementById('chat-active-stream');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex justify-end';
+      userBubble.innerHTML = `<div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface"><p class="font-body text-body-md text-pretty">${text.replace(/</g, '&lt;')}</p></div>`;
+      stream.appendChild(userBubble);
+      input.value = '';
+      syncSendButton();
+      document.getElementById('chat-scroll-area').scrollTop = document.getElementById('chat-scroll-area').scrollHeight;
+    }
+
+    function toggleDrawer(side) {
+      const left = document.getElementById('left-sidebar');
+      const right = document.getElementById('right-sidebar');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (side === 'left') {
+        right.classList.add('hidden');
+        right.classList.remove('flex');
+        const willOpen = left.classList.contains('hidden');
+        left.classList.toggle('hidden', !willOpen);
+        left.classList.toggle('flex', willOpen);
+        backdrop.hidden = !willOpen;
+      } else {
+        left.classList.add('hidden');
+        left.classList.remove('flex');
+        const willOpen = right.classList.contains('hidden');
+        right.classList.toggle('hidden', !willOpen);
+        right.classList.toggle('flex', willOpen);
+        backdrop.hidden = !willOpen;
+      }
+    }
+
+    function closeDrawers() {
+      const left = document.getElementById('left-sidebar');
+      const right = document.getElementById('right-sidebar');
+      const backdrop = document.getElementById('drawer-backdrop');
+      left.classList.add('hidden');
+      left.classList.remove('flex');
+      right.classList.add('hidden');
+      right.classList.remove('flex');
+      backdrop.hidden = true;
+    }
+  </script>
+
+
+</body></html>

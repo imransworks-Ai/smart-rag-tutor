@@ -1,0 +1,418 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Taking — Smart RAG Tutor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Task Flow Header -->
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../create-quiz/CreateQuiz.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Exit Quiz</span>
+        </a>
+        <span class="text-border-strong shrink-0" aria-hidden="true">/</span>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">quiz</span>
+          </div>
+          <span class="font-headline text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Database Normalization</span>
+          <span class="hidden md:inline-block font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">· Database Management Systems</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="header-progress-text" class="px-2.5 py-1 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">
+          Question 2 of 5
+        </span>
+        <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+          AS
+        </div>
+      </div>
+    </header>
+
+    <!-- Smooth Progress Bar -->
+    <div class="w-full h-1 bg-panel-secondary" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="2" id="quiz-progressbar">
+      <div id="quiz-progress-fill" class="h-full bg-primary transition-all duration-300" style="width: 40%;"></div>
+    </div>
+
+    <!-- Main Centered Quiz Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10">
+      <div class="w-full max-w-2xl flex flex-col gap-6">
+
+        <!-- Active Quiz View -->
+        <section id="quiz-active-view" class="flex flex-col gap-6">
+
+          <!-- Question Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 sm:p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6">
+            <!-- Question Meta -->
+            <div class="flex items-center justify-between gap-3">
+              <span id="card-question-badge" class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                Question 2 of 5
+              </span>
+              <span id="selection-feedback" class="font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                Answer selected
+              </span>
+            </div>
+
+            <!-- Question Text -->
+            <h1 id="question-stem" class="font-headline text-headline-md text-on-surface text-pretty" data-design-text-token="headline-md">
+              What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?
+            </h1>
+
+            <!-- Four Selectable Options -->
+            <div id="options-list" class="flex flex-col gap-3" role="radiogroup" aria-labelledby="question-stem">
+              <!-- Populated & updated dynamically by script, with Q2 pre-rendered for instant paint -->
+              <button type="button" onclick="selectOption(0)" class="option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="option-letter w-7 h-7 rounded-full bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
+                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">Every column must hold atomic (indivisible) values</span>
+                </div>
+                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">check_circle</span>
+              </button>
+
+              <button type="button" onclick="selectOption(1)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
+                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">At least two foreign keys must exist in the table</span>
+                </div>
+                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
+              </button>
+
+              <button type="button" onclick="selectOption(2)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
+                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">All determinants must be candidate keys</span>
+                </div>
+                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
+              </button>
+
+              <button type="button" onclick="selectOption(3)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
+                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">Composite primary keys are strictly prohibited</span>
+                </div>
+                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Navigation Footer -->
+          <div class="flex items-center justify-between gap-4">
+            <button id="btn-prev" type="button" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md">Previous Question</span>
+            </button>
+
+            <div class="flex items-center gap-2.5">
+              <button id="btn-next" type="button" onclick="nextQuestion()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Next Question</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+
+              <button id="btn-submit" type="button" hidden onclick="openSubmitModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                <span data-design-text-token="label-md">Submit Quiz</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quiz Submission Loading State -->
+        <section id="quiz-evaluating-view" hidden class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Evaluating your answers...</h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Checking your responses against Database Management Systems.
+            </p>
+          </div>
+          <div id="eval-ready-action" hidden class="pt-2">
+            <a href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">View Final Score</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Submit Confirmation Dialog -->
+  <dialog id="submit-quiz-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="submit-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+    <div class="p-6 flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 id="submit-modal-title" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Are you sure you want to submit your quiz?</h2>
+          <p id="submit-modal-summary" class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Once submitted, your answers will be graded and you will see your final score.
+          </p>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeSubmitModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Continue Quiz</span>
+        </button>
+        <button type="button" onclick="confirmSubmitQuiz()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Submit Quiz</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    const questions = [
+      {
+        stem: 'Which normal form eliminates transitive dependencies between non-key attributes and the primary key?',
+        options: ['First Normal Form (1NF)', 'Second Normal Form (2NF)', 'Third Normal Form (3NF)', 'Unnormalized Form (UNF)']
+      },
+      {
+        stem: 'What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?',
+        options: ['Every column must hold atomic (indivisible) values', 'At least two foreign keys must exist in the table', 'All determinants must be candidate keys', 'Composite primary keys are strictly prohibited']
+      },
+      {
+        stem: 'A partial dependency occurs when a non-prime attribute depends on:',
+        options: ['The entire composite primary key', 'Only a proper subset of a composite key', 'Another non-prime attribute only', 'A foreign key in a separate table']
+      },
+      {
+        stem: 'Why does Boyce-Codd Normal Form (BCNF) strengthen the rules of 3NF?',
+        options: ['It allows repeating groups in columns', 'Every determinant must be a superkey', 'It removes all primary keys from tables', 'It merges related tables into one view']
+      },
+      {
+        stem: 'Which anomaly occurs when deleting a row unintentionally removes unrelated data about another entity?',
+        options: ['Insertion anomaly', 'Update anomaly', 'Deletion anomaly', 'Referential anomaly']
+      }
+    ];
+
+    let currentIdx = 1; // Start on Question 2 of 5
+    const selections = [2, 0, null, null, null];
+    const letters = ['A', 'B', 'C', 'D'];
+
+    function renderQuestion() {
+      const q = questions[currentIdx];
+      const num = currentIdx + 1;
+      const total = questions.length;
+      const pct = Math.round((num / total) * 100);
+
+      document.getElementById('header-progress-text').textContent = `Question ${num} of ${total}`;
+      document.getElementById('card-question-badge').textContent = `Question ${num} of ${total}`;
+      document.getElementById('quiz-progressbar').setAttribute('aria-valuenow', num);
+      document.getElementById('quiz-progress-fill').style.width = pct + '%';
+      document.getElementById('question-stem').textContent = q.stem;
+
+      const selected = selections[currentIdx];
+      const feedback = document.getElementById('selection-feedback');
+      feedback.textContent = selected !== null ? `Option ${letters[selected]} selected` : 'Select one option';
+      feedback.className = selected !== null
+        ? 'font-label text-label-sm text-primary'
+        : 'font-label text-label-sm text-on-surface-variant';
+
+      const list = document.getElementById('options-list');
+      list.innerHTML = q.options.map((opt, idx) => {
+        const isSel = selected === idx;
+        const btnCls = isSel
+          ? 'option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-colors duration-state-change'
+          : 'option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change';
+        const letterCls = isSel
+          ? 'option-letter w-7 h-7 rounded-full bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0'
+          : 'option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0';
+        const checkCls = isSel
+          ? 'option-check material-symbols-outlined text-[18px] text-primary shrink-0'
+          : 'option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden';
+        return `
+          <button type="button" onclick="selectOption(${idx})" class="${btnCls}">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="${letterCls}">${letters[idx]}</span>
+              <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">${opt}</span>
+            </div>
+            <span class="${checkCls}" aria-hidden="true">check_circle</span>
+          </button>
+        `;
+      }).join('');
+
+      const prevBtn = document.getElementById('btn-prev');
+      prevBtn.disabled = currentIdx === 0;
+      if (currentIdx === 0) {
+        prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      const isLast = currentIdx === total - 1;
+      document.getElementById('btn-next').hidden = isLast;
+      document.getElementById('btn-submit').hidden = !isLast;
+    }
+
+    function selectOption(optIdx) {
+      selections[currentIdx] = optIdx;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    function openSubmitModal() {
+      const answered = selections.filter(s => s !== null).length;
+      document.getElementById('submit-modal-summary').textContent =
+        `You have answered ${answered} of ${questions.length} questions. Once submitted, your answers will be evaluated.`;
+      document.getElementById('submit-quiz-modal').showModal();
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-quiz-modal');
+      if (modal.open) modal.close();
+    }
+
+    function confirmSubmitQuiz() {
+      closeSubmitModal();
+      document.getElementById('quiz-active-view').hidden = true;
+      document.getElementById('quiz-evaluating-view').hidden = false;
+      setTimeout(() => {
+        document.getElementById('eval-ready-action').hidden = false;
+      }, 900);
+    }
+
+    renderQuestion();
+  </script>
+
+
+</body></html>

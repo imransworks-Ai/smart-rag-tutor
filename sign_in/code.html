@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Smart RAG Tutor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <main class="min-h-[1024px] flex flex-col items-center justify-center px-6 py-12 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-md flex flex-col gap-6">
+
+      <!-- Brand Identity -->
+      <div class="flex flex-col items-center text-center gap-3">
+        <div class="w-11 h-11 rounded-md bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">auto_stories</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Smart RAG Tutor</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Welcome back</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Your textbooks. Your AI tutor.</p>
+        </div>
+      </div>
+
+      <!-- Sign-In Card -->
+      <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5">
+        <form onsubmit="handleSignIn(event)" class="flex flex-col gap-4">
+
+          <!-- Email Field -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email address</span>
+            <input id="signin-email" type="email" required autocomplete="email" placeholder="student@university.edu" class="w-full px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <!-- Password Field with Show/Hide Toggle -->
+          <div class="flex flex-col gap-1.5">
+            <label for="signin-password" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Password</label>
+            <div class="relative flex items-center">
+              <input id="signin-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" id="toggle-signin-pw" onclick="togglePassword(&#39;signin-password&#39;, &#39;toggle-signin-pw-icon&#39;)" aria-label="Show password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span id="toggle-signin-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign-In CTA -->
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../textbook-library/TextbookLibrary.html" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-panel-primary">
+            <span data-design-text-token="label-lg">Sign In</span>
+          </a>
+        </form>
+
+        <div class="pt-4 border-t border-border-subtle text-center">
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            New to Smart RAG Tutor?
+            <a href="../create-account/CreateAccount.html" class="font-label text-label-md text-primary hover:underline ml-1">Create an account</a>
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    function togglePassword(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      const btn = icon.parentElement;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Textbook — Smart RAG Tutor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Task Flow Header -->
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <a href="../textbook-library/TextbookLibrary.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Library</span>
+        </a>
+        <span class="text-border-strong" aria-hidden="true">/</span>
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
+          </div>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+        </div>
+      </div>
+
+      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+        AS
+      </div>
+    </header>
+
+    <!-- Main Centered Upload Container -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10">
+      <div class="w-full max-w-2xl flex flex-col gap-6">
+
+        <!-- Title & Description -->
+        <div class="flex flex-col gap-2">
+          <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Upload your textbook</h1>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Your textbook PDF will be indexed for AI-powered question answering and topic-based MCQ quizzes.
+          </p>
+        </div>
+
+        <!-- Prototype State Switcher -->
+        <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit" role="group" aria-label="Upload state preview">
+          <button type="button" onclick="setUploadState(&#39;empty&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">No file</button>
+          <button type="button" onclick="setUploadState(&#39;selected&#39;, this)" class="state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">File selected</button>
+          <button type="button" onclick="setUploadState(&#39;uploading&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Uploading</button>
+          <button type="button" onclick="setUploadState(&#39;completed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Completed</button>
+          <button type="button" onclick="setUploadState(&#39;failed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Failed</button>
+        </div>
+
+        <!-- Upload Card -->
+        <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5">
+
+          <!-- Drag & Drop Zone -->
+          <div id="dropzone" class="p-10 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center justify-center gap-3 transition-colors duration-state-change hover:border-primary">
+            <div class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[26px]" aria-hidden="true">cloud_upload</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Drag and drop your PDF here.</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Or browse files from your computer.</p>
+            </div>
+            <div class="flex items-center gap-3 mt-1">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-md">Browse PDF</span>
+                <input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="handleFilePick(this)">
+              </label>
+              <span class="px-2.5 py-1 rounded-sm bg-card border border-border-subtle font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Supported: PDF</span>
+            </div>
+          </div>
+
+          <!-- STATE: FILE SELECTED -->
+          <div id="state-selected" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
+                </div>
+                <div class="min-w-0 flex flex-col gap-0.5">
+                  <p id="selected-filename" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Operating_Systems_Concepts_10th.pdf</p>
+                  <p id="selected-filemeta" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">24.8 MB · PDF Document</p>
+                </div>
+              </div>
+
+              <button type="button" onclick="setUploadState(&#39;empty&#39;, document.querySelectorAll(&#39;.state-pill&#39;)[0])" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                <span data-design-text-token="label-md">Remove</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STATE: UPLOADING -->
+          <div id="state-uploading" hidden class="p-4 rounded-md bg-panel-secondary border border-primary flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">upload</span>
+                <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Uploading Operating_Systems_Concepts_10th.pdf...</span>
+              </div>
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">74%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-card overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 74%;"></div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">18.4 MB of 24.8 MB transferred</p>
+          </div>
+
+          <!-- STATE: UPLOAD COMPLETED -->
+          <div id="state-completed" hidden class="p-4 rounded-md bg-success-container border border-success flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[22px] text-success shrink-0" aria-hidden="true">check_circle</span>
+              <div class="min-w-0 flex flex-col gap-0.5">
+                <p class="font-title text-title-sm text-on-success-container truncate" data-design-text-token="title-sm">Upload complete</p>
+                <p class="font-body text-body-sm text-on-success-container" data-design-text-token="body-sm">Operating_Systems_Concepts_10th.pdf is ready for RAG indexing.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE: UPLOAD FAILED -->
+          <div id="state-failed" hidden class="p-4 rounded-md bg-error-container border border-error flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[22px] text-error shrink-0" aria-hidden="true">error</span>
+              <div class="min-w-0 flex flex-col gap-0.5">
+                <p class="font-title text-title-sm text-on-error-container" data-design-text-token="title-sm">Upload failed</p>
+                <p class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">Connection was interrupted while uploading. Please try again.</p>
+              </div>
+            </div>
+            <button type="button" onclick="setUploadState(&#39;uploading&#39;, document.querySelectorAll(&#39;.state-pill&#39;)[2])" class="shrink-0 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover">
+              <span data-design-text-token="label-md">Retry</span>
+            </button>
+          </div>
+
+          <!-- Footer Actions -->
+          <footer class="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle">
+            <a href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Cancel</span>
+            </a>
+
+            <a id="btn-confirm-upload" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../processing-textbook/ProcessingTextbook.html" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-lg">Confirm &amp; Upload</span>
+            </a>
+          </footer>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function setUploadState(state, activeBtn) {
+      document.querySelectorAll('.state-pill').forEach(btn => {
+        btn.className = 'state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+      });
+      if (activeBtn) {
+        activeBtn.className = 'state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change';
+      }
+
+      document.getElementById('state-selected').hidden = (state !== 'selected');
+      document.getElementById('state-uploading').hidden = (state !== 'uploading');
+      document.getElementById('state-completed').hidden = (state !== 'completed');
+      document.getElementById('state-failed').hidden = (state !== 'failed');
+
+      const confirmBtn = document.getElementById('btn-confirm-upload');
+      if (state === 'empty' || state === 'failed') {
+        confirmBtn.classList.add('opacity-50', 'pointer-events-none');
+      } else {
+        confirmBtn.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function handleFilePick(input) {
+      if (input.files && input.files[0]) {
+        const f = input.files[0];
+        document.getElementById('selected-filename').textContent = f.name;
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        document.getElementById('selected-filemeta').textContent = mb + ' MB · PDF Document';
+        setUploadState('selected', document.querySelectorAll('.state-pill')[1]);
+      }
+    }
+  </script>
+
+
+</body></html>

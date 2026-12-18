@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Textbooks — Smart RAG Tutor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background-color: rgba(10, 11, 13, 0.72);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Header -->
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <a href="TextbookLibrary.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">Smart RAG Tutor</span>
+      </a>
+
+      <!-- Minimal Student Profile Area -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+            AS
+          </div>
+          <span class="hidden sm:inline-block font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Aarav Sharma</span>
+        </div>
+        <a href="../sign-in/SignIn.html" aria-label="Sign out" title="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-10 flex flex-col gap-10">
+
+      <!-- Welcome Hero & Primary Action -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-8 border-b border-border-subtle">
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Welcome to your learning workspace</h1>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">Upload your textbooks and learn directly from their content.</p>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg">Upload Textbook</span>
+        </button>
+      </section>
+
+      <!-- Book Library Section -->
+      <section class="flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">My Textbooks</h2>
+            <span id="book-count-badge" class="px-2.5 py-0.5 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">4 books</span>
+          </div>
+
+          <!-- Interactive View Switcher to inspect Empty Library State -->
+          <div class="inline-flex items-center p-0.5 rounded-full bg-panel-primary border border-border-subtle" role="group" aria-label="Library view state">
+            <button type="button" id="btn-view-populated" onclick="toggleLibraryState(&#39;populated&#39;)" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Library (4)</span>
+            </button>
+            <button type="button" id="btn-view-empty" onclick="toggleLibraryState(&#39;empty&#39;)" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Empty State</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Populated Textbook Grid -->
+        <div id="populated-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+
+          <!-- Book 1: Database Management Systems (READY) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col justify-between gap-4 transition-colors duration-state-change hover:border-border-strong">
+            <div class="flex flex-col gap-3.5">
+              <!-- Subtle Book Cover Design -->
+              <div class="h-32 rounded bg-primary-container border border-border-subtle p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-primary-container uppercase tracking-wider" data-design-text-token="label-sm">Computer Science</span>
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">storage</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">PDF · 768 pages</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm">Ready</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 14, 2026</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">Database Management Systems</h3>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-border-subtle">
+              <a href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-md">Open Book</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Book 2: Computer Organization and Architecture (PROCESSING) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3.5">
+              <!-- Subtle Book Cover Design -->
+              <div class="h-32 rounded bg-secondary-container border border-border-subtle p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-secondary-container uppercase tracking-wider" data-design-text-token="label-sm">Systems</span>
+                  <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">memory</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-secondary-container" data-design-text-token="mono-sm">PDF · 640 pages</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">hourglass_top</span>
+                    <span data-design-text-token="label-sm">Processing</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 16, 2026</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">Computer Organization and Architecture</h3>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-border-subtle flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Indexing textbook chunks...</span>
+                <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">64%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-panel-secondary overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: 64%;"></div>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Book 3: Calculus and Analytical Geometry (READY) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col justify-between gap-4 transition-colors duration-state-change hover:border-border-strong">
+            <div class="flex flex-col gap-3.5">
+              <!-- Subtle Book Cover Design -->
+              <div class="h-32 rounded bg-card border border-border-subtle p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Mathematics</span>
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">functions</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">PDF · 1,120 pages</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm">Ready</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 12, 2026</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">Calculus and Analytical Geometry</h3>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-border-subtle">
+              <a href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-md">Open Book</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Book 4: Introduction to Programming (FAILED) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-4 rounded-md bg-panel-secondary border border-error flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3.5">
+              <!-- Subtle Book Cover Design -->
+              <div class="h-32 rounded bg-error-container border border-border-subtle p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-error-container uppercase tracking-wider" data-design-text-token="label-sm">Programming</span>
+                  <span class="material-symbols-outlined text-[20px] text-error" aria-hidden="true">code</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-error-container" data-design-text-token="mono-sm">PDF · 485 pages</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm">Failed</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 17, 2026</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">Introduction to Programming</h3>
+                <p class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">Unable to extract text. Check PDF permissions and retry.</p>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-border-subtle">
+              <button type="button" onclick="triggerToast(&#39;Retrying RAG indexing for Introduction to Programming...&#39;)" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-md">Retry Processing</span>
+              </button>
+            </footer>
+          </article>
+
+        </div>
+
+        <!-- Empty Library State -->
+        <div id="empty-library-state" hidden class="py-16 px-6 rounded-lg bg-panel-primary border border-dashed border-border-strong flex flex-col items-center justify-center text-center gap-4">
+          <div class="w-14 h-14 rounded-lg bg-panel-secondary border border-border-subtle flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">library_books</span>
+          </div>
+          <div class="max-w-md flex flex-col gap-1.5">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Your library is empty.</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Upload your first PDF textbook to ask questions, get simple explanations, and generate topic-based MCQ quizzes.
+            </p>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Upload Textbook</span>
+          </button>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Upload Textbook PDF Modal -->
+  <dialog id="upload-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="upload-modal-title" aria-describedby="upload-modal-desc" class="m-auto w-full max-w-md rounded-lg bg-card border border-border-strong text-on-surface p-5">
+    <div class="flex flex-col gap-4">
+      <header class="flex items-start justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h2 id="upload-modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Upload Textbook PDF</h2>
+          <p id="upload-modal-desc" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Your PDF will be chunked and indexed for Q&amp;A and MCQ quizzes.</p>
+        </div>
+        <button type="button" aria-label="Close dialog" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-panel-secondary hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-6 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center gap-2">
+        <span class="material-symbols-outlined text-[28px] text-primary" aria-hidden="true">cloud_upload</span>
+        <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Drop a textbook PDF here, or click to browse</p>
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">PDF up to 50 MB</span>
+      </div>
+
+      <footer class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="px-3.5 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover">
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="button" onclick="document.getElementById(&#39;upload-modal&#39;).close(); triggerToast(&#39;Textbook uploaded and queued for RAG indexing.&#39;)" class="px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+          <span data-design-text-token="label-lg">Process PDF</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
+    <span id="toast-message" data-design-text-token="label-md"></span>
+  </div>
+
+  <script>
+    let toastTimer = null;
+
+    function triggerToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    function toggleLibraryState(mode) {
+      const grid = document.getElementById('populated-library-grid');
+      const empty = document.getElementById('empty-library-state');
+      const badge = document.getElementById('book-count-badge');
+      const btnPop = document.getElementById('btn-view-populated');
+      const btnEmpty = document.getElementById('btn-view-empty');
+
+      if (mode === 'empty') {
+        grid.hidden = true;
+        empty.hidden = false;
+        badge.textContent = '0 books';
+        btnEmpty.setAttribute('aria-pressed', 'true');
+        btnPop.setAttribute('aria-pressed', 'false');
+        btnEmpty.className = 'px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change';
+        btnPop.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+      } else {
+        grid.hidden = false;
+        empty.hidden = true;
+        badge.textContent = '4 books';
+        btnPop.setAttribute('aria-pressed', 'true');
+        btnEmpty.setAttribute('aria-pressed', 'false');
+        btnPop.className = 'px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change';
+        btnEmpty.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+      }
+    }
+  </script>
+
+
+</body></html>
