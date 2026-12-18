@@ -119,6 +119,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         transition-duration: 0.01ms !important;
       }
     }
+    @media print {
+      header, #quiz-state-switcher, #quiz-preview-actions, #toast { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -128,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Task Flow Header -->
     <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3">
-        <a href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a id="back-to-workspace-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Back to Workspace</span>
         </a>
@@ -141,8 +145,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
-        AS
+      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+        ST
       </div>
     </header>
 
@@ -150,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 flex flex-col items-center px-6 py-10">
       <div class="w-full max-w-3xl flex flex-col gap-6">
 
-        <!-- Page Heading & State Previewer -->
+        <!-- Page Heading & State Indicator -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="flex flex-col gap-1.5">
             <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Create a Quiz</h1>
@@ -159,44 +163,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <!-- Prototype State Switcher -->
-          <div class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit shrink-0" role="group" aria-label="Quiz generation states">
-            <button type="button" onclick="setQuizState(&#39;config&#39;, this)" class="quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">Configure</button>
-            <button type="button" onclick="setQuizState(&#39;loading&#39;, this)" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Generating</button>
-            <button type="button" onclick="setQuizState(&#39;preview&#39;, this)" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Preview</button>
-            <button type="button" onclick="setQuizState(&#39;error&#39;, this)" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Error</button>
+          <div id="quiz-state-switcher" class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit shrink-0" role="group" aria-label="Quiz generation workflow step">
+            <button type="button" data-step="config" class="quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">Configure</button>
+            <button type="button" data-step="loading" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Generating</button>
+            <button type="button" data-step="preview" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Preview</button>
+            <button type="button" data-step="error" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Error</button>
           </div>
         </div>
 
         <!-- Selected Textbook Context Card -->
-        <section aria-label="Selected textbook" class="p-4 rounded-md bg-panel-primary border border-border-subtle flex items-center justify-between gap-4">
+        <section aria-label="Selected textbook" class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5 min-w-0">
-            <!-- Subtle Textbook Cover -->
             <div class="w-12 h-14 rounded-sm bg-primary-container border border-border-strong flex flex-col items-center justify-center text-primary shrink-0">
               <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
             </div>
             <div class="flex flex-col gap-0.5 min-w-0">
               <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Selected Textbook</span>
-              <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Database Management Systems</h2>
-              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">768 pages · Computer Science</span>
+              <h2 id="selected-book-title" class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Loading textbook...</h2>
+              <span id="selected-book-meta" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Verifying textbook index...</span>
             </div>
           </div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-            <span data-design-text-token="label-sm">Ready</span>
-          </span>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <select id="quiz-book-selector" hidden aria-label="Switch textbook" class="max-w-[200px] px-2.5 py-1.5 rounded bg-surface border border-border-subtle text-on-surface font-label text-label-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></select>
+            <span id="selected-book-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-panel-secondary text-on-surface-variant font-label text-label-sm shrink-0">
+              <span id="selected-book-status-dot" class="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true"></span>
+              <span id="selected-book-status-text" data-design-text-token="label-sm">Loading</span>
+            </span>
+          </div>
         </section>
 
         <!-- STATE 1: QUIZ CONFIGURATION FORM -->
         <section id="quiz-state-config" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6">
-          <form onsubmit="handleGenerateQuiz(event)" class="flex flex-col gap-6">
+          <form id="quiz-config-form" class="flex flex-col gap-6">
 
             <!-- Quiz Topic Input -->
             <div class="flex flex-col gap-2">
               <label for="quiz-topic-input" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
                 Quiz Topic
               </label>
-              <input id="quiz-topic-input" type="text" value="Database Normalization" placeholder="Enter a textbook topic, e.g. Database Normalization" oninput="syncGenerateButton()" class="w-full px-3.5 py-2.5 rounded bg-surface border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+              <input id="quiz-topic-input" type="text" maxlength="200" value="" placeholder="Enter a textbook topic, e.g. Database Normalization" class="w-full px-3.5 py-2.5 rounded bg-surface border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
               <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
                 Questions are generated strictly from chapters and concepts inside the selected textbook.
               </p>
@@ -214,16 +219,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
 
               <div class="grid grid-cols-4 gap-2.5" role="radiogroup" aria-labelledby="mcq-count-label">
-                <button type="button" onclick="selectQuestionCount(5, this)" class="count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change">5</button>
-                <button type="button" onclick="selectQuestionCount(10, this)" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">10</button>
-                <button type="button" onclick="selectQuestionCount(15, this)" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">15</button>
-                <button type="button" onclick="selectQuestionCount(20, this)" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">20</button>
+                <button type="button" data-count="5" class="count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change">5</button>
+                <button type="button" data-count="10" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">10</button>
+                <button type="button" data-count="15" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">15</button>
+                <button type="button" data-count="20" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">20</button>
               </div>
             </div>
 
             <!-- Primary Action -->
             <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-3">
-              <button id="btn-generate-quiz" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button id="btn-generate-quiz" type="submit" disabled class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 opacity-50 cursor-not-allowed font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">quiz</span>
                 <span id="btn-generate-label" data-design-text-token="label-lg">Generate Quiz</span>
               </button>
@@ -237,13 +242,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
-            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Generating your quiz...</h2>
-            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-              Your AI tutor is preparing questions from the selected textbook.
+            <h2 id="quiz-loading-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Generating your quiz...</h2>
+            <p id="quiz-loading-subtitle" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Searching relevant textbook passages and preparing grounded MCQs.
             </p>
           </div>
           <div class="w-full max-w-xs h-1.5 rounded-full bg-panel-secondary overflow-hidden mt-1" aria-hidden="true">
-            <div class="h-full w-2/3 rounded-full bg-primary"></div>
+            <div id="quiz-loading-bar" class="h-full w-1/3 rounded-full bg-primary transition-all duration-300"></div>
           </div>
         </section>
 
@@ -255,162 +260,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-1.5 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Generated Quiz</span>
-                <span id="preview-question-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5 Questions</span>
+                <span id="preview-question-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 Questions</span>
               </div>
-              <h2 id="preview-quiz-topic" class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md">Database Normalization</h2>
+              <h2 id="preview-quiz-topic" class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md"></h2>
               <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
-                From <strong class="text-on-surface">Database Management Systems</strong> · Correct answers are hidden until quiz submission.
+                From <strong id="preview-book-title" class="text-on-surface">Selected Textbook</strong> · Correct answers are encrypted and hidden until submission.
               </p>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
-              <button type="button" onclick="triggerToast(&#39;Downloading Database_Normalization_Quiz.pdf (answer key hidden)...&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <div id="quiz-preview-actions" class="flex items-center gap-2.5 shrink-0">
+              <button id="btn-download-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
                 <span data-design-text-token="label-md">Download Quiz PDF</span>
               </button>
-              <a href="../quiz-taking/QuizTaking.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <a id="btn-start-quiz" href="../quiz-taking/QuizTaking.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
                 <span data-design-text-token="label-md">Start Quiz</span>
               </a>
             </div>
           </div>
 
-          <!-- MCQ Question Cards (Correct answers NOT visually revealed) -->
-          <div class="flex flex-col gap-4">
-
-            <!-- Question 1 -->
-            <article class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
-                  <span class="font-mono text-mono-sm text-primary mr-2">Q1</span>
-                  Which normal form eliminates transitive dependencies between non-key attributes and the primary key?
-                </h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">First Normal Form (1NF)</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Second Normal Form (2NF)</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Third Normal Form (3NF)</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Unnormalized Form (UNF)</span>
-                </div>
-              </div>
-            </article>
-
-            <!-- Question 2 -->
-            <article class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
-              <h3 class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
-                <span class="font-mono text-mono-sm text-primary mr-2">Q2</span>
-                What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Every column must hold atomic values</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">At least two foreign keys must exist</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">All determinants must be candidate keys</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Composite keys are strictly prohibited</span>
-                </div>
-              </div>
-            </article>
-
-            <!-- Question 3 -->
-            <article class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
-              <h3 class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
-                <span class="font-mono text-mono-sm text-primary mr-2">Q3</span>
-                A partial dependency occurs when a non-prime attribute depends on:
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">The entire composite primary key</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Only a proper subset of a composite key</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Another non-prime attribute only</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">A foreign key in a separate table</span>
-                </div>
-              </div>
-            </article>
-
-            <!-- Question 4 -->
-            <article class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
-              <h3 class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
-                <span class="font-mono text-mono-sm text-primary mr-2">Q4</span>
-                Why does Boyce-Codd Normal Form (BCNF) strengthen the rules of 3NF?
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">It allows repeating groups in columns</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Every determinant must be a superkey</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">It removes all primary keys from tables</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">It merges related tables into one view</span>
-                </div>
-              </div>
-            </article>
-
-            <!-- Question 5 -->
-            <article class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
-              <h3 class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
-                <span class="font-mono text-mono-sm text-primary mr-2">Q5</span>
-                Which anomaly occurs when deleting a row unintentionally removes unrelated data about another entity?
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Insertion anomaly</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Update anomaly</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Deletion anomaly</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Referential anomaly</span>
-                </div>
-              </div>
-            </article>
-
-          </div>
+          <!-- Dynamically populated MCQ Question Cards (Correct answers NEVER revealed) -->
+          <div id="preview-questions-list" class="flex flex-col gap-4"></div>
         </section>
 
         <!-- STATE 4: GENERATION ERROR STATE -->
@@ -419,16 +290,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">error</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
-            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Couldn&#39;t prepare quiz questions</h2>
-            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-              We couldn&#39;t find enough matching content in Database Management Systems for that topic. Try a broader chapter topic or adjust the question count.
+            <h2 id="quiz-error-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Couldn't prepare quiz questions</h2>
+            <p id="quiz-error-message" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              We couldn't find enough matching content in the selected textbook for that topic. Try a broader chapter topic or adjust the question count.
             </p>
           </div>
           <div class="flex items-center gap-3 pt-2">
-            <button type="button" onclick="setQuizState(&#39;config&#39;)" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <button id="btn-edit-config" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
               <span data-design-text-token="label-md">Edit Configuration</span>
             </button>
-            <button type="button" onclick="handleGenerateQuiz()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            <button id="btn-retry-generate" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
               <span data-design-text-token="label-md">Try Again</span>
             </button>
@@ -445,71 +316,392 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span id="toast-message" data-design-text-token="label-md"></span>
   </div>
 
-  <script>
+  <script type="module">
+    import {
+      requireAuth,
+      getBook,
+      listUserBooks,
+      createQuiz,
+      createQuizKey,
+    } from '/js/firebase-app.js';
+    import { loadBookIndex, retrieveRelevantChunks } from '/js/retrieval-engine.js';
+    import { requestQuizQuestions } from '/js/ai-client.js';
+    import { exportQuizPdf } from '/js/pdf-export.js';
+
+    let currentUser = null;
+    let readyBooks = [];
+    let activeBook = null;
     let selectedCount = 5;
-    let genTimer = null;
+    let currentQuizData = null;
+    let isGenerating = false;
     let toastTimer = null;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const els = {
+      backLink: document.getElementById('back-to-workspace-link'),
+      avatar: document.getElementById('header-user-avatar'),
+      bookTitle: document.getElementById('selected-book-title'),
+      bookMeta: document.getElementById('selected-book-meta'),
+      bookSelector: document.getElementById('quiz-book-selector'),
+      statusBadge: document.getElementById('selected-book-status-badge'),
+      statusDot: document.getElementById('selected-book-status-dot'),
+      statusText: document.getElementById('selected-book-status-text'),
+      topicInput: document.getElementById('quiz-topic-input'),
+      countDisplay: document.getElementById('mcq-count-display'),
+      generateBtn: document.getElementById('btn-generate-quiz'),
+      form: document.getElementById('quiz-config-form'),
+      loadingTitle: document.getElementById('quiz-loading-title'),
+      loadingSubtitle: document.getElementById('quiz-loading-subtitle'),
+      loadingBar: document.getElementById('quiz-loading-bar'),
+      previewCount: document.getElementById('preview-question-count'),
+      previewTopic: document.getElementById('preview-quiz-topic'),
+      previewBookTitle: document.getElementById('preview-book-title'),
+      previewList: document.getElementById('preview-questions-list'),
+      startQuizBtn: document.getElementById('btn-start-quiz'),
+      downloadBtn: document.getElementById('btn-download-quiz'),
+      errorTitle: document.getElementById('quiz-error-title'),
+      errorMessage: document.getElementById('quiz-error-message'),
+      editConfigBtn: document.getElementById('btn-edit-config'),
+      retryBtn: document.getElementById('btn-retry-generate'),
+    };
 
     function triggerToast(message) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-message').textContent = message;
       toast.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3400);
+    }
+
+    function getUserInitials(user) {
+      const raw = (user?.displayName || user?.email || 'ST').trim();
+      const parts = raw.split(/[\s@._-]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return raw.slice(0, 2).toUpperCase();
     }
 
     function syncGenerateButton() {
-      const input = document.getElementById('quiz-topic-input');
-      const btn = document.getElementById('btn-generate-quiz');
-      const hasTopic = input.value.trim().length > 0;
-      btn.disabled = !hasTopic;
-      if (hasTopic) {
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
-      }
+      const hasTopic = els.topicInput.value.trim().length > 0;
+      const bookReady = Boolean(activeBook && activeBook.processingStatus === 'ready');
+      const allowed = hasTopic && bookReady && !isGenerating;
+      els.generateBtn.disabled = !allowed;
+      els.generateBtn.classList.toggle('opacity-50', !allowed);
+      els.generateBtn.classList.toggle('cursor-not-allowed', !allowed);
     }
 
-    function selectQuestionCount(count, btn) {
+    function selectQuestionCount(count) {
       selectedCount = count;
-      document.getElementById('mcq-count-display').textContent = count + ' questions';
-      document.querySelectorAll('.count-btn').forEach(b => {
-        b.className = 'count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change';
+      els.countDisplay.textContent = `${count} questions`;
+      document.querySelectorAll('.count-btn').forEach((btn) => {
+        const isSelected = Number(btn.dataset.count) === count;
+        btn.className = isSelected
+          ? 'count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change'
+          : 'count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change';
       });
-      btn.className = 'count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change';
     }
 
-    function setQuizState(state, pillBtn) {
-      clearTimeout(genTimer);
-      const stateOrder = ['config', 'loading', 'preview', 'error'];
-      document.querySelectorAll('.quiz-state-pill').forEach((p, idx) => {
-        const isActive = pillBtn ? (p === pillBtn) : (stateOrder[idx] === state);
-        p.className = isActive
+    function setQuizState(state) {
+      document.querySelectorAll('.quiz-state-pill').forEach((pill) => {
+        const isActive = pill.dataset.step === state;
+        pill.className = isActive
           ? 'quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change'
-          : 'quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+          : 'quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change';
       });
-      document.getElementById('quiz-state-config').hidden = (state !== 'config');
-      document.getElementById('quiz-state-loading').hidden = (state !== 'loading');
-      document.getElementById('quiz-state-preview').hidden = (state !== 'preview');
-      document.getElementById('quiz-state-error').hidden = (state !== 'error');
+      document.getElementById('quiz-state-config').hidden = state !== 'config';
+      document.getElementById('quiz-state-loading').hidden = state !== 'loading';
+      document.getElementById('quiz-state-preview').hidden = state !== 'preview';
+      document.getElementById('quiz-state-error').hidden = state !== 'error';
+    }
 
-      if (state === 'preview') {
-        const topic = document.getElementById('quiz-topic-input').value.trim() || 'Database Normalization';
-        document.getElementById('preview-quiz-topic').textContent = topic;
-        document.getElementById('preview-question-count').textContent = '5 Questions';
+    function updateSelectedBookUI(book) {
+      activeBook = book;
+      if (!book) {
+        els.bookTitle.textContent = 'No ready textbook selected';
+        els.bookMeta.textContent = 'Upload and prepare a PDF textbook before creating a quiz.';
+        els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0';
+        els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-error';
+        els.statusText.textContent = 'Unavailable';
+        els.backLink.href = '/textbook-library/TextbookLibrary.html';
+        syncGenerateButton();
+        return;
+      }
+
+      els.bookTitle.textContent = book.title || book.originalFileName || 'Untitled Textbook';
+      const pagesLabel = `${book.totalPages || 0} pages`;
+      const chunksLabel = `${book.totalChunks || 0} indexed chunks`;
+      els.bookMeta.textContent = `${pagesLabel} · ${chunksLabel}`;
+      els.backLink.href = `/smart-rag-tutor-workspace/SmartRagTutorWorkspace.html?bookId=${encodeURIComponent(book.id)}`;
+
+      if (book.processingStatus === 'ready') {
+        els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0';
+        els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-success';
+        els.statusText.textContent = 'Ready';
+      } else {
+        els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0';
+        els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-error';
+        els.statusText.textContent = book.processingStatus || 'Not Ready';
+      }
+      syncGenerateButton();
+    }
+
+    function renderPreviewQuestions(quiz) {
+      els.previewTopic.textContent = quiz.topic;
+      els.previewCount.textContent = `${quiz.questionCount} Questions`;
+      els.previewBookTitle.textContent = activeBook?.title || 'Selected Textbook';
+      els.startQuizBtn.href = `/quiz-taking/QuizTaking.html?bookId=${encodeURIComponent(quiz.bookId)}&quizId=${encodeURIComponent(quiz.quizId)}`;
+
+      const cards = quiz.publicQuestions.map((q, idx) => {
+        const article = document.createElement('article');
+        article.className = 'p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-3';
+
+        const heading = document.createElement('h3');
+        heading.className = 'font-title text-title-md text-on-surface text-pretty';
+        const qNum = document.createElement('span');
+        qNum.className = 'font-mono text-mono-sm text-primary mr-2';
+        qNum.textContent = `Q${idx + 1}`;
+        heading.append(qNum, document.createTextNode(q.question));
+
+        const refBadge = document.createElement('span');
+        refBadge.className = 'px-2 py-0.5 rounded bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface-variant shrink-0';
+        const pageRange = q.pageEnd && q.pageEnd !== q.pageStart ? `pp. ${q.pageStart}-${q.pageEnd}` : `p. ${q.pageStart || 1}`;
+        refBadge.textContent = q.sourceChapter ? `${q.sourceChapter} · ${pageRange}` : pageRange;
+
+        header.append(heading, refBadge);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        q.options.forEach((optText, optIdx) => {
+          const row = document.createElement('div');
+          row.className = 'px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle flex items-center gap-2.5';
+
+          const badge = document.createElement('span');
+          badge.className = 'w-6 h-6 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0';
+          badge.textContent = letters[optIdx] || String(optIdx + 1);
+
+          const label = document.createElement('span');
+          label.className = 'font-body text-body-md text-on-surface';
+          label.textContent = optText;
+
+          row.append(badge, label);
+          optionsGrid.appendChild(row);
+        });
+
+        article.append(header, optionsGrid);
+        return article;
+      });
+
+      els.previewList.replaceChildren(...cards);
+    }
+
+    async function handleGenerateQuiz(e) {
+      if (e) e.preventDefault();
+      if (isGenerating) return;
+      const topic = els.topicInput.value.trim();
+      if (!topic) {
+        triggerToast('Please enter a topic for your quiz.');
+        return;
+      }
+      if (!activeBook || activeBook.processingStatus !== 'ready') {
+        triggerToast('Please select a ready textbook first.');
+        return;
+      }
+
+      isGenerating = true;
+      syncGenerateButton();
+      setQuizState('loading');
+      els.loadingTitle.textContent = 'Generating your quiz...';
+      els.loadingSubtitle.textContent = 'Loading textbook semantic index and searching matching passages...';
+      els.loadingBar.style.width = '25%';
+
+      try {
+        const indexEntries = await loadBookIndex({
+          uid: currentUser.uid,
+          bookId: activeBook.id,
+          book: activeBook,
+        });
+
+        if (!indexEntries.length) {
+          throw new Error('This textbook has no indexed passages yet. Re-open it from the library to build its index.');
+        }
+
+        els.loadingSubtitle.textContent = `Finding textbook passages related to "${topic}"...`;
+        els.loadingBar.style.width = '48%';
+
+        const topK = Math.min(16, Math.max(10, selectedCount));
+        const retrieval = await retrieveRelevantChunks({
+          query: topic,
+          indexEntries,
+          embeddingModel: activeBook.embeddingModel || 'Xenova/all-MiniLM-L6-v2',
+          topK,
+          onModelProgress: (prog) => {
+            if (prog?.status === 'downloading') {
+              els.loadingSubtitle.textContent = `Loading local embedding model (${prog.percent || 0}%)...`;
+            }
+          },
+        });
+
+        if (retrieval.evidenceStatus === 'insufficient' || !retrieval.chunks.length) {
+          const err = new Error(
+            `We couldn't find enough supporting content in "${activeBook.title}" for "${topic}". Try a broader textbook topic.`
+          );
+          err.code = 'INSUFFICIENT_TOPIC_EVIDENCE';
+          throw err;
+        }
+
+        els.loadingSubtitle.textContent = `Generating ${selectedCount} grounded MCQs with Gemini...`;
+        els.loadingBar.style.width = '75%';
+
+        const generated = await requestQuizQuestions({
+          bookId: activeBook.id,
+          bookTitle: activeBook.title || 'Selected Textbook',
+          topic,
+          questionCount: selectedCount,
+          chunks: retrieval.chunks,
+          requestKey: `quiz:${activeBook.id}:${Date.now()}`,
+        });
+
+        els.loadingSubtitle.textContent = 'Securing encrypted answer key and saving quiz...';
+        els.loadingBar.style.width = '92%';
+
+        await createQuiz(
+          currentUser.uid,
+          activeBook.id,
+          {
+            topic: generated.topic,
+            questionCount: generated.questionCount,
+            publicQuestions: generated.publicQuestions,
+          },
+          generated.quizId
+        );
+
+        await createQuizKey(
+          currentUser.uid,
+          activeBook.id,
+          generated.quizId,
+          generated.encryptedEnvelope
+        );
+
+        currentQuizData = generated;
+        renderPreviewQuestions(generated);
+        setQuizState('preview');
+        triggerToast(`Quiz ready (${generated.questionCount} questions).`);
+      } catch (err) {
+        els.errorTitle.textContent = err?.code === 'INSUFFICIENT_TOPIC_EVIDENCE'
+          ? 'Topic not sufficiently covered'
+          : "Couldn't prepare quiz questions";
+        els.errorMessage.textContent = err?.message || 'An unexpected error occurred while building this quiz.';
+        setQuizState('error');
+      } finally {
+        isGenerating = false;
+        syncGenerateButton();
       }
     }
 
-    function handleGenerateQuiz(e) {
-      if (e) e.preventDefault();
-      const input = document.getElementById('quiz-topic-input');
-      if (!input.value.trim()) return;
-      setQuizState('loading');
-      genTimer = setTimeout(() => {
-        setQuizState('preview');
-      }, 1100);
+    // Event wiring
+    els.topicInput.addEventListener('input', syncGenerateButton);
+    els.form.addEventListener('submit', handleGenerateQuiz);
+    els.editConfigBtn.addEventListener('click', () => setQuizState('config'));
+    els.retryBtn.addEventListener('click', () => handleGenerateQuiz());
+    els.downloadBtn.addEventListener('click', async () => {
+      if (!currentQuizData || els.downloadBtn.disabled) return;
+      const labelSpan = els.downloadBtn.querySelector('span[data-design-text-token="label-md"]');
+      const originalText = labelSpan ? labelSpan.textContent : 'Download Quiz PDF';
+      els.downloadBtn.disabled = true;
+      els.downloadBtn.classList.add('opacity-60', 'cursor-wait');
+      if (labelSpan) labelSpan.textContent = 'Generating PDF...';
+      try {
+        const res = await exportQuizPdf({
+          bookTitle: activeBook?.title || 'Selected Textbook',
+          topic: currentQuizData.topic,
+          questionCount: currentQuizData.questionCount,
+          publicQuestions: currentQuizData.publicQuestions,
+          exportDate: new Date(),
+        });
+        if (labelSpan) labelSpan.textContent = originalText;
+        triggerToast(`Downloaded ${res.filename}`);
+      } catch (err) {
+        console.error(err);
+        if (labelSpan) labelSpan.textContent = 'Retry Quiz PDF';
+        triggerToast(err?.message || 'PDF generation failed. Click to retry.');
+      } finally {
+        els.downloadBtn.disabled = false;
+        els.downloadBtn.classList.remove('opacity-60', 'cursor-wait');
+      }
+    });
+
+    document.querySelectorAll('.count-btn').forEach((btn) => {
+      btn.addEventListener('click', () => selectQuestionCount(Number(btn.dataset.count)));
+    });
+
+    document.querySelectorAll('.quiz-state-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const target = pill.dataset.step;
+        if (target === 'config') {
+          if (!isGenerating) setQuizState('config');
+        } else if (target === 'preview') {
+          if (currentQuizData) {
+            setQuizState('preview');
+          } else {
+            triggerToast('Generate a quiz first to preview its questions.');
+          }
+        }
+      });
+    });
+
+    els.bookSelector.addEventListener('change', () => {
+      const match = readyBooks.find((b) => b.id === els.bookSelector.value);
+      if (match) {
+        currentQuizData = null;
+        updateSelectedBookUI(match);
+        setQuizState('config');
+      }
+    });
+
+    async function init() {
+      currentUser = await requireAuth();
+      els.avatar.textContent = getUserInitials(currentUser);
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedBookId = params.get('bookId');
+
+      const { items } = await listUserBooks({ uid: currentUser.uid, pageSize: 30 });
+      readyBooks = items.filter((b) => b.processingStatus === 'ready');
+
+      let selected = null;
+      if (requestedBookId) {
+        selected = items.find((b) => b.id === requestedBookId) || await getBook(requestedBookId);
+      }
+      if (!selected && readyBooks.length > 0) {
+        selected = readyBooks[0];
+      }
+
+      if (readyBooks.length > 1) {
+        els.bookSelector.replaceChildren(
+          ...readyBooks.map((b) => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            opt.textContent = b.title || b.originalFileName || b.id;
+            return opt;
+          })
+        );
+        if (selected && readyBooks.some((b) => b.id === selected.id)) {
+          els.bookSelector.value = selected.id;
+        }
+        els.bookSelector.hidden = false;
+      }
+
+      updateSelectedBookUI(selected || null);
+      setQuizState('config');
     }
+
+    init().catch((err) => {
+      els.errorTitle.textContent = 'Unable to load quiz builder';
+      els.errorMessage.textContent = err?.message || 'Failed to load textbook information.';
+      setQuizState('error');
+    });
   </script>
-
-
 </body></html>

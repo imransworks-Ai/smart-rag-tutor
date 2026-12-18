@@ -119,6 +119,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         transition-duration: 0.01ms !important;
       }
     }
+    @media print {
+      header, #results-bottom-actions, #toast { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -128,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Task Flow Header -->
     <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3">
-        <a href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a id="return-to-book-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Return to Textbook</span>
         </a>
@@ -141,8 +145,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
-        AS
+      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+        ST
       </div>
     </header>
 
@@ -150,206 +154,110 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 flex flex-col items-center px-6 py-10">
       <div class="w-full max-w-3xl flex flex-col gap-6">
 
-        <!-- Results Header -->
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Assessment Summary</span>
-            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Database Management Systems</span>
+        <!-- Verification Loading State -->
+        <section id="results-loading" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
-          <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Quiz Completed!</h1>
-          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
-            Topic: <strong class="text-on-surface">Database Normalization</strong>
-          </p>
-        </div>
-
-        <!-- Main Score Card -->
-        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div class="flex items-center gap-6">
-            <!-- Circular Score Visualization -->
-            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
-              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-panel-secondary"></circle>
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="52.78" class="text-primary"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">80%</span>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-baseline gap-2">
-                <span class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">4 / 5</span>
-                <span class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">Correct Answers</span>
-              </div>
-              <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
-                Completed Dec 18, 2026 · 10:15 AM
-              </p>
-            </div>
+          <div class="flex flex-col gap-1.5">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Verifying quiz results...</h1>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Checking cryptographic signature and decrypting textbook explanations.
+            </p>
           </div>
-
-          <!-- Compact Metric Breakdown -->
-          <dl class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
-            <div class="px-2.5 sm:px-4 py-3 rounded bg-panel-secondary border border-border-subtle flex flex-col gap-0.5 text-center">
-              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Total</dt>
-              <dd class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">5</dd>
-            </div>
-            <div class="px-2.5 sm:px-4 py-3 rounded bg-success-container border border-border-subtle flex flex-col gap-0.5 text-center">
-              <dt class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Correct</dt>
-              <dd class="font-headline text-headline-md text-on-success-container tabular-nums" data-design-text-token="headline-md">4</dd>
-            </div>
-            <div class="px-2.5 sm:px-4 py-3 rounded bg-error-container border border-border-subtle flex flex-col gap-0.5 text-center">
-              <dt class="font-label text-label-sm text-on-error-container" data-design-text-token="label-sm">Incorrect</dt>
-              <dd class="font-headline text-headline-md text-on-error-container tabular-nums" data-design-text-token="headline-md">1</dd>
-            </div>
-          </dl>
         </section>
 
-        <!-- Question Result Summary -->
-        <section class="flex flex-col gap-3.5">
-          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Question Result Summary</h2>
-
-          <!-- Q1: Correct -->
-          <article class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="font-mono text-mono-sm text-primary shrink-0 pt-0.5">Q1</span>
-                <h3 class="font-title text-title-sm text-on-surface text-pretty" data-design-text-token="title-sm">
-                  Which normal form eliminates transitive dependencies between non-key attributes and the primary key?
-                </h3>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="label-sm">Correct</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-body-sm">
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Your answer</span>
-                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">C · Third Normal Form (3NF)</span>
-              </div>
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Correct answer</span>
-                <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">C · Third Normal Form (3NF)</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q2: Correct -->
-          <article class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="font-mono text-mono-sm text-primary shrink-0 pt-0.5">Q2</span>
-                <h3 class="font-title text-title-sm text-on-surface text-pretty" data-design-text-token="title-sm">
-                  What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?
-                </h3>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="label-sm">Correct</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Your answer</span>
-                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">A · Every column holds atomic values</span>
-              </div>
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Correct answer</span>
-                <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">A · Every column holds atomic values</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q3: Correct -->
-          <article class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="font-mono text-mono-sm text-primary shrink-0 pt-0.5">Q3</span>
-                <h3 class="font-title text-title-sm text-on-surface text-pretty" data-design-text-token="title-sm">
-                  A partial dependency occurs when a non-prime attribute depends on:
-                </h3>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="label-sm">Correct</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Your answer</span>
-                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">B · Proper subset of a composite key</span>
-              </div>
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Correct answer</span>
-                <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">B · Proper subset of a composite key</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q4: Incorrect -->
-          <article class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="font-mono text-mono-sm text-primary shrink-0 pt-0.5">Q4</span>
-                <h3 class="font-title text-title-sm text-on-surface text-pretty" data-design-text-token="title-sm">
-                  Why does Boyce-Codd Normal Form (BCNF) strengthen the rules of 3NF?
-                </h3>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>
-                <span data-design-text-token="label-sm">Incorrect</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Your answer</span>
-                <span class="font-body text-body-sm text-error" data-design-text-token="body-sm">D · Merges related tables into one view</span>
-              </div>
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Correct answer</span>
-                <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">B · Every determinant must be a superkey</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q5: Correct -->
-          <article class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="font-mono text-mono-sm text-primary shrink-0 pt-0.5">Q5</span>
-                <h3 class="font-title text-title-sm text-on-surface text-pretty" data-design-text-token="title-sm">
-                  Which anomaly occurs when deleting a row unintentionally removes unrelated data about another entity?
-                </h3>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="label-sm">Correct</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Your answer</span>
-                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">C · Deletion anomaly</span>
-              </div>
-              <div class="px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Correct answer</span>
-                <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">C · Deletion anomaly</span>
-              </div>
-            </div>
-          </article>
+        <!-- Integrity / Error State (Shown if tampered or missing) -->
+        <section id="results-error" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+          </div>
+          <div class="max-w-md flex flex-col gap-1.5">
+            <h1 id="results-error-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Result verification failed</h1>
+            <p id="results-error-message" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              This quiz result could not be cryptographically verified.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <a id="results-error-back" href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Return to Library</span>
+            </a>
+          </div>
         </section>
 
-        <!-- Bottom Actions -->
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <a href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
-            <span data-design-text-token="label-md">Return to Textbook</span>
-          </a>
+        <!-- Verified Results Content (Hidden until server signature check passes) -->
+        <div id="results-content" hidden class="flex flex-col gap-6">
 
-          <button type="button" onclick="triggerToast(&#39;Downloading Database_Normalization_Results.pdf...&#39;)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
-            <span data-design-text-token="label-md">Download Results as PDF</span>
-          </button>
+          <!-- Results Header -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Verified Assessment Summary</span>
+              <span id="results-book-title" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm"></span>
+            </div>
+            <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Quiz Completed!</h1>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Topic: <strong id="results-topic-text" class="text-on-surface"></strong>
+            </p>
+          </div>
+
+          <!-- Main Score Card -->
+          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-6">
+              <!-- Circular Score Visualization -->
+              <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-panel-secondary"></circle>
+                  <circle id="results-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="text-primary"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="results-percentage" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0%</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex items-baseline gap-2">
+                  <span id="results-score-fraction" class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">0 / 0</span>
+                  <span class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">Correct Answers</span>
+                </div>
+                <p id="results-completed-at" class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm"></p>
+              </div>
+            </div>
+
+            <!-- Compact Metric Breakdown -->
+            <dl class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-panel-secondary border border-border-subtle flex flex-col gap-0.5 text-center">
+                <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Total</dt>
+                <dd id="results-total" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">0</dd>
+              </div>
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-success-container border border-border-subtle flex flex-col gap-0.5 text-center">
+                <dt class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Correct</dt>
+                <dd id="results-correct" class="font-headline text-headline-md text-on-success-container tabular-nums" data-design-text-token="headline-md">0</dd>
+              </div>
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-error-container border border-border-subtle flex flex-col gap-0.5 text-center">
+                <dt class="font-label text-label-sm text-on-error-container" data-design-text-token="label-sm">Incorrect</dt>
+                <dd id="results-incorrect" class="font-headline text-headline-md text-on-error-container tabular-nums" data-design-text-token="headline-md">0</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Question Result Summary -->
+          <section class="flex flex-col gap-3.5">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Question Result Summary</h2>
+            <div id="question-results-list" class="flex flex-col gap-3.5"></div>
+          </section>
+
+          <!-- Bottom Actions -->
+          <div id="results-bottom-actions" class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <a id="bottom-return-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md">Return to Textbook</span>
+            </a>
+
+            <button id="btn-download-results" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="label-md">Download Results as PDF</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -362,16 +270,307 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span id="toast-message" data-design-text-token="label-md"></span>
   </div>
 
-  <script>
+  <script type="module">
+    import {
+      requireAuth,
+      getBook,
+      getQuiz,
+      getQuizKey,
+      getQuizResult,
+      listQuizResults,
+    } from '/js/firebase-app.js';
+    import { verifySavedQuizResult } from '/js/ai-client.js';
+    import { exportQuizResultsPdf } from '/js/pdf-export.js';
+
+    let verifiedExportPayload = null;
     let toastTimer = null;
+    const letters = ['A', 'B', 'C', 'D'];
+    const RING_CIRCUMFERENCE = 263.89;
+
     function triggerToast(message) {
       const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = message;
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
       toast.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3400);
     }
+
+    const els = {
+      returnLink: document.getElementById('return-to-book-link'),
+      bottomReturnLink: document.getElementById('bottom-return-link'),
+      avatar: document.getElementById('header-user-avatar'),
+      loading: document.getElementById('results-loading'),
+      error: document.getElementById('results-error'),
+      errorTitle: document.getElementById('results-error-title'),
+      errorMsg: document.getElementById('results-error-message'),
+      errorBack: document.getElementById('results-error-back'),
+      content: document.getElementById('results-content'),
+      bookTitle: document.getElementById('results-book-title'),
+      topicText: document.getElementById('results-topic-text'),
+      ringCircle: document.getElementById('results-ring-circle'),
+      percentage: document.getElementById('results-percentage'),
+      scoreFraction: document.getElementById('results-score-fraction'),
+      completedAt: document.getElementById('results-completed-at'),
+      total: document.getElementById('results-total'),
+      correct: document.getElementById('results-correct'),
+      incorrect: document.getElementById('results-incorrect'),
+      list: document.getElementById('question-results-list'),
+      downloadBtn: document.getElementById('btn-download-results'),
+    };
+
+    function getUserInitials(user) {
+      const raw = (user?.displayName || user?.email || 'ST').trim();
+      const parts = raw.split(/[\s@._-]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return raw.slice(0, 2).toUpperCase();
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return 'Completed just now';
+      const date = typeof ts?.toDate === 'function' ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(date.getTime())) return 'Completed';
+      return 'Completed ' + date.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+    }
+
+    function showError(title, message, bookId = null) {
+      els.loading.hidden = true;
+      els.content.hidden = true;
+      els.error.hidden = false;
+      els.errorTitle.textContent = title;
+      els.errorMsg.textContent = message;
+      els.errorBack.href = bookId
+        ? `/smart-rag-tutor-workspace/SmartRagTutorWorkspace.html?bookId=${encodeURIComponent(bookId)}`
+        : '/textbook-library/TextbookLibrary.html';
+    }
+
+    function formatOptionText(options, idx) {
+      if (idx === null || idx === undefined || !Number.isInteger(idx) || idx < 0 || idx >= options.length) {
+        return 'Not answered';
+      }
+      return `${letters[idx]} · ${options[idx]}`;
+    }
+
+    function renderBreakdownCards(answerBreakdown) {
+      const cards = answerBreakdown.map((item, idx) => {
+        const article = document.createElement('article');
+        article.className = 'p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3';
+
+        // Top Row: Q# + Question + Status Pill
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-start justify-between gap-3';
+
+        const qLeft = document.createElement('div');
+        qLeft.className = 'flex items-start gap-2.5 min-w-0';
+        const qNum = document.createElement('span');
+        qNum.className = 'font-mono text-mono-sm text-primary shrink-0 pt-0.5';
+        qNum.textContent = `Q${idx + 1}`;
+        const qTitle = document.createElement('h3');
+        qTitle.className = 'font-title text-title-sm text-on-surface text-pretty';
+        qTitle.textContent = item.question;
+        qLeft.append(qNum, qTitle);
+
+        const badge = document.createElement('span');
+        badge.className = item.isCorrect
+          ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0'
+          : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0';
+
+        const badgeIcon = document.createElement('span');
+        badgeIcon.className = 'material-symbols-outlined text-[14px]';
+        badgeIcon.setAttribute('aria-hidden', 'true');
+        badgeIcon.textContent = item.isCorrect ? 'check_circle' : 'cancel';
+
+        const badgeText = document.createElement('span');
+        badgeText.textContent = item.isCorrect ? 'Correct' : 'Incorrect';
+
+        badge.append(badgeIcon, badgeText);
+        topRow.append(qLeft, badge);
+
+        // Answer Comparison Grid
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-body-sm';
+
+        const yourBox = document.createElement('div');
+        yourBox.className = 'px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2';
+        const yourLabel = document.createElement('span');
+        yourLabel.className = 'font-label text-label-sm text-on-surface-variant shrink-0';
+        yourLabel.textContent = 'Your answer';
+        const yourVal = document.createElement('span');
+        yourVal.className = item.isCorrect ? 'font-body text-body-sm text-on-surface text-right' : 'font-body text-body-sm text-error text-right';
+        yourVal.textContent = formatOptionText(item.options || [], item.selectedIndex);
+        yourBox.append(yourLabel, yourVal);
+
+        const correctBox = document.createElement('div');
+        correctBox.className = 'px-3 py-2 rounded bg-panel-secondary border border-border-subtle flex items-center justify-between gap-2';
+        const correctLabel = document.createElement('span');
+        correctLabel.className = 'font-label text-label-sm text-on-surface-variant shrink-0';
+        correctLabel.textContent = 'Correct answer';
+        const correctVal = document.createElement('span');
+        correctVal.className = 'font-body text-body-sm text-success text-right';
+        correctVal.textContent = formatOptionText(item.options || [], item.correctIndex);
+        correctBox.append(correctLabel, correctVal);
+
+        grid.append(yourBox, correctBox);
+
+        // Grounded Explanation + Textbook Source Reference
+        const metaWrap = document.createElement('div');
+        metaWrap.className = 'px-3.5 py-2.5 rounded bg-surface border border-border-subtle flex flex-col gap-1.5';
+
+        const expText = document.createElement('p');
+        expText.className = 'font-body text-body-sm text-on-surface-variant text-pretty';
+        const expLead = document.createElement('strong');
+        expLead.className = 'text-on-surface font-label';
+        expLead.textContent = 'Explanation: ';
+        expText.append(expLead, document.createTextNode(item.explanation || 'Supported by textbook section.'));
+
+        const srcRow = document.createElement('div');
+        srcRow.className = 'flex flex-wrap items-center gap-2 font-mono text-mono-sm text-primary';
+        const pageLabel = item.pageEnd && item.pageEnd !== item.pageStart
+          ? `Pages ${item.pageStart}-${item.pageEnd}`
+          : `Page ${item.pageStart || 1}`;
+        const chunkList = Array.isArray(item.sourceChunkIds) && item.sourceChunkIds.length
+          ? ` · Chunks: ${item.sourceChunkIds.join(', ')}`
+          : '';
+        const chapterPart = item.sourceChapter ? `${item.sourceChapter} · ` : '';
+        srcRow.textContent = `Source: ${chapterPart}${pageLabel}${chunkList}`;
+
+        metaWrap.append(expText, srcRow);
+        article.append(topRow, grid, metaWrap);
+        return article;
+      });
+
+      els.list.replaceChildren(...cards);
+    }
+
+    els.downloadBtn.addEventListener('click', async () => {
+      if (!verifiedExportPayload || els.downloadBtn.disabled) return;
+      const labelSpan = els.downloadBtn.querySelector('span[data-design-text-token="label-md"]');
+      const originalText = labelSpan ? labelSpan.textContent : 'Download Results as PDF';
+      els.downloadBtn.disabled = true;
+      els.downloadBtn.classList.add('opacity-60', 'cursor-wait');
+      if (labelSpan) labelSpan.textContent = 'Generating PDF...';
+      try {
+        const res = await exportQuizResultsPdf(verifiedExportPayload);
+        if (labelSpan) labelSpan.textContent = originalText;
+        triggerToast(`Downloaded ${res.filename}`);
+      } catch (err) {
+        console.error(err);
+        if (labelSpan) labelSpan.textContent = 'Retry Results PDF';
+        triggerToast(err?.message || 'PDF export failed. Click to retry.');
+      } finally {
+        els.downloadBtn.disabled = false;
+        els.downloadBtn.classList.remove('opacity-60', 'cursor-wait');
+      }
+    });
+
+    async function init() {
+      const user = await requireAuth();
+      els.avatar.textContent = getUserInitials(user);
+
+      const params = new URLSearchParams(window.location.search);
+      const bookId = params.get('bookId');
+      const quizId = params.get('quizId');
+      const resultId = params.get('resultId');
+
+      if (!bookId || !quizId) {
+        showError('Missing quiz reference', 'Open quiz results after completing a quiz.', bookId);
+        return;
+      }
+
+      const workspaceUrl = `/smart-rag-tutor-workspace/SmartRagTutorWorkspace.html?bookId=${encodeURIComponent(bookId)}`;
+      els.returnLink.href = workspaceUrl;
+      els.bottomReturnLink.href = workspaceUrl;
+
+      const [book, quiz, quizKey] = await Promise.all([
+        getBook(bookId),
+        getQuiz(bookId, quizId),
+        getQuizKey(bookId, quizId),
+      ]);
+
+      if (!book || !quiz || !quizKey) {
+        showError('Quiz record not found', 'The textbook quiz or answer key could not be located.', bookId);
+        return;
+      }
+
+      let resultDoc = null;
+      if (resultId) {
+        resultDoc = await getQuizResult(bookId, resultId);
+      } else {
+        const list = await listQuizResults({ uid: user.uid, bookId, pageSize: 50 });
+        resultDoc = list.items.find((item) => item.quizId === quizId) || null;
+      }
+
+      if (!resultDoc) {
+        showError('Result not found', 'No submitted quiz attempt was found for this quiz.', bookId);
+        return;
+      }
+
+      // Server-authoritative HMAC + AES-256-GCM verification before revealing scores or explanations
+      const verified = await verifySavedQuizResult({
+        bookId,
+        quizId,
+        resultDoc: {
+          ownerUid: resultDoc.ownerUid,
+          quizId: resultDoc.quizId,
+          submittedAnswers: resultDoc.submittedAnswers,
+          score: resultDoc.score,
+          percentage: resultDoc.percentage,
+          correctCount: resultDoc.correctCount,
+          incorrectCount: resultDoc.incorrectCount,
+          resultSignature: resultDoc.resultSignature,
+        },
+        quizKey: {
+          encryptedAnswerKey: quizKey.encryptedAnswerKey,
+          initializationVector: quizKey.initializationVector,
+          authenticationTag: quizKey.authenticationTag,
+          keyVersion: quizKey.keyVersion,
+        },
+      });
+
+      els.bookTitle.textContent = book.title || 'Selected Textbook';
+      els.topicText.textContent = verified.topic || quiz.topic || 'Quiz';
+      els.percentage.textContent = `${verified.percentage}%`;
+      els.scoreFraction.textContent = `${verified.score} / ${verified.totalQuestions}`;
+      els.completedAt.textContent = formatTimestamp(resultDoc.submittedAt);
+      els.total.textContent = String(verified.totalQuestions);
+      els.correct.textContent = String(verified.correctCount);
+      els.incorrect.textContent = String(verified.incorrectCount);
+
+      const offset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, verified.percentage)) / 100);
+      els.ringCircle.setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+      verifiedExportPayload = {
+        bookTitle: book.title || 'Selected Textbook',
+        topic: verified.topic || quiz.topic || 'Quiz',
+        totalQuestions: verified.totalQuestions,
+        correctCount: verified.correctCount,
+        incorrectCount: verified.incorrectCount,
+        percentage: verified.percentage,
+        score: verified.score,
+        completedAt: resultDoc.submittedAt || new Date(),
+        answerBreakdown: verified.answerBreakdown || [],
+        verified: verified.verified === true,
+      };
+
+      renderBreakdownCards(verified.answerBreakdown || []);
+
+      els.loading.hidden = true;
+      els.content.hidden = false;
+    }
+
+    init().catch((err) => {
+      const params = new URLSearchParams(window.location.search);
+      const title = err?.code === 'RESULT_TAMPERED' || err?.code === 'ENVELOPE_VERIFICATION_FAILED'
+        ? 'Tampered or invalid quiz result'
+        : 'Unable to verify quiz results';
+      showError(title, err?.message || 'Failed to load and verify quiz results.', params.get('bookId'));
+    });
   </script>
-
-
 </body></html>

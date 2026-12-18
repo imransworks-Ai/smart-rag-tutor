@@ -154,14 +154,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-2">
           <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Upload your textbook</h1>
           <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
-            Your textbook PDF will be indexed for AI-powered question answering and topic-based MCQ quizzes.
+            Your textbook PDF will be indexed for AI-powered question answering and topic-based MCQ quizzes. Original PDF files remain stored locally in your browser (IndexedDB), while extracted content, embeddings, and chat history are saved in Cloud Firestore.
           </p>
         </div>
 
         <!-- Prototype State Switcher -->
         <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit" role="group" aria-label="Upload state preview">
-          <button type="button" onclick="setUploadState(&#39;empty&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">No file</button>
-          <button type="button" onclick="setUploadState(&#39;selected&#39;, this)" class="state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">File selected</button>
+          <button type="button" onclick="setUploadState(&#39;empty&#39;, this)" class="state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">No file</button>
+          <button type="button" onclick="setUploadState(&#39;selected&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">File selected</button>
           <button type="button" onclick="setUploadState(&#39;uploading&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Uploading</button>
           <button type="button" onclick="setUploadState(&#39;completed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Completed</button>
           <button type="button" onclick="setUploadState(&#39;failed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Failed</button>
@@ -183,14 +183,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">folder_open</span>
                 <span data-design-text-token="label-md">Browse PDF</span>
-                <input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="handleFilePick(this)">
+                <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" class="sr-only">
               </label>
-              <span class="px-2.5 py-1 rounded-sm bg-card border border-border-subtle font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Supported: PDF</span>
+              <span class="px-2.5 py-1 rounded-sm bg-card border border-border-subtle font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">PDF · Up to 20 MB / 400 pages</span>
             </div>
           </div>
 
           <!-- STATE: FILE SELECTED -->
-          <div id="state-selected" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-4">
+          <div id="state-selected" hidden class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-4">
             <div class="flex items-center justify-between gap-4">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
@@ -202,7 +202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
 
-              <button type="button" onclick="setUploadState(&#39;empty&#39;, document.querySelectorAll(&#39;.state-pill&#39;)[0])" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-remove-file" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                 <span data-design-text-token="label-md">Remove</span>
               </button>
@@ -214,14 +214,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">upload</span>
-                <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Uploading Operating_Systems_Concepts_10th.pdf...</span>
+                <span id="uploading-filename" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Uploading textbook PDF...</span>
               </div>
-              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">74%</span>
+              <span id="uploading-percent" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">0%</span>
             </div>
             <div class="w-full h-2 rounded-full bg-card overflow-hidden">
-              <div class="h-full bg-primary rounded-full" style="width: 74%;"></div>
+              <div id="uploading-bar" class="h-full bg-primary rounded-full" style="width: 0%;"></div>
             </div>
-            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">18.4 MB of 24.8 MB transferred</p>
+            <p id="uploading-detail" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preparing local IndexedDB storage...</p>
           </div>
 
           <!-- STATE: UPLOAD COMPLETED -->
@@ -229,8 +229,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-3 min-w-0">
               <span class="material-symbols-outlined text-[22px] text-success shrink-0" aria-hidden="true">check_circle</span>
               <div class="min-w-0 flex flex-col gap-0.5">
-                <p class="font-title text-title-sm text-on-success-container truncate" data-design-text-token="title-sm">Upload complete</p>
-                <p class="font-body text-body-sm text-on-success-container" data-design-text-token="body-sm">Operating_Systems_Concepts_10th.pdf is ready for RAG indexing.</p>
+                <p class="font-title text-title-sm text-on-success-container truncate" data-design-text-token="title-sm">Local storage ready</p>
+                <p id="completed-detail" class="font-body text-body-sm text-on-success-container" data-design-text-token="body-sm">PDF saved locally in IndexedDB and queued for RAG extraction.</p>
               </div>
             </div>
           </div>
@@ -241,10 +241,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-[22px] text-error shrink-0" aria-hidden="true">error</span>
               <div class="min-w-0 flex flex-col gap-0.5">
                 <p class="font-title text-title-sm text-on-error-container" data-design-text-token="title-sm">Upload failed</p>
-                <p class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">Connection was interrupted while uploading. Please try again.</p>
+                <p id="failed-detail" class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">Please select a valid, unlocked PDF within the size and page limits.</p>
               </div>
             </div>
-            <button type="button" onclick="setUploadState(&#39;uploading&#39;, document.querySelectorAll(&#39;.state-pill&#39;)[2])" class="shrink-0 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover">
+            <button id="btn-retry-upload" type="button" class="shrink-0 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover">
               <span data-design-text-token="label-md">Retry</span>
             </button>
           </div>
@@ -255,10 +255,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span data-design-text-token="label-lg">Cancel</span>
             </a>
 
-            <a id="btn-confirm-upload" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../processing-textbook/ProcessingTextbook.html" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button id="btn-confirm-upload" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-50 pointer-events-none">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
               <span data-design-text-token="label-lg">Confirm &amp; Upload</span>
-            </a>
+            </button>
           </footer>
 
         </section>
@@ -282,22 +282,119 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('state-failed').hidden = (state !== 'failed');
 
       const confirmBtn = document.getElementById('btn-confirm-upload');
-      if (state === 'empty' || state === 'failed') {
+      if (state === 'empty' || state === 'failed' || state === 'uploading') {
         confirmBtn.classList.add('opacity-50', 'pointer-events-none');
       } else {
         confirmBtn.classList.remove('opacity-50', 'pointer-events-none');
       }
     }
+  </script>
+  <script type="module">
+    import { requireAuth } from '/js/firebase-app.js';
+    import { formatBytesMb } from '/js/local-storage.js';
+    import { inspectPdfFile } from '/js/pdf-extractor.js';
+    import { initializeBookUpload } from '/js/ingestion-pipeline.js';
 
-    function handleFilePick(input) {
-      if (input.files && input.files[0]) {
-        const f = input.files[0];
-        document.getElementById('selected-filename').textContent = f.name;
-        const mb = (f.size / (1024 * 1024)).toFixed(1);
-        document.getElementById('selected-filemeta').textContent = mb + ' MB · PDF Document';
-        setUploadState('selected', document.querySelectorAll('.state-pill')[1]);
+    let currentUser = null;
+    let selectedFile = null;
+    let inspectedMeta = null;
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('pdf-file-input');
+    const btnRemove = document.getElementById('btn-remove-file');
+    const btnConfirm = document.getElementById('btn-confirm-upload');
+    const btnRetry = document.getElementById('btn-retry-upload');
+    const pills = document.querySelectorAll('.state-pill');
+
+    function showError(msg) {
+      document.getElementById('failed-detail').textContent = msg;
+      setUploadState('failed', pills[4]);
+    }
+
+    function clearSelection() {
+      selectedFile = null;
+      inspectedMeta = null;
+      fileInput.value = '';
+      setUploadState('empty', pills[0]);
+    }
+
+    async function processPickedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      inspectedMeta = null;
+      document.getElementById('selected-filename').textContent = file.name;
+      document.getElementById('selected-filemeta').textContent = `${formatBytesMb(file.size)} · Inspecting PDF pages...`;
+      setUploadState('selected', pills[1]);
+      btnConfirm.classList.add('opacity-50', 'pointer-events-none');
+
+      try {
+        const info = await inspectPdfFile(file);
+        inspectedMeta = info;
+        document.getElementById('selected-filemeta').textContent =
+          `${formatBytesMb(info.fileSize)} · ${info.totalPages} ${info.totalPages === 1 ? 'page' : 'pages'} · Local IndexedDB ready`;
+        btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
+      } catch (err) {
+        selectedFile = null;
+        inspectedMeta = null;
+        showError(err?.message || 'Unable to read PDF file.');
       }
     }
+
+    async function startUpload() {
+      if (!currentUser || !selectedFile || !inspectedMeta) return;
+      document.getElementById('uploading-filename').textContent = `Storing ${selectedFile.name}...`;
+      setUploadState('uploading', pills[2]);
+
+      try {
+        const { bookId, jobId } = await initializeBookUpload(currentUser.uid, selectedFile, {
+          onProgress: ({ percent, detail }) => {
+            document.getElementById('uploading-percent').textContent = `${percent}%`;
+            document.getElementById('uploading-bar').style.width = `${percent}%`;
+            if (detail) document.getElementById('uploading-detail').textContent = detail;
+          },
+        });
+        document.getElementById('completed-detail').textContent =
+          `${selectedFile.name} (${inspectedMeta.totalPages} pages) stored locally in IndexedDB and queued for extraction.`;
+        setUploadState('completed', pills[3]);
+        window.location.href = `/processing-textbook/ProcessingTextbook.html?bookId=${encodeURIComponent(bookId)}&jobId=${encodeURIComponent(jobId)}`;
+      } catch (err) {
+        showError(err?.message || 'Failed to save PDF locally or create Firestore record.');
+      }
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processPickedFile(e.target.files[0]);
+      }
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-primary', 'bg-card');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-primary', 'bg-card');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-primary', 'bg-card');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processPickedFile(file);
+    });
+
+    btnRemove.addEventListener('click', clearSelection);
+    btnConfirm.addEventListener('click', startUpload);
+    btnRetry.addEventListener('click', () => {
+      if (selectedFile && inspectedMeta) {
+        startUpload();
+      } else {
+        clearSelection();
+      }
+    });
+
+    requireAuth((user) => {
+      currentUser = user;
+    });
   </script>
 
 

@@ -128,7 +128,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Task Flow Header -->
     <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="../create-quiz/CreateQuiz.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a id="exit-quiz-link" href="../create-quiz/CreateQuiz.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Exit Quiz</span>
         </a>
@@ -137,101 +137,101 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">quiz</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Database Normalization</span>
-          <span class="hidden md:inline-block font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">· Database Management Systems</span>
+          <span id="header-quiz-topic" class="font-headline text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Loading Quiz...</span>
+          <span id="header-book-title" class="hidden md:inline-block font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm"></span>
         </div>
       </div>
 
       <div class="flex items-center gap-3 shrink-0">
         <span id="header-progress-text" class="px-2.5 py-1 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">
-          Question 2 of 5
+          Loading...
         </span>
-        <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
-          AS
+        <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+          ST
         </div>
       </div>
     </header>
 
     <!-- Smooth Progress Bar -->
-    <div class="w-full h-1 bg-panel-secondary" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="2" id="quiz-progressbar">
-      <div id="quiz-progress-fill" class="h-full bg-primary transition-all duration-300" style="width: 40%;"></div>
+    <div class="w-full h-1 bg-panel-secondary" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="quiz-progressbar">
+      <div id="quiz-progress-fill" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
     </div>
 
     <!-- Main Centered Quiz Workspace -->
     <main class="flex-1 flex flex-col items-center justify-center px-6 py-10">
       <div class="w-full max-w-2xl flex flex-col gap-6">
 
+        <!-- Initial Loading View -->
+        <section id="quiz-loading-view" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Loading quiz...</h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Fetching your textbook questions from Firestore.
+            </p>
+          </div>
+        </section>
+
+        <!-- Error / Already-Submitted View -->
+        <section id="quiz-error-view" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+            <span id="quiz-error-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">error</span>
+          </div>
+          <div class="max-w-md flex flex-col gap-1.5">
+            <h2 id="quiz-error-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Quiz unavailable</h2>
+            <p id="quiz-error-message" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              This quiz could not be loaded.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <a id="error-back-link" href="../create-quiz/CreateQuiz.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Create New Quiz</span>
+            </a>
+            <a id="error-results-link" hidden href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">View Final Score</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+
         <!-- Active Quiz View -->
-        <section id="quiz-active-view" class="flex flex-col gap-6">
+        <section id="quiz-active-view" hidden class="flex flex-col gap-6">
 
           <!-- Question Card -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 sm:p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6">
             <!-- Question Meta -->
             <div class="flex items-center justify-between gap-3">
               <span id="card-question-badge" class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
-                Question 2 of 5
+                Question 1 of 5
               </span>
-              <span id="selection-feedback" class="font-label text-label-sm text-primary" data-design-text-token="label-sm">
-                Answer selected
+              <span id="selection-feedback" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Select one option
               </span>
             </div>
 
             <!-- Question Text -->
-            <h1 id="question-stem" class="font-headline text-headline-md text-on-surface text-pretty" data-design-text-token="headline-md">
-              What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?
-            </h1>
+            <h1 id="question-stem" class="font-headline text-headline-md text-on-surface text-pretty" data-design-text-token="headline-md"></h1>
 
             <!-- Four Selectable Options -->
-            <div id="options-list" class="flex flex-col gap-3" role="radiogroup" aria-labelledby="question-stem">
-              <!-- Populated & updated dynamically by script, with Q2 pre-rendered for instant paint -->
-              <button type="button" onclick="selectOption(0)" class="option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <span class="option-letter w-7 h-7 rounded-full bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0">A</span>
-                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">Every column must hold atomic (indivisible) values</span>
-                </div>
-                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">check_circle</span>
-              </button>
-
-              <button type="button" onclick="selectOption(1)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">B</span>
-                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">At least two foreign keys must exist in the table</span>
-                </div>
-                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
-              </button>
-
-              <button type="button" onclick="selectOption(2)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">C</span>
-                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">All determinants must be candidate keys</span>
-                </div>
-                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
-              </button>
-
-              <button type="button" onclick="selectOption(3)" class="option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <span class="option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0">D</span>
-                  <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">Composite primary keys are strictly prohibited</span>
-                </div>
-                <span class="option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden" aria-hidden="true">check_circle</span>
-              </button>
-            </div>
+            <div id="options-list" class="flex flex-col gap-3" role="radiogroup" aria-labelledby="question-stem"></div>
           </article>
 
           <!-- Navigation Footer -->
           <div class="flex items-center justify-between gap-4">
-            <button id="btn-prev" type="button" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
               <span data-design-text-token="label-md">Previous Question</span>
             </button>
 
             <div class="flex items-center gap-2.5">
-              <button id="btn-next" type="button" onclick="nextQuestion()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
                 <span data-design-text-token="label-md">Next Question</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
 
-              <button id="btn-submit" type="button" hidden onclick="openSubmitModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-submit" type="button" hidden class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
                 <span data-design-text-token="label-md">Submit Quiz</span>
               </button>
@@ -241,20 +241,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Quiz Submission Loading State -->
         <section id="quiz-evaluating-view" hidden class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
+          <div id="eval-spinner-wrap" class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <span id="eval-status-icon" class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="flex flex-col gap-1.5">
-            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Evaluating your answers...</h2>
-            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-              Checking your responses against Database Management Systems.
+            <h2 id="eval-status-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Evaluating your answers...</h2>
+            <p id="eval-status-subtitle" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Verifying your responses securely against the textbook answer key.
             </p>
           </div>
-          <div id="eval-ready-action" hidden class="pt-2">
-            <a href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <div id="eval-ready-action" hidden class="pt-2 flex items-center gap-3">
+            <a id="btn-view-final-score" href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
               <span data-design-text-token="label-md">View Final Score</span>
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
             </a>
+          </div>
+          <div id="eval-error-action" hidden class="pt-2 flex items-center gap-3">
+            <button id="btn-eval-back" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Return to Quiz</span>
+            </button>
           </div>
         </section>
 
@@ -278,141 +283,389 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <footer class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeSubmitModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+        <button id="btn-continue-quiz" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
           <span data-design-text-token="label-md">Continue Quiz</span>
         </button>
-        <button type="button" onclick="confirmSubmitQuiz()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+        <button id="btn-confirm-submit" type="button" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
           <span data-design-text-token="label-md">Submit Quiz</span>
         </button>
       </footer>
     </div>
   </dialog>
 
-  <script>
-    const questions = [
-      {
-        stem: 'Which normal form eliminates transitive dependencies between non-key attributes and the primary key?',
-        options: ['First Normal Form (1NF)', 'Second Normal Form (2NF)', 'Third Normal Form (3NF)', 'Unnormalized Form (UNF)']
-      },
-      {
-        stem: 'What is the primary requirement for a relational table to satisfy First Normal Form (1NF)?',
-        options: ['Every column must hold atomic (indivisible) values', 'At least two foreign keys must exist in the table', 'All determinants must be candidate keys', 'Composite primary keys are strictly prohibited']
-      },
-      {
-        stem: 'A partial dependency occurs when a non-prime attribute depends on:',
-        options: ['The entire composite primary key', 'Only a proper subset of a composite key', 'Another non-prime attribute only', 'A foreign key in a separate table']
-      },
-      {
-        stem: 'Why does Boyce-Codd Normal Form (BCNF) strengthen the rules of 3NF?',
-        options: ['It allows repeating groups in columns', 'Every determinant must be a superkey', 'It removes all primary keys from tables', 'It merges related tables into one view']
-      },
-      {
-        stem: 'Which anomaly occurs when deleting a row unintentionally removes unrelated data about another entity?',
-        options: ['Insertion anomaly', 'Update anomaly', 'Deletion anomaly', 'Referential anomaly']
-      }
-    ];
+  <script type="module">
+    import {
+      requireAuth,
+      getBook,
+      getQuiz,
+      getQuizKey,
+      listQuizResults,
+      createQuizResult,
+      markQuizSubmitted,
+    } from '/js/firebase-app.js';
+    import { submitQuizAttempt } from '/js/ai-client.js';
 
-    let currentIdx = 1; // Start on Question 2 of 5
-    const selections = [2, 0, null, null, null];
     const letters = ['A', 'B', 'C', 'D'];
+    let currentUser = null;
+    let bookId = null;
+    let quizId = null;
+    let activeQuiz = null;
+    let activeQuizKey = null;
+    let activeBook = null;
+    let questions = [];
+    let selections = [];
+    let currentIdx = 0;
+    let isSubmitting = false;
+
+    const els = {
+      exitLink: document.getElementById('exit-quiz-link'),
+      headerTopic: document.getElementById('header-quiz-topic'),
+      headerBook: document.getElementById('header-book-title'),
+      headerProgress: document.getElementById('header-progress-text'),
+      avatar: document.getElementById('header-user-avatar'),
+      progressBar: document.getElementById('quiz-progressbar'),
+      progressFill: document.getElementById('quiz-progress-fill'),
+      loadingView: document.getElementById('quiz-loading-view'),
+      errorView: document.getElementById('quiz-error-view'),
+      errorIcon: document.getElementById('quiz-error-icon'),
+      errorTitle: document.getElementById('quiz-error-title'),
+      errorMessage: document.getElementById('quiz-error-message'),
+      errorBackLink: document.getElementById('error-back-link'),
+      errorResultsLink: document.getElementById('error-results-link'),
+      activeView: document.getElementById('quiz-active-view'),
+      evalView: document.getElementById('quiz-evaluating-view'),
+      evalSpinnerWrap: document.getElementById('eval-spinner-wrap'),
+      evalStatusIcon: document.getElementById('eval-status-icon'),
+      evalStatusTitle: document.getElementById('eval-status-title'),
+      evalStatusSubtitle: document.getElementById('eval-status-subtitle'),
+      evalReadyAction: document.getElementById('eval-ready-action'),
+      evalErrorAction: document.getElementById('eval-error-action'),
+      viewScoreLink: document.getElementById('btn-view-final-score'),
+      evalBackBtn: document.getElementById('btn-eval-back'),
+      cardBadge: document.getElementById('card-question-badge'),
+      selectionFeedback: document.getElementById('selection-feedback'),
+      questionStem: document.getElementById('question-stem'),
+      optionsList: document.getElementById('options-list'),
+      prevBtn: document.getElementById('btn-prev'),
+      nextBtn: document.getElementById('btn-next'),
+      submitBtn: document.getElementById('btn-submit'),
+      submitModal: document.getElementById('submit-quiz-modal'),
+      submitSummary: document.getElementById('submit-modal-summary'),
+      continueBtn: document.getElementById('btn-continue-quiz'),
+      confirmSubmitBtn: document.getElementById('btn-confirm-submit'),
+    };
+
+    function getUserInitials(user) {
+      const raw = (user?.displayName || user?.email || 'ST').trim();
+      const parts = raw.split(/[\s@._-]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return raw.slice(0, 2).toUpperCase();
+    }
+
+    function draftStorageKey() {
+      return `srt_quiz_draft:${currentUser?.uid}:${bookId}:${quizId}`;
+    }
+
+    function saveDraft() {
+      try {
+        sessionStorage.setItem(draftStorageKey(), JSON.stringify({ selections, currentIdx }));
+      } catch {
+        // Ignore storage quota issues
+      }
+    }
+
+    function restoreDraft(total) {
+      try {
+        const raw = sessionStorage.getItem(draftStorageKey());
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed?.selections) && parsed.selections.length === total) {
+          selections = parsed.selections.map((v) =>
+            v === null || (Number.isInteger(v) && v >= 0 && v <= 3) ? v : null
+          );
+        }
+        if (Number.isInteger(parsed?.currentIdx) && parsed.currentIdx >= 0 && parsed.currentIdx < total) {
+          currentIdx = parsed.currentIdx;
+        }
+      } catch {
+        // Ignore invalid draft
+      }
+    }
+
+    function clearDraft() {
+      try {
+        sessionStorage.removeItem(draftStorageKey());
+      } catch {
+        // Ignore
+      }
+    }
+
+    function showErrorState(title, message, existingResultId = null) {
+      els.loadingView.hidden = true;
+      els.activeView.hidden = true;
+      els.evalView.hidden = true;
+      els.errorView.hidden = false;
+
+      els.errorIcon.textContent = existingResultId ? 'task_alt' : 'error';
+      els.errorTitle.textContent = title;
+      els.errorMessage.textContent = message;
+      els.errorBackLink.href = bookId
+        ? `/create-quiz/CreateQuiz.html?bookId=${encodeURIComponent(bookId)}`
+        : '/textbook-library/TextbookLibrary.html';
+
+      if (existingResultId) {
+        els.errorResultsLink.href = `/quiz-results/QuizResults.html?bookId=${encodeURIComponent(bookId)}&quizId=${encodeURIComponent(quizId)}&resultId=${encodeURIComponent(existingResultId)}`;
+        els.errorResultsLink.hidden = false;
+      } else {
+        els.errorResultsLink.hidden = true;
+      }
+    }
 
     function renderQuestion() {
+      if (!questions.length) return;
       const q = questions[currentIdx];
       const num = currentIdx + 1;
       const total = questions.length;
       const pct = Math.round((num / total) * 100);
 
-      document.getElementById('header-progress-text').textContent = `Question ${num} of ${total}`;
-      document.getElementById('card-question-badge').textContent = `Question ${num} of ${total}`;
-      document.getElementById('quiz-progressbar').setAttribute('aria-valuenow', num);
-      document.getElementById('quiz-progress-fill').style.width = pct + '%';
-      document.getElementById('question-stem').textContent = q.stem;
+      els.headerProgress.textContent = `Question ${num} of ${total}`;
+      els.cardBadge.textContent = `Question ${num} of ${total}`;
+      els.progressBar.setAttribute('aria-valuemax', String(total));
+      els.progressBar.setAttribute('aria-valuenow', String(num));
+      els.progressFill.style.width = `${pct}%`;
+      els.questionStem.textContent = q.question;
 
       const selected = selections[currentIdx];
-      const feedback = document.getElementById('selection-feedback');
-      feedback.textContent = selected !== null ? `Option ${letters[selected]} selected` : 'Select one option';
-      feedback.className = selected !== null
+      els.selectionFeedback.textContent = selected !== null ? `Option ${letters[selected]} selected` : 'Select one option';
+      els.selectionFeedback.className = selected !== null
         ? 'font-label text-label-sm text-primary'
         : 'font-label text-label-sm text-on-surface-variant';
 
-      const list = document.getElementById('options-list');
-      list.innerHTML = q.options.map((opt, idx) => {
+      const optionNodes = (q.options || []).map((optText, idx) => {
         const isSel = selected === idx;
-        const btnCls = isSel
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isSel));
+        btn.className = isSel
           ? 'option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-colors duration-state-change'
           : 'option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change';
-        const letterCls = isSel
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3.5 min-w-0';
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = isSel
           ? 'option-letter w-7 h-7 rounded-full bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0'
           : 'option-letter w-7 h-7 rounded-full bg-card border border-border-strong text-on-surface-variant font-mono text-mono-sm flex items-center justify-center shrink-0';
-        const checkCls = isSel
+        letterSpan.textContent = letters[idx] || String(idx + 1);
+
+        const bodySpan = document.createElement('span');
+        bodySpan.className = 'font-body text-body-md text-pretty';
+        bodySpan.textContent = optText;
+
+        left.append(letterSpan, bodySpan);
+
+        const checkSpan = document.createElement('span');
+        checkSpan.className = isSel
           ? 'option-check material-symbols-outlined text-[18px] text-primary shrink-0'
           : 'option-check material-symbols-outlined text-[18px] text-primary shrink-0 hidden';
-        return `
-          <button type="button" onclick="selectOption(${idx})" class="${btnCls}">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <span class="${letterCls}">${letters[idx]}</span>
-              <span class="font-body text-body-md text-pretty" data-design-text-token="body-md">${opt}</span>
-            </div>
-            <span class="${checkCls}" aria-hidden="true">check_circle</span>
-          </button>
-        `;
-      }).join('');
+        checkSpan.setAttribute('aria-hidden', 'true');
+        checkSpan.textContent = 'check_circle';
 
-      const prevBtn = document.getElementById('btn-prev');
-      prevBtn.disabled = currentIdx === 0;
-      if (currentIdx === 0) {
-        prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      } else {
-        prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
+        btn.append(left, checkSpan);
+        btn.addEventListener('click', () => {
+          selections[currentIdx] = idx;
+          saveDraft();
+          renderQuestion();
+        });
+        return btn;
+      });
+
+      els.optionsList.replaceChildren(...optionNodes);
+
+      els.prevBtn.disabled = currentIdx === 0;
+      els.prevBtn.classList.toggle('opacity-50', currentIdx === 0);
+      els.prevBtn.classList.toggle('cursor-not-allowed', currentIdx === 0);
 
       const isLast = currentIdx === total - 1;
-      document.getElementById('btn-next').hidden = isLast;
-      document.getElementById('btn-submit').hidden = !isLast;
-    }
-
-    function selectOption(optIdx) {
-      selections[currentIdx] = optIdx;
-      renderQuestion();
-    }
-
-    function prevQuestion() {
-      if (currentIdx > 0) {
-        currentIdx--;
-        renderQuestion();
-      }
-    }
-
-    function nextQuestion() {
-      if (currentIdx < questions.length - 1) {
-        currentIdx++;
-        renderQuestion();
-      }
+      els.nextBtn.hidden = isLast;
+      els.submitBtn.hidden = !isLast;
     }
 
     function openSubmitModal() {
-      const answered = selections.filter(s => s !== null).length;
-      document.getElementById('submit-modal-summary').textContent =
-        `You have answered ${answered} of ${questions.length} questions. Once submitted, your answers will be evaluated.`;
-      document.getElementById('submit-quiz-modal').showModal();
+      const answered = selections.filter((s) => s !== null).length;
+      els.submitSummary.textContent =
+        `You have answered ${answered} of ${questions.length} questions. Once submitted, your answers will be evaluated and locked.`;
+      els.submitModal.showModal();
     }
 
     function closeSubmitModal() {
-      const modal = document.getElementById('submit-quiz-modal');
-      if (modal.open) modal.close();
+      if (els.submitModal.open) els.submitModal.close();
     }
 
-    function confirmSubmitQuiz() {
+    async function confirmSubmitQuiz() {
+      if (isSubmitting) return;
+      isSubmitting = true;
       closeSubmitModal();
-      document.getElementById('quiz-active-view').hidden = true;
-      document.getElementById('quiz-evaluating-view').hidden = false;
-      setTimeout(() => {
-        document.getElementById('eval-ready-action').hidden = false;
-      }, 900);
+
+      els.activeView.hidden = true;
+      els.evalView.hidden = false;
+      els.evalReadyAction.hidden = true;
+      els.evalErrorAction.hidden = true;
+      els.evalSpinnerWrap.className = 'w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center';
+      els.evalStatusIcon.className = 'material-symbols-outlined text-[24px] animate-spin';
+      els.evalStatusIcon.textContent = 'progress_activity';
+      els.evalStatusTitle.textContent = 'Evaluating your answers...';
+      els.evalStatusSubtitle.textContent = `Checking your responses against ${activeBook?.title || 'the selected textbook'}.`;
+
+      try {
+        // Guard against duplicate submissions before grading
+        const latestQuiz = await getQuiz(bookId, quizId);
+        if (!latestQuiz) {
+          throw new Error('Quiz record could not be found.');
+        }
+        if (latestQuiz.status === 'submitted') {
+          const existingResults = await listQuizResults({ uid: currentUser.uid, bookId, pageSize: 50 });
+          const match = existingResults.items.find((r) => r.quizId === quizId);
+          showErrorState(
+            'Quiz already submitted',
+            'Duplicate submissions are not permitted for this quiz. You can review your graded results below.',
+            match?.id || null
+          );
+          return;
+        }
+
+        const graded = await submitQuizAttempt({
+          bookId,
+          quizId,
+          submittedAnswers: selections,
+          quizKey: {
+            encryptedAnswerKey: activeQuizKey.encryptedAnswerKey,
+            initializationVector: activeQuizKey.initializationVector,
+            authenticationTag: activeQuizKey.authenticationTag,
+            keyVersion: activeQuizKey.keyVersion,
+          },
+          publicQuestions: activeQuiz.publicQuestions,
+        });
+
+        const savedResult = await createQuizResult(currentUser.uid, bookId, {
+          quizId,
+          submittedAnswers: graded.submittedAnswers,
+          score: graded.score,
+          percentage: graded.percentage,
+          correctCount: graded.correctCount,
+          incorrectCount: graded.incorrectCount,
+          resultSignature: graded.resultSignature,
+        });
+
+        await markQuizSubmitted(bookId, quizId);
+        clearDraft();
+
+        els.evalSpinnerWrap.className = 'w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center';
+        els.evalStatusIcon.className = 'material-symbols-outlined text-[24px]';
+        els.evalStatusIcon.textContent = 'check_circle';
+        els.evalStatusTitle.textContent = 'Evaluation complete!';
+        els.evalStatusSubtitle.textContent = `Your quiz has been graded and cryptographically signed (${graded.score} / ${graded.totalQuestions}).`;
+        els.viewScoreLink.href = `/quiz-results/QuizResults.html?bookId=${encodeURIComponent(bookId)}&quizId=${encodeURIComponent(quizId)}&resultId=${encodeURIComponent(savedResult.id)}`;
+        els.evalReadyAction.hidden = false;
+      } catch (err) {
+        els.evalSpinnerWrap.className = 'w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center';
+        els.evalStatusIcon.className = 'material-symbols-outlined text-[24px]';
+        els.evalStatusIcon.textContent = 'error';
+        els.evalStatusTitle.textContent = 'Submission failed';
+        els.evalStatusSubtitle.textContent = err?.message || 'Unable to verify and submit your quiz.';
+        els.evalErrorAction.hidden = false;
+      } finally {
+        isSubmitting = false;
+      }
     }
 
-    renderQuestion();
+    els.prevBtn.addEventListener('click', () => {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        saveDraft();
+        renderQuestion();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      if (currentIdx < questions.length - 1) {
+        currentIdx += 1;
+        saveDraft();
+        renderQuestion();
+      }
+    });
+
+    els.submitBtn.addEventListener('click', openSubmitModal);
+    els.continueBtn.addEventListener('click', closeSubmitModal);
+    els.confirmSubmitBtn.addEventListener('click', confirmSubmitQuiz);
+    els.evalBackBtn.addEventListener('click', () => {
+      els.evalView.hidden = true;
+      els.activeView.hidden = false;
+    });
+
+    async function init() {
+      currentUser = await requireAuth();
+      els.avatar.textContent = getUserInitials(currentUser);
+
+      const params = new URLSearchParams(window.location.search);
+      bookId = params.get('bookId');
+      quizId = params.get('quizId');
+
+      if (!bookId || !quizId) {
+        showErrorState('Quiz not specified', 'Open this page after creating a quiz from your textbook.');
+        return;
+      }
+
+      els.exitLink.href = `/create-quiz/CreateQuiz.html?bookId=${encodeURIComponent(bookId)}`;
+
+      const [book, quiz, quizKey, resultsList] = await Promise.all([
+        getBook(bookId),
+        getQuiz(bookId, quizId),
+        getQuizKey(bookId, quizId),
+        listQuizResults({ uid: currentUser.uid, bookId, pageSize: 50 }),
+      ]);
+
+      activeBook = book;
+      activeQuiz = quiz;
+      activeQuizKey = quizKey;
+
+      if (!book || !quiz || !quizKey) {
+        showErrorState('Quiz not found', 'This quiz or its encrypted answer key could not be found.');
+        return;
+      }
+
+      els.headerTopic.textContent = quiz.topic || 'Quiz';
+      els.headerBook.textContent = book.title ? `· ${book.title}` : '';
+
+      const existingResult = resultsList.items.find((r) => r.quizId === quizId);
+      if (quiz.status === 'submitted' || existingResult) {
+        showErrorState(
+          'Quiz already submitted',
+          'You have already completed and submitted this quiz. Duplicate submissions are blocked.',
+          existingResult?.id || null
+        );
+        return;
+      }
+
+      questions = Array.isArray(quiz.publicQuestions) ? quiz.publicQuestions : [];
+      if (!questions.length) {
+        showErrorState('Empty quiz', 'No questions were found in this quiz.');
+        return;
+      }
+
+      selections = new Array(questions.length).fill(null);
+      currentIdx = 0;
+      restoreDraft(questions.length);
+
+      els.loadingView.hidden = true;
+      els.activeView.hidden = false;
+      renderQuestion();
+    }
+
+    init().catch((err) => {
+      showErrorState('Unable to load quiz', err?.message || 'An error occurred while loading the quiz.');
+    });
   </script>
-
-
 </body></html>

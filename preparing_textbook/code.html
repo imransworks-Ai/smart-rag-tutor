@@ -165,107 +165,122 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
             <div class="flex items-center justify-between gap-4">
               <div class="min-w-0 flex flex-col gap-0.5">
-                <p class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Operating_Systems_Concepts_10th.pdf</p>
-                <p id="status-subtitle" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Creating intelligent content chunks · Stage 4 of 7</p>
+                <p id="processing-filename" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Operating_Systems_Concepts_10th.pdf</p>
+                <p id="status-subtitle" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preparing textbook processing pipeline...</p>
               </div>
-              <span id="status-percent" class="font-mono text-title-md text-primary shrink-0" data-design-text-token="title-md">57%</span>
+              <span id="status-percent" class="font-mono text-title-md text-primary shrink-0" data-design-text-token="title-md">0%</span>
             </div>
 
             <div class="w-full h-2 rounded-full bg-card overflow-hidden">
-              <div id="status-bar" class="h-full bg-primary rounded-full transition-colors duration-state-change" style="width: 57%;"></div>
+              <div id="status-bar" class="h-full bg-primary rounded-full transition-colors duration-state-change" style="width: 0%;"></div>
             </div>
           </div>
 
+          <!-- Resumable Local File Prompt (shown only if local IndexedDB PDF is unavailable) -->
+          <div id="local-file-prompt" hidden class="p-4 rounded-md bg-secondary-container border border-secondary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <p class="font-title text-title-sm text-on-secondary-container" data-design-text-token="title-sm">Local PDF needed to resume</p>
+              <p id="local-file-prompt-desc" class="font-body text-body-sm text-on-secondary-container" data-design-text-token="body-sm">
+                Original PDFs stay stored only in the browser where they were uploaded. Please re-select your PDF to resume from the saved checkpoint.
+              </p>
+            </div>
+            <label class="cursor-pointer shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
+              <span>Select PDF to Resume</span>
+              <input id="resume-file-input" type="file" accept=".pdf,application/pdf" class="sr-only">
+            </label>
+          </div>
+
           <!-- 7-Stage Vertical Progress Timeline -->
-          <ol class="flex flex-col gap-3" aria-label="Textbook processing stages">
+          <ol id="stage-list" class="flex flex-col gap-3" aria-label="Textbook processing stages">
 
-            <!-- Stage 1: Completed -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 1 -->
+            <li data-stage="1" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">1</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">1. Uploading PDF</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">1. Uploading PDF</span>
               </div>
-              <span class="font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container" data-design-text-token="label-sm">Completed</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 2: Completed -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 2 -->
+            <li data-stage="2" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">2</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">2. Extracting textbook content</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">2. Extracting textbook content</span>
               </div>
-              <span class="font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container" data-design-text-token="label-sm">Completed</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 3: Completed -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 3 -->
+            <li data-stage="3" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">3</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">3. Organizing chapters and text</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">3. Organizing chapters and text</span>
               </div>
-              <span class="font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container" data-design-text-token="label-sm">Completed</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 4: In Progress -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-primary-container border border-primary">
+            <!-- Stage 4 -->
+            <li data-stage="4" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">4</span>
                 </span>
-                <span class="font-title text-title-sm text-on-primary-container" data-design-text-token="title-sm">4. Creating intelligent content chunks</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">4. Creating intelligent content chunks</span>
               </div>
-              <span class="font-label text-label-sm text-on-primary-container px-2 py-0.5 rounded-full bg-card" data-design-text-token="label-sm">In Progress</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 5: Pending -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 5 -->
+            <li data-stage="5" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">5</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">5. Generating embeddings</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">5. Generating embeddings</span>
               </div>
-              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 6: Pending -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 6 -->
+            <li data-stage="6" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">6</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">6. Preparing the textbook for AI search</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">6. Preparing the textbook for AI search</span>
               </div>
-              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
-            <!-- Stage 7: Pending -->
-            <li class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <!-- Stage 7 -->
+            <li data-stage="7" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">7</span>
                 </span>
-                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">7. Processing completed</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">7. Processing completed</span>
               </div>
-              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
             </li>
 
           </ol>
 
           <!-- Prototype Outcome Navigation -->
           <footer class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
-            <a href="../processing-error/ProcessingError.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-error-container border border-error text-on-error-container font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+            <a id="link-failure-preview" href="../processing-error/ProcessingError.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-error-container border border-error text-on-error-container font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error_outline</span>
               <span data-design-text-token="label-md">Preview Failure State</span>
             </a>
 
-            <a href="../processing-complete/ProcessingComplete.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <a id="link-complete-preview" href="../processing-complete/ProcessingComplete.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
               <span data-design-text-token="label-lg">View Completed State</span>
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </a>
@@ -276,6 +291,115 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </main>
   </div>
+  <script type="module">
+    import { requireAuth, listUserBooks } from '/js/firebase-app.js';
+    import { runResumableBookProcessing, attachLocalPdfForResume } from '/js/ingestion-pipeline.js';
+
+    function renderStageTimeline(currentStage, isComplete = false) {
+      document.querySelectorAll('#stage-list li[data-stage]').forEach((li) => {
+        const s = Number(li.dataset.stage);
+        const iconWrap = li.querySelector('.stage-icon');
+        const label = li.querySelector('.stage-label');
+        const badge = li.querySelector('.stage-badge');
+
+        if (isComplete || s < currentStage) {
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0';
+          iconWrap.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>';
+          label.className = 'stage-label font-label text-label-lg text-on-surface';
+          badge.className = 'stage-badge font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container';
+          badge.textContent = 'Completed';
+        } else if (s === currentStage) {
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-primary-container border border-primary';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0';
+          iconWrap.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>';
+          label.className = 'stage-label font-title text-title-sm text-on-primary-container';
+          badge.className = 'stage-badge font-label text-label-sm text-on-primary-container px-2 py-0.5 rounded-full bg-card';
+          badge.textContent = 'In Progress';
+        } else {
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0';
+          iconWrap.innerHTML = `<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">${s}</span>`;
+          label.className = 'stage-label font-label text-label-lg text-on-surface-variant';
+          badge.className = 'stage-badge font-label text-label-sm text-on-surface-variant';
+          badge.textContent = 'Pending';
+        }
+      });
+    }
+
+    function updateProgressUi({ stage = 2, percent = 0, fileName = '', subtitle = '' }) {
+      if (fileName) document.getElementById('processing-filename').textContent = fileName;
+      if (subtitle) document.getElementById('status-subtitle').textContent = subtitle;
+      document.getElementById('status-percent').textContent = `${percent}%`;
+      document.getElementById('status-bar').style.width = `${percent}%`;
+      renderStageTimeline(stage, percent === 100 && stage === 7);
+    }
+
+    async function startOrResume(user, bookId, jobId) {
+      document.getElementById('local-file-prompt').hidden = true;
+      try {
+        const res = await runResumableBookProcessing({
+          uid: user.uid,
+          bookId,
+          jobId,
+          onProgress: updateProgressUi,
+        });
+
+        if (res.status === 'needs_local_file') {
+          document.getElementById('processing-filename').textContent = res.book.originalFileName;
+          document.getElementById('status-subtitle').textContent = 'Waiting for local PDF file to resume extraction';
+          document.getElementById('local-file-prompt-desc').textContent =
+            `The original PDF "${res.book.originalFileName}" is not cached in this browser's IndexedDB. Select the file to resume without re-writing saved chunks.`;
+          document.getElementById('local-file-prompt').hidden = false;
+
+          const resumeInput = document.getElementById('resume-file-input');
+          resumeInput.onchange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              await attachLocalPdfForResume(user.uid, res.book, file);
+              await startOrResume(user, bookId, res.jobId);
+            } catch (attachErr) {
+              document.getElementById('status-subtitle').textContent = attachErr?.message || 'Selected file did not match.';
+            }
+          };
+          return;
+        }
+
+        if (res.status === 'ready') {
+          window.location.href = `/processing-complete/ProcessingComplete.html?bookId=${encodeURIComponent(bookId)}`;
+        }
+      } catch (err) {
+        const reason = encodeURIComponent(err?.message || 'Processing failed.');
+        window.location.href = `/processing-error/ProcessingError.html?bookId=${encodeURIComponent(bookId)}&jobId=${encodeURIComponent(jobId || '')}&reason=${reason}`;
+      }
+    }
+
+    requireAuth(async (user) => {
+      const params = new URLSearchParams(window.location.search);
+      let bookId = params.get('bookId');
+      const jobId = params.get('jobId');
+
+      if (!bookId) {
+        const { items } = await listUserBooks({ uid: user.uid, pageSize: 10 });
+        const pending = items.find((b) => b.processingStatus === 'processing' || b.processingStatus === 'failed');
+        if (pending) {
+          bookId = pending.id;
+        } else {
+          renderStageTimeline(4, false);
+          document.getElementById('status-subtitle').textContent = 'Upload a PDF textbook to start real-time browser extraction & OCR.';
+          return;
+        }
+      }
+
+      document.getElementById('link-failure-preview').href =
+        `/processing-error/ProcessingError.html?bookId=${encodeURIComponent(bookId)}&jobId=${encodeURIComponent(jobId || '')}`;
+      document.getElementById('link-complete-preview').href =
+        `/processing-complete/ProcessingComplete.html?bookId=${encodeURIComponent(bookId)}`;
+
+      await startOrResume(user, bookId, jobId);
+    });
+  </script>
 
 
 

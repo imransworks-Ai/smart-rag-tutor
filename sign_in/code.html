@@ -159,10 +159,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
+          <!-- Auth Error Alert -->
+          <p id="signin-error" role="alert" hidden class="px-3 py-2.5 rounded bg-error-container border border-error font-body text-body-sm text-on-error-container" data-design-text-token="body-sm"></p>
+
           <!-- Sign-In CTA -->
-          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../textbook-library/TextbookLibrary.html" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-panel-primary">
+          <button id="btn-signin" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-panel-primary">
             <span data-design-text-token="label-lg">Sign In</span>
-          </a>
+          </button>
+
+          <button id="btn-google-signin" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_circle</span>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </button>
         </form>
 
         <div class="pt-4 border-t border-border-subtle text-center">
@@ -191,6 +199,66 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         btn.setAttribute('aria-label', 'Show password');
       }
     }
+  </script>
+  <script type="module">
+    import { loginWithEmail, loginWithGoogle, mapAuthError, redirectIfAuthenticated } from '/js/firebase-app.js';
+
+    redirectIfAuthenticated();
+
+    const errEl = document.getElementById('signin-error');
+    const submitBtn = document.getElementById('btn-signin');
+    const googleBtn = document.getElementById('btn-google-signin');
+
+    function showError(msg) {
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    }
+
+    function clearError() {
+      errEl.textContent = '';
+      errEl.hidden = true;
+    }
+
+    function getNextUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next');
+      return next && next.startsWith('/') && !next.startsWith('//')
+        ? next
+        : '/textbook-library/TextbookLibrary.html';
+    }
+
+    window.handleSignIn = async function handleSignIn(event) {
+      event.preventDefault();
+      clearError();
+      const email = document.getElementById('signin-email').value;
+      const password = document.getElementById('signin-password').value;
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70');
+      try {
+        await loginWithEmail(email, password);
+        window.location.replace(getNextUrl());
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70');
+      }
+    };
+
+    googleBtn.addEventListener('click', async () => {
+      clearError();
+      googleBtn.disabled = true;
+      googleBtn.classList.add('opacity-70');
+      try {
+        await loginWithGoogle();
+        window.location.replace(getNextUrl());
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        googleBtn.disabled = false;
+        googleBtn.classList.remove('opacity-70');
+      }
+    });
   </script>
 
 

@@ -155,15 +155,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex flex-col gap-2">
           <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">We couldn&#39;t process your textbook.</h1>
-          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-            This PDF appears to be password-protected or contains scanned images without selectable text. Please upload an unlocked, text-based PDF and try again.
+          <p id="failed-reason" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            This PDF appears to be password-protected, corrupted, or exceeded the configured processing limits.
           </p>
         </div>
 
         <div class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle flex items-center justify-between gap-3 text-left">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-error shrink-0" aria-hidden="true">picture_as_pdf</span>
-            <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Operating_Systems_Concepts_10th.pdf</span>
+            <span id="failed-filename" class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">textbook.pdf</span>
           </div>
           <span class="font-label text-label-sm text-on-error-container px-2 py-0.5 rounded-full bg-error-container shrink-0" data-design-text-token="label-sm">Failed</span>
         </div>
@@ -174,7 +174,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-lg">Return to Library</span>
           </a>
 
-          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../processing-textbook/ProcessingTextbook.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <a id="retry-processing-link" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../processing-textbook/ProcessingTextbook.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
             <span data-design-text-token="label-lg">Retry Processing</span>
           </a>
@@ -183,6 +183,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
     </main>
   </div>
+  <script type="module">
+    import { requireAuth, getBook, getIngestionJob, listIngestionJobs } from '/js/firebase-app.js';
+
+    requireAuth(async (user) => {
+      const params = new URLSearchParams(window.location.search);
+      const bookId = params.get('bookId');
+      let jobId = params.get('jobId');
+      const reasonParam = params.get('reason');
+
+      let book = null;
+      let job = null;
+      if (bookId) {
+        book = await getBook(bookId).catch(() => null);
+        if (jobId) {
+          job = await getIngestionJob(bookId, jobId).catch(() => null);
+        } else {
+          const jobsRes = await listIngestionJobs({ uid: user.uid, bookId, pageSize: 1 }).catch(() => ({ items: [] }));
+          job = jobsRes.items[0] || null;
+          if (job) jobId = job.id;
+        }
+      }
+
+      if (book?.originalFileName) {
+        document.getElementById('failed-filename').textContent = book.originalFileName;
+      } else if (book?.title) {
+        document.getElementById('failed-filename').textContent = book.title;
+      }
+
+      const reason = reasonParam || job?.errorMessage || (Array.isArray(book?.processingWarnings) ? book.processingWarnings[0] : '') || '';
+      if (reason) {
+        document.getElementById('failed-reason').textContent = reason;
+      }
+
+      const retryLink = document.getElementById('retry-processing-link');
+      if (bookId) {
+        retryLink.href = `/processing-textbook/ProcessingTextbook.html?bookId=${encodeURIComponent(bookId)}&jobId=${encodeURIComponent(jobId || '')}&resume=1`;
+      } else {
+        retryLink.href = '/upload-textbook/UploadTextbook.html';
+      }
+    });
+  </script>
 
 
 

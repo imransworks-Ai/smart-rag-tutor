@@ -1,0 +1,8 @@
+{
+  "name": "Smart RAG Tutor",
+  "description": "Dark-first, NotebookLM-inspired three-panel AI workspace for PDF textbook Q&A and topic-based MCQ quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

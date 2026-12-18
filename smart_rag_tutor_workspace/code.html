@@ -165,21 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <a href="../textbook-library/TextbookLibrary.html" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">All books</a>
           </div>
 
-          <nav aria-label="My Textbooks" class="flex flex-col gap-1.5">
-            <button type="button" onclick="selectBook(this, &#39;Database Management Systems&#39;, &#39;768 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">menu_book</span>
-              <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Database Management Systems</span>
-            </button>
-
-            <button type="button" onclick="selectBook(this, &#39;Calculus and Analytical Geometry&#39;, &#39;1,120 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">menu_book</span>
-              <span class="font-label text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Calculus and Analytical Geometry</span>
-            </button>
-
-            <button type="button" onclick="selectBook(this, &#39;Operating Systems Concepts&#39;, &#39;976 pages&#39;)" class="book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">menu_book</span>
-              <span class="font-label text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Operating Systems Concepts</span>
-            </button>
+          <nav id="sidebar-books-nav" aria-label="My Textbooks" class="flex flex-col gap-1.5">
           </nav>
         </div>
 
@@ -187,27 +173,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-2 pt-2 border-t border-border-subtle">
           <div class="flex items-center justify-between px-1">
             <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Recent Conversations</h2>
-            <button type="button" onclick="setChatView(&#39;empty&#39;)" title="New conversation" aria-label="Start new conversation" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change">
+            <button id="btn-new-chat" type="button" title="New conversation" aria-label="Start new conversation" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             </button>
           </div>
 
-          <nav aria-label="Recent Conversations" class="flex flex-col gap-1">
-            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
-              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Normalization &amp; 3NF</span>
-            </button>
-
-            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
-              <span class="font-label text-label-md truncate" data-design-text-token="label-md">ACID Transactions &amp; Locking</span>
-            </button>
-
-            <button type="button" onclick="selectConversation(this, &#39;active&#39;)" class="conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble_outline</span>
-              <span class="font-label text-label-md truncate" data-design-text-token="label-md">B+ Tree Indexing Basics</span>
-            </button>
+          <nav id="sidebar-convs-nav" aria-label="Recent Conversations" class="flex flex-col gap-1">
           </nav>
+          <button id="btn-load-more-convs" type="button" hidden class="w-full px-2.5 py-1.5 rounded bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-colors duration-state-change">
+            Show older sessions
+          </button>
         </div>
       </div>
 
@@ -232,11 +207,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" onclick="toggleDrawer(&#39;left&#39;)" aria-label="Open textbook navigation" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
           </button>
-          <h1 id="center-book-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Database Management Systems</h1>
-          <span id="center-book-pages" class="hidden sm:inline-block font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">768 pages</span>
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+          <h1 id="center-book-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Loading textbook...</h1>
+          <span id="center-book-pages" class="hidden sm:inline-block font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm"></span>
+          <span id="center-index-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
             <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-            <span data-design-text-token="label-sm">Ready</span>
+            <span id="center-index-status" data-design-text-token="label-sm">Loading Index</span>
           </span>
         </div>
 
@@ -294,8 +269,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </section>
 
+          <!-- Paginated Message History Controls -->
+          <div id="chat-history-pagination" hidden class="flex justify-center">
+            <button id="btn-load-earlier" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">history</span>
+              <span>Load earlier messages</span>
+            </button>
+          </div>
+
           <!-- STATE 2: ACTIVE CONVERSATION STREAM -->
-          <div id="chat-active-stream" class="flex flex-col gap-6">
+          <div id="chat-active-stream" hidden class="flex flex-col gap-6">
 
             <!-- Student Message 1 -->
             <div class="flex justify-end">
@@ -415,15 +398,30 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           <div id="chat-loading-state" hidden class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
             <div class="flex items-center gap-2.5">
               <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">autorenew</span>
+                <span class="material-symbols-outlined text-[15px] animate-spin" aria-hidden="true">autorenew</span>
               </span>
-              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Searching Database Management Systems...</span>
+              <span id="chat-loading-label" class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Searching textbook index...</span>
             </div>
             <div class="flex flex-col gap-2">
               <div class="h-3 w-3/4 rounded bg-card"></div>
               <div class="h-3 w-1/2 rounded bg-card"></div>
             </div>
           </div>
+
+          <!-- INLINE CHATBOT ERROR / RECOVERY NOTICE -->
+          <article id="chat-error-banner" hidden class="p-5 rounded-md bg-error-container/40 border border-error/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <div class="flex flex-col gap-1 min-w-0">
+                <span id="chat-error-title" class="font-title text-title-sm text-on-surface">Unable to Answer Question</span>
+                <p id="chat-error-message" class="font-body text-body-md text-on-surface-variant text-pretty"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-chat-retry" type="button" hidden class="px-3 py-1.5 rounded bg-card border border-border-strong hover:border-primary text-on-surface font-label text-label-md transition-colors duration-state-change">Retry</button>
+              <a id="btn-chat-signin" href="../sign-in/SignIn.html" hidden class="px-3 py-1.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">Sign In Again</a>
+            </div>
+          </article>
 
           <!-- STATE 4: INSUFFICIENT EVIDENCE -->
           <div id="chat-insufficient-state" hidden class="flex flex-col gap-4">
@@ -503,7 +501,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             Test your understanding of any textbook topic.
           </p>
         </div>
-        <a href="../create-quiz/CreateQuiz.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+        <a id="create-quiz-link" href="../create-quiz/CreateQuiz.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
           <span data-design-text-token="label-md">Create Quiz</span>
         </a>
       </article>
@@ -524,7 +522,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             <span data-design-text-token="label-md">Download Conversation as PDF</span>
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
           </button>
-          <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;What is Third Normal Form (3NF)?&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+          <button type="button" onclick="openExportModal(&#39;answer&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
             <span data-design-text-token="label-md">Download Answer as PDF</span>
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
           </button>
@@ -639,7 +637,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         </div>
         <div class="flex flex-col gap-1">
           <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export failed</h3>
-          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          <p id="export-error-message" class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
             We couldn&#39;t generate the PDF right now. Please try again.
           </p>
         </div>
@@ -652,6 +650,65 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </button>
         </div>
       </section>
+    </div>
+  </dialog>
+
+  <!-- Source Reference & Original PDF Page Verification Modal -->
+  <dialog id="source-preview-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="source-modal-title" class="m-auto w-full max-w-2xl rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+    <div class="p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
+      <header class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          </span>
+          <div class="min-w-0">
+            <h2 id="source-modal-title" class="font-headline text-title-md text-on-surface truncate">Textbook Source Reference</h2>
+            <p id="source-modal-subtitle" class="font-mono text-mono-sm text-on-surface-variant truncate"></p>
+          </div>
+        </div>
+        <button id="btn-close-source-modal" type="button" aria-label="Close source reference" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <dl class="p-3.5 rounded-md bg-panel-secondary border border-border-subtle grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <dt class="font-label text-label-sm text-on-surface-variant">Chapter</dt>
+          <dd id="source-meta-chapter" class="font-label text-label-md text-on-surface truncate">—</dd>
+        </div>
+        <div>
+          <dt class="font-label text-label-sm text-on-surface-variant">Section Heading</dt>
+          <dd id="source-meta-heading" class="font-label text-label-md text-on-surface truncate">—</dd>
+        </div>
+        <div>
+          <dt class="font-label text-label-sm text-on-surface-variant">Original PDF Pages</dt>
+          <dd id="source-meta-pages" class="font-mono text-mono-sm text-on-primary-container">—</dd>
+        </div>
+        <div>
+          <dt class="font-label text-label-sm text-on-surface-variant">Passage ID</dt>
+          <dd id="source-meta-chunk" class="font-mono text-mono-sm text-on-surface-variant truncate">—</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Indexed Passage Excerpt</span>
+        <div id="source-excerpt-box" class="p-3.5 rounded-md bg-surface border border-border-subtle font-body text-body-md text-on-surface whitespace-pre-wrap max-h-52 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2 border-t border-border-subtle">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Original PDF Page Verification</span>
+          <div id="source-pdf-nav" hidden class="flex items-center gap-1.5">
+            <button id="btn-pdf-prev" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface">Prev</button>
+            <span id="source-pdf-page-indicator" class="font-mono text-mono-sm text-on-surface-variant px-1"></span>
+            <button id="btn-pdf-next" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface">Next</button>
+          </div>
+        </div>
+        <p id="source-pdf-status" class="font-body text-body-sm text-on-surface-variant"></p>
+        <div id="source-pdf-canvas-wrap" hidden class="rounded-md bg-surface border border-border-subtle p-2 flex justify-center overflow-auto max-h-96">
+          <canvas id="source-pdf-canvas" class="max-w-full h-auto rounded-sm"></canvas>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -673,9 +730,10 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
     }
 
-    function openExportModal(kind, customTitle) {
+    function openExportModal(kind, customPayload) {
       const modal = document.getElementById('export-modal');
-      const bookTitle = document.getElementById('center-book-title').textContent.trim();
+      const live = window.__activeExportMeta || {};
+      const bookTitle = live.bookTitle || document.getElementById('center-book-title').textContent.trim();
       const titleEl = document.getElementById('export-modal-title');
       const metaBook = document.getElementById('export-meta-book');
       const metaTitleLabel = document.getElementById('export-meta-title-label');
@@ -685,6 +743,19 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       const metaNote = document.getElementById('export-meta-note');
       const completeFilename = document.getElementById('export-complete-filename');
 
+      const targetMsg = typeof customPayload === 'object' && customPayload?.message
+        ? customPayload.message
+        : null;
+      const customTitle = typeof customPayload === 'string'
+        ? customPayload
+        : (customPayload?.title || targetMsg?.summaryTitle || '');
+
+      window.__pendingExportRequest = {
+        kind: kind || 'conversation',
+        message: targetMsg,
+        question: (typeof customPayload === 'object' && customPayload?.question) ? customPayload.question : '',
+      };
+
       metaBook.textContent = bookTitle;
       metaNote.hidden = true;
       metaNote.textContent = '';
@@ -692,35 +763,37 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       if (kind === 'answer') {
         titleEl.textContent = 'Export Answer';
         metaTitleLabel.textContent = 'Answer';
-        metaTitle.textContent = customTitle || 'What is Third Normal Form (3NF)?';
-        metaCountLabel.textContent = 'Messages';
-        metaCount.textContent = '1 AI response';
-        completeFilename.textContent = 'DBMS_Answer_3NF_Explanation.pdf';
+        metaTitle.textContent = customTitle || live.lastAnswerTitle || 'Textbook Answer';
+        metaCountLabel.textContent = 'Mode';
+        const modeVal = (targetMsg?.answerMode || live.lastAnswerMode || 'short') === 'long' ? 'Long Answer' : 'Short Answer';
+        metaCount.textContent = modeVal;
+        completeFilename.textContent = 'SmartRAG_Answer_Export.pdf';
       } else if (kind === 'quiz') {
         titleEl.textContent = 'Export Quiz';
         metaTitleLabel.textContent = 'Quiz topic';
-        metaTitle.textContent = 'Normalization & Functional Dependencies';
+        metaTitle.textContent = live.latestQuizTopic || 'Latest Textbook Quiz';
         metaCountLabel.textContent = 'Questions';
-        metaCount.textContent = '10 questions · 4 options each';
+        metaCount.textContent = live.latestQuizCount ? `${live.latestQuizCount} MCQs` : 'Latest quiz questions';
         metaNote.textContent = 'Student copy: includes quiz topic, questions, and four options per question. Correct answer key is hidden before submission.';
         metaNote.hidden = false;
-        completeFilename.textContent = 'DBMS_Normalization_Quiz.pdf';
+        completeFilename.textContent = 'SmartRAG_Quiz.pdf';
       } else if (kind === 'results') {
         titleEl.textContent = 'Export Quiz Results';
         metaTitleLabel.textContent = 'Quiz topic';
-        metaTitle.textContent = 'Normalization & Functional Dependencies';
+        metaTitle.textContent = live.latestResultTopic || 'Verified Quiz Results';
         metaCountLabel.textContent = 'Score summary';
-        metaCount.textContent = '8/10 correct · 2 incorrect · 80%';
-        metaNote.textContent = 'Includes quiz topic, 10 total questions, 8 correct, 2 incorrect, 80% final score, and completion timestamp (Dec 18, 2026).';
+        metaCount.textContent = live.latestResultScore || 'Server-verified attempt';
+        metaNote.textContent = 'Includes verified score breakdown, your answers, correct answers, and textbook explanations.';
         metaNote.hidden = false;
-        completeFilename.textContent = 'DBMS_Normalization_Quiz_Results.pdf';
+        completeFilename.textContent = 'SmartRAG_Quiz_Results.pdf';
       } else {
         titleEl.textContent = 'Export Conversation';
         metaTitleLabel.textContent = 'Conversation';
-        metaTitle.textContent = 'Normalization & 3NF';
+        metaTitle.textContent = live.conversationTitle || 'Current Study Session';
         metaCountLabel.textContent = 'Messages';
-        metaCount.textContent = '4 messages';
-        completeFilename.textContent = 'DBMS_Normalization_3NF_Conversation.pdf';
+        const cnt = Number(live.messageCount || 0);
+        metaCount.textContent = `${cnt} message${cnt === 1 ? '' : 's'}`;
+        completeFilename.textContent = 'SmartRAG_Conversation_Export.pdf';
       }
 
       setExportState('confirm', document.querySelector('.export-state-pill'));
@@ -752,10 +825,9 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
     }
 
     function startPdfExport() {
-      setExportState('loading');
-      exportTimer = setTimeout(() => {
-        setExportState('complete');
-      }, 1100);
+      if (typeof window.__runRealPdfExport === 'function') {
+        window.__runRealPdfExport();
+      }
     }
 
     function selectBook(btn, title, pages) {
@@ -839,18 +911,9 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
     function handleSend(e) {
       e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-      setChatView('active');
-      const stream = document.getElementById('chat-active-stream');
-      const userBubble = document.createElement('div');
-      userBubble.className = 'flex justify-end';
-      userBubble.innerHTML = `<div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface"><p class="font-body text-body-md text-pretty">${text.replace(/</g, '&lt;')}</p></div>`;
-      stream.appendChild(userBubble);
-      input.value = '';
-      syncSendButton();
-      document.getElementById('chat-scroll-area').scrollTop = document.getElementById('chat-scroll-area').scrollHeight;
+      if (typeof window.__sendTutorQuestion === 'function') {
+        window.__sendTutorQuestion();
+      }
     }
 
     function toggleDrawer(side) {
@@ -884,6 +947,880 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       right.classList.remove('flex');
       backdrop.hidden = true;
     }
+  </script>
+  <script type="module">
+    import {
+      requireAuth,
+      loadUserTextbooks,
+      listBookConversations,
+      listConversationMessages,
+      listAllConversationMessages,
+      createConversation,
+      updateConversation,
+      createMessage,
+      listBookQuizzes,
+      listQuizResults,
+      getQuiz,
+      getQuizKey,
+    } from '/js/firebase-app.js';
+    import { loadBookIndex, retrieveRelevantChunks } from '/js/retrieval-engine.js';
+    import { requestTextbookAnswer, verifySavedQuizResult } from '/js/ai-client.js';
+    import { getLocalPdf } from '/js/local-storage.js';
+    import { openPdfDocument, closePdfDocument } from '/js/pdf-extractor.js';
+    import {
+      renderRichAnswerContent,
+      formatCitationLabel,
+      formatMessageTimestamp,
+      buildFollowupRetrievalQuery,
+      mapChatbotError,
+    } from '/js/chat-renderer.js';
+    import {
+      exportAnswerPdf,
+      exportConversationPdf,
+      exportQuizPdf,
+      exportQuizResultsPdf,
+    } from '/js/pdf-export.js';
+
+    const MESSAGE_PAGE_SIZE = 20;
+    const CONV_PAGE_SIZE = 15;
+
+    const state = {
+      user: null,
+      books: [],
+      activeBook: null,
+      bookIndex: null,
+      conversations: [],
+      conversationsNextCursor: null,
+      activeChatId: null,
+      messages: [],
+      messagesPrevCursor: null,
+      hasOlderMessages: false,
+      answerMode: 'short',
+      isBusy: false,
+      lastFailedQuestion: null,
+    };
+
+    const sourceModalState = {
+      citation: null,
+      currentPage: 1,
+      minPage: 1,
+      maxPage: 1,
+      pdfDoc: null,
+      loadingTask: null,
+    };
+
+    // Sync answer mode selector state
+    const origSetAnswerMode = window.setAnswerMode;
+    window.setAnswerMode = (mode) => {
+      state.answerMode = mode === 'long' ? 'long' : 'short';
+      origSetAnswerMode(state.answerMode);
+    };
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function findQuestionForAssistantMessage(msg) {
+      const idx = state.messages.indexOf(msg);
+      if (idx > 0) {
+        for (let i = idx - 1; i >= 0; i -= 1) {
+          if (state.messages[i]?.role === 'user') {
+            return state.messages[i].content;
+          }
+        }
+      }
+      return msg?.summaryTitle || 'Textbook Question';
+    }
+
+    function syncExportMeta() {
+      const activeConv = state.conversations.find((c) => c.id === state.activeChatId);
+      const lastAssistant = [...state.messages].reverse().find((m) => m.role === 'assistant');
+      window.__activeExportMeta = {
+        bookTitle: state.activeBook?.title || state.activeBook?.originalFileName || 'Selected Textbook',
+        conversationTitle: activeConv?.title || 'Current Study Session',
+        messageCount: Math.max(state.messages.length, Number(activeConv?.messageCount || 0)),
+        lastAnswerTitle: lastAssistant?.summaryTitle || activeConv?.title || 'Textbook Answer',
+        lastAnswerMode: lastAssistant?.answerMode || 'short',
+      };
+    }
+
+    window.__runRealPdfExport = async () => {
+      const req = window.__pendingExportRequest || { kind: 'conversation' };
+      const bookTitle = state.activeBook?.title || state.activeBook?.originalFileName || 'Selected Textbook';
+      const errMsgEl = document.getElementById('export-error-message');
+      const completeFilenameEl = document.getElementById('export-complete-filename');
+
+      window.setExportState('loading');
+      try {
+        if (!state.user || !state.activeBook) {
+          throw new Error('Please select a textbook first.');
+        }
+
+        let exported;
+        if (req.kind === 'answer') {
+          const msg = req.message || [...state.messages].reverse().find((m) => m.role === 'assistant');
+          if (!msg) {
+            throw new Error('Ask a question first to export an AI answer as PDF.');
+          }
+          const questionText = req.question || findQuestionForAssistantMessage(msg);
+          exported = await exportAnswerPdf({
+            bookTitle,
+            question: questionText,
+            answerMode: msg.answerMode || 'short',
+            answer: msg.content,
+            summaryTitle: msg.summaryTitle || 'Textbook Answer',
+            citations: msg.citations || [],
+            createdAt: msg.createdAt || new Date(),
+          });
+        } else if (req.kind === 'quiz') {
+          const quizzes = await listBookQuizzes({ uid: state.user.uid, bookId: state.activeBook.id, pageSize: 1 });
+          const latestQuiz = quizzes.items[0];
+          if (!latestQuiz) {
+            throw new Error('No quizzes created for this textbook yet. Create a quiz first.');
+          }
+          exported = await exportQuizPdf({
+            bookTitle,
+            topic: latestQuiz.topic,
+            questionCount: latestQuiz.questionCount,
+            publicQuestions: latestQuiz.publicQuestions,
+            exportDate: new Date(),
+          });
+        } else if (req.kind === 'results') {
+          const results = await listQuizResults({ uid: state.user.uid, bookId: state.activeBook.id, pageSize: 1 });
+          const latestResult = results.items[0];
+          if (!latestResult) {
+            throw new Error('No graded quiz results found for this textbook yet.');
+          }
+          const [quizDoc, quizKey] = await Promise.all([
+            getQuiz(state.activeBook.id, latestResult.quizId),
+            getQuizKey(state.activeBook.id, latestResult.quizId),
+          ]);
+          if (!quizDoc || !quizKey) {
+            throw new Error('Could not load the quiz key needed to verify your results.');
+          }
+          const verified = await verifySavedQuizResult({
+            bookId: state.activeBook.id,
+            quizId: latestResult.quizId,
+            resultDoc: {
+              ownerUid: latestResult.ownerUid,
+              quizId: latestResult.quizId,
+              submittedAnswers: latestResult.submittedAnswers,
+              score: latestResult.score,
+              percentage: latestResult.percentage,
+              correctCount: latestResult.correctCount,
+              incorrectCount: latestResult.incorrectCount,
+              resultSignature: latestResult.resultSignature,
+            },
+            quizKey: {
+              encryptedAnswerKey: quizKey.encryptedAnswerKey,
+              initializationVector: quizKey.initializationVector,
+              authenticationTag: quizKey.authenticationTag,
+              keyVersion: quizKey.keyVersion,
+            },
+          });
+          exported = await exportQuizResultsPdf({
+            bookTitle,
+            topic: verified.topic || quizDoc.topic,
+            totalQuestions: verified.totalQuestions,
+            correctCount: verified.correctCount,
+            incorrectCount: verified.incorrectCount,
+            percentage: verified.percentage,
+            score: verified.score,
+            completedAt: latestResult.submittedAt || new Date(),
+            answerBreakdown: verified.answerBreakdown,
+            verified: verified.verified,
+          });
+        } else {
+          let allMessages = state.messages;
+          if (state.activeChatId) {
+            const full = await listAllConversationMessages({
+              uid: state.user.uid,
+              bookId: state.activeBook.id,
+              chatId: state.activeChatId,
+            });
+            if (full.length > 0) allMessages = full;
+          }
+          if (!allMessages.length) {
+            throw new Error('This conversation has no messages yet.');
+          }
+          const activeConv = state.conversations.find((c) => c.id === state.activeChatId);
+          exported = await exportConversationPdf({
+            bookTitle,
+            conversationTitle: activeConv?.title || 'Current Study Session',
+            messages: allMessages,
+          });
+        }
+
+        completeFilenameEl.textContent = exported.filename;
+        window.setExportState('complete');
+        window.triggerToast?.(`Downloaded ${exported.filename}`);
+      } catch (err) {
+        console.error(err);
+        errMsgEl.textContent = err?.message || "We couldn't generate the PDF right now. Please try again.";
+        window.setExportState('error');
+      }
+    };
+
+    function hideChatError() {
+      document.getElementById('chat-error-banner').hidden = true;
+    }
+
+    function showChatError(mapped, retryHandler = null) {
+      const banner = document.getElementById('chat-error-banner');
+      document.getElementById('chat-error-title').textContent = mapped.title;
+      document.getElementById('chat-error-message').textContent = mapped.message;
+
+      const retryBtn = document.getElementById('btn-chat-retry');
+      const signinBtn = document.getElementById('btn-chat-signin');
+      retryBtn.hidden = !(mapped.recoverable && typeof retryHandler === 'function');
+      retryBtn.onclick = retryHandler || null;
+
+      signinBtn.hidden = !mapped.requiresSignIn;
+      if (mapped.requiresSignIn) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        signinBtn.href = `/sign-in/SignIn.html?next=${next}`;
+      }
+      banner.hidden = false;
+    }
+
+    async function closeSourcePreviewModal() {
+      const modal = document.getElementById('source-preview-modal');
+      if (modal.open) modal.close();
+      await closePdfDocument(sourceModalState.pdfDoc, sourceModalState.loadingTask);
+      sourceModalState.pdfDoc = null;
+      sourceModalState.loadingTask = null;
+    }
+
+    document.getElementById('btn-close-source-modal').addEventListener('click', () => {
+      closeSourcePreviewModal();
+    });
+
+    async function renderOriginalPdfPage(pageNum) {
+      const statusEl = document.getElementById('source-pdf-status');
+      const wrapEl = document.getElementById('source-pdf-canvas-wrap');
+      const canvas = document.getElementById('source-pdf-canvas');
+      const navEl = document.getElementById('source-pdf-nav');
+      const indEl = document.getElementById('source-pdf-page-indicator');
+
+      if (!sourceModalState.pdfDoc) return;
+      const clamped = Math.max(1, Math.min(sourceModalState.pdfDoc.numPages || 1, pageNum));
+      sourceModalState.currentPage = clamped;
+
+      indEl.textContent = `Page ${clamped} / ${sourceModalState.pdfDoc.numPages}`;
+      document.getElementById('btn-pdf-prev').disabled = clamped <= sourceModalState.minPage;
+      document.getElementById('btn-pdf-next').disabled = clamped >= Math.min(sourceModalState.pdfDoc.numPages, sourceModalState.maxPage);
+      navEl.hidden = sourceModalState.maxPage <= sourceModalState.minPage;
+
+      statusEl.textContent = `Rendering original textbook Page ${clamped}...`;
+      try {
+        const page = await sourceModalState.pdfDoc.getPage(clamped);
+        const viewport = page.getViewport({ scale: 1.25 });
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        wrapEl.hidden = false;
+        statusEl.textContent = `Verified against original uploaded PDF (Page ${clamped}).`;
+      } catch (err) {
+        console.error(err);
+        wrapEl.hidden = true;
+        statusEl.textContent = 'Could not render original PDF page preview, but indexed text excerpt is verified above.';
+      }
+    }
+
+    document.getElementById('btn-pdf-prev').addEventListener('click', () => {
+      if (sourceModalState.currentPage > sourceModalState.minPage) {
+        renderOriginalPdfPage(sourceModalState.currentPage - 1);
+      }
+    });
+
+    document.getElementById('btn-pdf-next').addEventListener('click', () => {
+      if (sourceModalState.currentPage < sourceModalState.maxPage) {
+        renderOriginalPdfPage(sourceModalState.currentPage + 1);
+      }
+    });
+
+    async function openSourcePreview(citation) {
+      await closePdfDocument(sourceModalState.pdfDoc, sourceModalState.loadingTask);
+      sourceModalState.pdfDoc = null;
+      sourceModalState.loadingTask = null;
+
+      const modal = document.getElementById('source-preview-modal');
+      const chunkId = citation.chunkId || citation.id || '';
+      const matchedChunk = state.bookIndex?.chunks?.find((c) => c.id === chunkId || c.chunkId === chunkId) || null;
+
+      const chapter = citation.chapter || matchedChunk?.chapter || 'General';
+      const heading = citation.heading || matchedChunk?.heading || '—';
+      const pageStart = Number(citation.pageStart || matchedChunk?.pageStart || 1);
+      const pageEnd = Number(citation.pageEnd || matchedChunk?.pageEnd || pageStart);
+      const excerpt = matchedChunk?.content || citation.excerpt || 'Indexed passage content is loaded with the textbook vector index.';
+
+      document.getElementById('source-modal-title').textContent = state.activeBook?.title || 'Textbook Source Reference';
+      document.getElementById('source-modal-subtitle').textContent = formatCitationLabel({ chapter, heading, pageStart, pageEnd });
+      document.getElementById('source-meta-chapter').textContent = chapter || '—';
+      document.getElementById('source-meta-heading').textContent = heading || '—';
+      document.getElementById('source-meta-pages').textContent = pageEnd > pageStart ? `Pages ${pageStart}–${pageEnd}` : `Page ${pageStart}`;
+      document.getElementById('source-meta-chunk').textContent = chunkId || '—';
+      document.getElementById('source-excerpt-box').textContent = excerpt;
+
+      const statusEl = document.getElementById('source-pdf-status');
+      const wrapEl = document.getElementById('source-pdf-canvas-wrap');
+      const navEl = document.getElementById('source-pdf-nav');
+      wrapEl.hidden = true;
+      navEl.hidden = true;
+      statusEl.textContent = 'Checking local browser PDF storage for original page verification...';
+
+      sourceModalState.citation = citation;
+      sourceModalState.minPage = pageStart;
+      sourceModalState.maxPage = pageEnd;
+      sourceModalState.currentPage = pageStart;
+
+      if (!modal.open) modal.showModal();
+
+      if (state.activeBook?.id) {
+        try {
+          const localRecord = await getLocalPdf(state.activeBook.id);
+          if (localRecord?.fileBlob) {
+            const pdfDoc = await openPdfDocument(localRecord.fileBlob);
+            sourceModalState.pdfDoc = pdfDoc;
+            sourceModalState.loadingTask = pdfDoc?.loadingTask || null;
+            await renderOriginalPdfPage(pageStart);
+          } else {
+            statusEl.textContent = 'Original PDF file is stored locally on the upload browser; verified excerpt from Firestore index is shown above.';
+          }
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = 'Original PDF preview unavailable right now; verified excerpt is shown above.';
+        }
+      }
+    }
+
+    function renderMessageNode(msg) {
+      if (msg.role === 'user') {
+        const wrap = el('div', 'flex justify-end');
+        const bubble = el('div', 'max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface flex flex-col gap-1.5');
+        bubble.appendChild(el('p', 'font-body text-body-md text-pretty whitespace-pre-wrap', msg.content));
+        bubble.appendChild(el('span', 'font-mono text-mono-sm text-on-surface-variant text-right', formatMessageTimestamp(msg.createdAt)));
+        wrap.appendChild(bubble);
+        return wrap;
+      }
+
+      if (msg.evidenceStatus === 'insufficient') {
+        const card = el('article', 'p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start justify-between gap-3');
+        const left = el('div', 'flex items-start gap-3');
+        const ic = el('span', 'material-symbols-outlined text-[20px] text-on-surface-variant shrink-0 mt-0.5', 'info');
+        ic.setAttribute('aria-hidden', 'true');
+        left.appendChild(ic);
+        const body = el('div', 'flex flex-col gap-1');
+        body.appendChild(el('span', 'font-title text-title-sm text-on-surface', 'Insufficient Textbook Evidence'));
+        body.appendChild(el('p', 'font-body text-body-md text-on-surface-variant text-pretty', msg.content));
+        left.appendChild(body);
+        card.appendChild(left);
+        card.appendChild(el('span', 'font-mono text-mono-sm text-on-surface-variant shrink-0', formatMessageTimestamp(msg.createdAt)));
+        return card;
+      }
+
+      const isLong = msg.answerMode === 'long';
+      const card = el('article', `p-5 rounded-md ${isLong ? 'bg-panel-primary' : 'bg-panel-secondary'} border border-border-subtle flex flex-col gap-4`);
+      const header = el('header', 'flex items-center justify-between gap-2');
+      const left = el('div', 'flex items-center gap-2');
+      const iconWrap = el('span', 'w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center');
+      const botIc = el('span', 'material-symbols-outlined text-[15px]', 'smart_toy');
+      botIc.setAttribute('aria-hidden', 'true');
+      iconWrap.appendChild(botIc);
+      left.appendChild(iconWrap);
+      left.appendChild(el('span', 'font-title text-title-sm text-on-surface', 'Smart RAG Tutor'));
+      left.appendChild(el('span', `px-2 py-0.5 rounded-full ${isLong ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary-container text-on-primary-container'} font-label text-label-sm`, isLong ? 'Long Answer' : 'Short Answer'));
+      header.appendChild(left);
+      header.appendChild(el('span', 'font-mono text-mono-sm text-on-surface-variant', formatMessageTimestamp(msg.createdAt)));
+      card.appendChild(header);
+
+      // Safe rich-text DOM rendering (headings, lists, bold, formulas/code)
+      card.appendChild(renderRichAnswerContent(msg.content));
+
+      // Clickable verified citation chips (chapter + heading + page/range)
+      if (Array.isArray(msg.citations) && msg.citations.length > 0) {
+        const chips = el('div', 'flex flex-wrap items-center gap-2 pt-1');
+        for (const cit of msg.citations) {
+          const btn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change text-left');
+          btn.type = 'button';
+          btn.title = 'Inspect exact passage and original textbook PDF page';
+          const bIc = el('span', 'material-symbols-outlined text-[14px] text-primary shrink-0', 'bookmark');
+          bIc.setAttribute('aria-hidden', 'true');
+          btn.appendChild(bIc);
+          const lbl = formatCitationLabel(cit);
+          btn.appendChild(el('span', '', lbl));
+          btn.addEventListener('click', () => {
+            openSourcePreview(cit);
+          });
+          chips.appendChild(btn);
+        }
+        card.appendChild(chips);
+      }
+
+      const footer = el('footer', 'flex items-center justify-between gap-2 pt-3 border-t border-border-subtle');
+      const actions = el('div', 'flex items-center gap-2');
+
+      const exportBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change');
+      exportBtn.type = 'button';
+      const eIc = el('span', 'material-symbols-outlined text-[16px] text-primary', 'picture_as_pdf');
+      eIc.setAttribute('aria-hidden', 'true');
+      exportBtn.appendChild(eIc);
+      exportBtn.appendChild(el('span', '', 'Download Answer as PDF'));
+      exportBtn.addEventListener('click', () => {
+        window.openExportModal?.('answer', {
+          title: msg.summaryTitle || 'Textbook Answer',
+          message: msg,
+          question: findQuestionForAssistantMessage(msg),
+        });
+      });
+      actions.appendChild(exportBtn);
+
+      const copyBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change');
+      copyBtn.type = 'button';
+      const cIc = el('span', 'material-symbols-outlined text-[16px]', 'content_copy');
+      cIc.setAttribute('aria-hidden', 'true');
+      copyBtn.appendChild(cIc);
+      copyBtn.appendChild(el('span', '', 'Copy'));
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(msg.content);
+          window.triggerToast?.('Answer copied to clipboard.');
+        } catch {
+          window.triggerToast?.('Unable to copy automatically.');
+        }
+      });
+      actions.appendChild(copyBtn);
+
+      footer.appendChild(actions);
+      card.appendChild(footer);
+      return card;
+    }
+
+    function renderActiveMessages({ scrollToBottom = true } = {}) {
+      const stream = document.getElementById('chat-active-stream');
+      stream.innerHTML = '';
+      document.getElementById('chat-history-pagination').hidden = !state.hasOlderMessages;
+      syncExportMeta();
+
+      if (state.messages.length === 0) {
+        window.setChatView?.('empty');
+        return;
+      }
+      for (const m of state.messages) {
+        stream.appendChild(renderMessageNode(m));
+      }
+      window.setChatView?.('active');
+      if (scrollToBottom) {
+        const scroll = document.getElementById('chat-scroll-area');
+        scroll.scrollTop = scroll.scrollHeight;
+      }
+    }
+
+    function renderSidebarBooks() {
+      const nav = document.getElementById('sidebar-books-nav');
+      nav.innerHTML = '';
+      if (state.books.length === 0) {
+        const emptyNote = el('a', 'p-2.5 rounded-md bg-panel-secondary border border-dashed border-border-strong text-on-surface-variant hover:border-primary font-label text-label-md text-center', 'Upload a textbook PDF');
+        emptyNote.href = '/upload-textbook/UploadTextbook.html';
+        nav.appendChild(emptyNote);
+        return;
+      }
+
+      for (const b of state.books) {
+        const isActive = state.activeBook && state.activeBook.id === b.id;
+        const btn = el(
+          'button',
+          isActive
+            ? 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change'
+            : 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change'
+        );
+        btn.type = 'button';
+        const ic = el('span', `material-symbols-outlined text-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-variant'}`, 'menu_book');
+        ic.setAttribute('aria-hidden', 'true');
+        btn.appendChild(ic);
+        btn.appendChild(el('span', `${isActive ? 'font-title text-title-sm text-on-surface' : 'font-label text-label-md text-on-surface-variant'} truncate`, b.title || b.originalFileName));
+        btn.addEventListener('click', () => activateBook(b));
+        nav.appendChild(btn);
+      }
+    }
+
+    function renderSidebarConversations() {
+      const nav = document.getElementById('sidebar-convs-nav');
+      nav.innerHTML = '';
+      const loadMoreBtn = document.getElementById('btn-load-more-convs');
+      loadMoreBtn.hidden = !state.conversationsNextCursor;
+
+      if (state.conversations.length === 0) {
+        nav.appendChild(el('p', 'px-2 py-1.5 font-body text-body-sm text-on-surface-variant', 'No study sessions yet.'));
+        return;
+      }
+      for (const c of state.conversations) {
+        const isActive = state.activeChatId === c.id;
+        const btn = el(
+          'button',
+          isActive
+            ? 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change'
+            : 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change'
+        );
+        btn.type = 'button';
+        const ic = el('span', 'material-symbols-outlined text-[16px] shrink-0', 'chat_bubble_outline');
+        ic.setAttribute('aria-hidden', 'true');
+        btn.appendChild(ic);
+        btn.appendChild(el('span', 'font-label text-label-md truncate', c.title || 'Study Session'));
+        btn.addEventListener('click', () => openConversation(c.id));
+        nav.appendChild(btn);
+      }
+    }
+
+    async function openConversation(chatId) {
+      if (!state.activeBook || !state.user) return;
+      hideChatError();
+      state.activeChatId = chatId;
+      state.messagesPrevCursor = null;
+      state.hasOlderMessages = false;
+      renderSidebarConversations();
+
+      try {
+        const page = await listConversationMessages({
+          uid: state.user.uid,
+          bookId: state.activeBook.id,
+          chatId,
+          pageSize: MESSAGE_PAGE_SIZE,
+          direction: 'latest',
+        });
+        state.messages = page.items;
+        state.messagesPrevCursor = page.prevCursor;
+        state.hasOlderMessages = Boolean(page.hasMore && page.prevCursor);
+        renderActiveMessages({ scrollToBottom: true });
+      } catch (err) {
+        console.error(err);
+        state.messages = [];
+        renderActiveMessages();
+        showChatError(mapChatbotError(err));
+      }
+    }
+
+    document.getElementById('btn-load-earlier').addEventListener('click', async () => {
+      if (!state.activeBook || !state.user || !state.activeChatId || !state.messagesPrevCursor) return;
+      const btn = document.getElementById('btn-load-earlier');
+      btn.disabled = true;
+      const scrollEl = document.getElementById('chat-scroll-area');
+      const prevHeight = scrollEl.scrollHeight;
+      try {
+        const older = await listConversationMessages({
+          uid: state.user.uid,
+          bookId: state.activeBook.id,
+          chatId: state.activeChatId,
+          pageSize: MESSAGE_PAGE_SIZE,
+          cursor: state.messagesPrevCursor,
+          direction: 'latest',
+        });
+        state.messages = [...older.items, ...state.messages];
+        state.messagesPrevCursor = older.prevCursor;
+        state.hasOlderMessages = Boolean(older.hasMore && older.prevCursor);
+        renderActiveMessages({ scrollToBottom: false });
+        scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight - prevHeight);
+      } catch (err) {
+        console.error(err);
+        window.triggerToast?.('Could not load earlier messages.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-load-more-convs').addEventListener('click', async () => {
+      if (!state.activeBook || !state.user || !state.conversationsNextCursor) return;
+      try {
+        const res = await listBookConversations({
+          uid: state.user.uid,
+          bookId: state.activeBook.id,
+          pageSize: CONV_PAGE_SIZE,
+          cursor: state.conversationsNextCursor,
+        });
+        state.conversations = [...state.conversations, ...res.items];
+        state.conversationsNextCursor = res.nextCursor;
+        renderSidebarConversations();
+      } catch (err) {
+        console.error(err);
+        window.triggerToast?.('Unable to load older conversations.');
+      }
+    });
+
+    async function activateBook(book) {
+      if (state.user && book.ownerUid && book.ownerUid !== state.user.uid) {
+        showChatError(mapChatbotError({ code: 'ACCESS_DENIED', message: 'This textbook belongs to another account.' }));
+        return;
+      }
+
+      hideChatError();
+      state.activeBook = book;
+      state.bookIndex = null;
+      state.activeChatId = null;
+      state.messages = [];
+      state.messagesPrevCursor = null;
+      state.hasOlderMessages = false;
+      state.conversations = [];
+      state.conversationsNextCursor = null;
+
+      const title = book.title || book.originalFileName || 'Untitled Textbook';
+      document.getElementById('sidebar-active-book').textContent = title;
+      document.getElementById('center-book-title').textContent = title;
+      document.getElementById('center-book-pages').textContent = `${book.totalPages || 0} pages`;
+      document.getElementById('create-quiz-link').href =
+        `/create-quiz/CreateQuiz.html?bookId=${encodeURIComponent(book.id)}`;
+      document.getElementById('center-index-status').textContent =
+        book.processingStatus === 'ready' ? 'Loading Index...' : (book.processingStatus || 'Pending');
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('bookId', book.id);
+      window.history.replaceState({}, '', url.toString());
+
+      renderSidebarBooks();
+      renderActiveMessages();
+
+      const convPromise = listBookConversations({ uid: state.user.uid, bookId: book.id, pageSize: CONV_PAGE_SIZE })
+        .then((res) => {
+          if (state.activeBook?.id !== book.id) return;
+          state.conversations = res.items;
+          state.conversationsNextCursor = res.nextCursor;
+          renderSidebarConversations();
+        })
+        .catch(() => {});
+
+      if (book.processingStatus === 'ready') {
+        try {
+          const idx = await loadBookIndex({
+            uid: state.user.uid,
+            bookId: book.id,
+            book,
+            onStatus: ({ message }) => {
+              if (message && state.activeBook?.id === book.id) {
+                document.getElementById('center-index-status').textContent = 'Loading Index...';
+              }
+            },
+          });
+          if (state.activeBook?.id === book.id) {
+            state.bookIndex = idx;
+            window.__activeBookIndex = idx;
+            document.getElementById('center-index-status').textContent =
+              idx.source === 'indexeddb' ? `Ready (${idx.chunks.length} cached)` : `Ready (${idx.chunks.length} indexed)`;
+          }
+        } catch (err) {
+          console.error(err);
+          document.getElementById('center-index-status').textContent = 'Index Error';
+          showChatError(mapChatbotError(err), () => activateBook(book));
+        }
+      }
+
+      await convPromise;
+    }
+
+    document.getElementById('btn-new-chat').addEventListener('click', () => {
+      hideChatError();
+      state.activeChatId = null;
+      state.messages = [];
+      state.messagesPrevCursor = null;
+      state.hasOlderMessages = false;
+      renderSidebarConversations();
+      renderActiveMessages();
+    });
+
+    async function submitQuestion(questionText, { skipUserAppend = false, skipUserPersist = false } = {}) {
+      if (state.isBusy) return;
+      const question = String(questionText || '').trim();
+      if (!question) {
+        window.triggerToast?.('Please enter a question about your textbook.');
+        document.getElementById('chat-input').focus();
+        return;
+      }
+      if (!state.user) {
+        showChatError(mapChatbotError({ code: 'AUTH_EXPIRED' }));
+        return;
+      }
+      if (!state.activeBook) {
+        window.triggerToast?.('Please select a textbook first.');
+        return;
+      }
+      if (state.activeBook.ownerUid && state.activeBook.ownerUid !== state.user.uid) {
+        showChatError(mapChatbotError({ code: 'ACCESS_DENIED' }));
+        return;
+      }
+      if (state.activeBook.processingStatus !== 'ready') {
+        window.triggerToast?.('Please wait until this textbook finishes processing.');
+        return;
+      }
+
+      hideChatError();
+      state.isBusy = true;
+      const mode = state.answerMode === 'long' ? 'long' : 'short';
+      const priorMessages = skipUserAppend ? state.messages.slice(0, -1) : state.messages.slice();
+
+      const userMsg = {
+        role: 'user',
+        content: question,
+        answerMode: mode,
+        citations: [],
+        evidenceStatus: 'not_applicable',
+        createdAt: new Date(),
+      };
+
+      if (!skipUserAppend) {
+        state.messages.push(userMsg);
+        renderActiveMessages();
+      }
+
+      const loadingEl = document.getElementById('chat-loading-state');
+      const loadingLabel = document.getElementById('chat-loading-label');
+      loadingLabel.textContent = `Searching ${state.activeBook.title || 'textbook'}...`;
+      loadingEl.hidden = false;
+      const scroll = document.getElementById('chat-scroll-area');
+      scroll.scrollTop = scroll.scrollHeight;
+
+      let userMsgPersisted = skipUserPersist;
+
+      try {
+        if (!state.activeChatId) {
+          const chatTitle = question.slice(0, 72);
+          const createdChat = await createConversation(state.user.uid, state.activeBook.id, chatTitle);
+          state.activeChatId = createdChat.id;
+          state.conversations.unshift(createdChat);
+          renderSidebarConversations();
+        }
+        if (!userMsgPersisted) {
+          await createMessage(state.user.uid, state.activeBook.id, state.activeChatId, userMsg);
+          userMsgPersisted = true;
+        }
+
+        if (!state.bookIndex) {
+          loadingLabel.textContent = 'Loading textbook vector index...';
+          state.bookIndex = await loadBookIndex({
+            uid: state.user.uid,
+            bookId: state.activeBook.id,
+            book: state.activeBook,
+          });
+          window.__activeBookIndex = state.bookIndex;
+        }
+
+        const retrievalQuery = buildFollowupRetrievalQuery(question, priorMessages);
+        const retrieval = await retrieveRelevantChunks({
+          uid: state.user.uid,
+          query: question,
+          retrievalQuery,
+          bookIndex: state.bookIndex,
+          topK: 10,
+          onModelProgress: (mp) => {
+            const pct = typeof mp.progress === 'number' ? ` ${mp.progress}%` : '';
+            loadingLabel.textContent = `Loading local semantic model (${mp.model})${pct}...`;
+          },
+        });
+
+        let assistantMsg;
+        if (retrieval.results.length === 0 || retrieval.evidenceStatus === 'insufficient') {
+          assistantMsg = {
+            role: 'assistant',
+            answerMode: mode,
+            summaryTitle: 'Insufficient Textbook Evidence',
+            content: "I couldn't find sufficient supporting information for this question in the selected textbook.",
+            citations: [],
+            evidenceStatus: 'insufficient',
+            createdAt: new Date(),
+          };
+        } else {
+          loadingLabel.textContent = `Synthesizing ${mode === 'long' ? 'detailed' : 'short'} answer from ${retrieval.results.length} passages...`;
+          const aiRes = await requestTextbookAnswer({
+            bookId: state.activeBook.id,
+            conversationId: state.activeChatId,
+            question,
+            bookTitle: state.activeBook.title || 'Selected Textbook',
+            answerMode: mode,
+            chunks: retrieval.results.map((r) => ({
+              chunkId: r.id,
+              chapter: r.chapter,
+              heading: r.heading,
+              pageStart: r.pageStart,
+              pageEnd: r.pageEnd,
+              content: r.content,
+            })),
+            conversationHistory: priorMessages.slice(-6).map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+          });
+          assistantMsg = {
+            role: 'assistant',
+            answerMode: mode,
+            summaryTitle: aiRes.summaryTitle || 'Textbook Explanation',
+            content: aiRes.answer,
+            citations: Array.isArray(aiRes.citations) ? aiRes.citations : [],
+            evidenceStatus: aiRes.evidenceStatus || 'grounded',
+            createdAt: new Date(),
+          };
+        }
+
+        await createMessage(state.user.uid, state.activeBook.id, state.activeChatId, assistantMsg);
+        await updateConversation(state.activeBook.id, state.activeChatId, {
+          messageCount: state.messages.length + 1,
+        }).catch(() => {});
+
+        state.messages.push(assistantMsg);
+        state.lastFailedQuestion = null;
+        renderActiveMessages();
+      } catch (err) {
+        console.error(err);
+        state.lastFailedQuestion = question;
+        const mapped = mapChatbotError(err);
+        showChatError(mapped, () => submitQuestion(question, { skipUserAppend: true, skipUserPersist: userMsgPersisted }));
+      } finally {
+        loadingEl.hidden = true;
+        state.isBusy = false;
+      }
+    }
+
+    window.__sendTutorQuestion = async () => {
+      const input = document.getElementById('chat-input');
+      const question = input.value.trim();
+      if (!question) {
+        window.triggerToast?.('Please enter a question about this textbook.');
+        input.focus();
+        return;
+      }
+      input.value = '';
+      window.syncSendButton?.();
+      await submitQuestion(question, { skipUserAppend: false });
+    };
+
+    requireAuth(async (user) => {
+      state.user = user;
+      try {
+        const books = await loadUserTextbooks(user.uid, 30);
+        state.books = books;
+        window.__firestoreTextbooks = books;
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedId = params.get('bookId');
+        const initialBook = (requestedId && books.find((b) => b.id === requestedId))
+          || books.find((b) => b.processingStatus === 'ready')
+          || books[0]
+          || null;
+
+        if (initialBook) {
+          await activateBook(initialBook);
+        } else {
+          document.getElementById('center-book-title').textContent = 'No textbooks yet';
+          document.getElementById('sidebar-active-book').textContent = 'Upload a textbook';
+          document.getElementById('center-index-status').textContent = 'Empty Library';
+          renderSidebarBooks();
+          renderActiveMessages();
+        }
+      } catch (err) {
+        console.error(err);
+        showChatError(mapChatbotError(err));
+      }
+    });
   </script>
 
 

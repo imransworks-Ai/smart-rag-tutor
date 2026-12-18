@@ -171,9 +171,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
                 <span data-design-text-token="label-sm">Ready</span>
               </span>
-              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">976 pages</span>
+              <span id="ready-book-meta" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Indexed</span>
             </div>
-            <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Operating Systems Concepts (10th Ed.)</h2>
+            <h2 id="ready-book-title" class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Loading textbook...</h2>
+          </div>
+        </div>
+
+        <!-- Optional OCR / Extraction Warnings -->
+        <div id="ready-warnings-box" hidden class="w-full p-3.5 rounded-md bg-panel-secondary border border-warning text-left flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-warning shrink-0 mt-0.5" aria-hidden="true">warning</span>
+          <div class="min-w-0 flex-1 flex flex-col gap-1">
+            <p class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Extraction &amp; OCR notes</p>
+            <p id="ready-warnings-text" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm"></p>
           </div>
         </div>
 
@@ -183,7 +192,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-lg">Return to Library</span>
           </a>
 
-          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <a id="open-tutor-link" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span data-design-text-token="label-lg">Open AI Tutor</span>
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </a>
@@ -192,6 +201,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
     </main>
   </div>
+  <script type="module">
+    import { requireAuth, getBook, listUserBooks } from '/js/firebase-app.js';
+
+    requireAuth(async (user) => {
+      const params = new URLSearchParams(window.location.search);
+      let bookId = params.get('bookId');
+      let book = bookId ? await getBook(bookId).catch(() => null) : null;
+
+      if (!book) {
+        const { items } = await listUserBooks({ uid: user.uid, pageSize: 5 }).catch(() => ({ items: [] }));
+        book = items.find((b) => b.processingStatus === 'ready') || items[0] || null;
+        if (book) bookId = book.id;
+      }
+
+      if (book) {
+        document.getElementById('ready-book-title').textContent = book.title || book.originalFileName || 'Textbook';
+        const pagesText = `${book.totalPages || 0} ${book.totalPages === 1 ? 'page' : 'pages'}`;
+        const chunksText = `${book.totalChunks || 0} ${book.totalChunks === 1 ? 'chunk' : 'chunks'}`;
+        document.getElementById('ready-book-meta').textContent = `${pagesText} · ${chunksText}`;
+        document.getElementById('open-tutor-link').href =
+          `/smart-rag-tutor-workspace/SmartRagTutorWorkspace.html?bookId=${encodeURIComponent(book.id)}`;
+
+        if (Array.isArray(book.processingWarnings) && book.processingWarnings.length > 0) {
+          const box = document.getElementById('ready-warnings-box');
+          const txt = document.getElementById('ready-warnings-text');
+          const summary = book.processingWarnings.slice(0, 3).join(' ');
+          const extra = book.processingWarnings.length > 3 ? ` (+${book.processingWarnings.length - 3} more notices)` : '';
+          txt.textContent = `${summary}${extra}`;
+          box.hidden = false;
+        }
+      } else {
+        document.getElementById('ready-book-title').textContent = 'No textbook selected';
+        document.getElementById('ready-book-meta').textContent = 'Return to library to choose a textbook';
+      }
+    });
+  </script>
 
 
 

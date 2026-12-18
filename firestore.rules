@@ -1,0 +1,422 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBookOwner(bookId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/books/$(bookId))
+        && get(/databases/$(database)/documents/books/$(bookId)).data.ownerUid == request.auth.uid;
+    }
+
+    function conversationExists(bookId, chatId) {
+      return exists(/databases/$(database)/documents/books/$(bookId)/conversations/$(chatId));
+    }
+
+    function quizExists(bookId, quizId) {
+      return exists(/databases/$(database)/documents/books/$(bookId)/quizzes/$(quizId));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUser(data, uid) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'title', 'originalFileName', 'fileHash', 'fileSize',
+          'totalPages', 'totalChunks', 'processingStatus', 'processingProgress',
+          'embeddingModel', 'embeddingDimension', 'indexVersion', 'processingWarnings',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'title', 'originalFileName', 'fileHash', 'fileSize',
+          'totalPages', 'totalChunks', 'processingStatus', 'processingProgress',
+          'embeddingModel', 'embeddingDimension', 'indexVersion', 'processingWarnings',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.originalFileName is string && data.originalFileName.size() >= 1 && data.originalFileName.size() <= 255
+        && data.fileHash is string && data.fileHash.size() >= 1 && data.fileHash.size() <= 128
+        && data.fileSize is int && data.fileSize >= 0 && data.fileSize <= 200000000
+        && data.totalPages is int && data.totalPages >= 0 && data.totalPages <= 20000
+        && data.totalChunks is int && data.totalChunks >= 0 && data.totalChunks <= 100000
+        && data.processingStatus is string && data.processingStatus in ['uploading', 'processing', 'ready', 'failed']
+        && data.processingProgress is int && data.processingProgress >= 0 && data.processingProgress <= 100
+        && data.embeddingModel is string && data.embeddingModel.size() >= 1 && data.embeddingModel.size() <= 120
+        && data.embeddingDimension is int && data.embeddingDimension >= 0 && data.embeddingDimension <= 4096
+        && data.indexVersion is int && data.indexVersion >= 1 && data.indexVersion <= 100
+        && data.processingWarnings is list && data.processingWarnings.size() <= 50
+        && (data.processingWarnings.size() == 0 || (data.processingWarnings[0] is string && data.processingWarnings[0].size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChunk(data, bookId) {
+      return data.keys().hasAll([
+          'ownerUid', 'bookId', 'chunkIndex', 'content', 'chapter', 'heading',
+          'pageStart', 'pageEnd', 'tokenCount', 'embedding', 'embeddingModel',
+          'embeddingDimension', 'contentHash', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'bookId', 'chunkIndex', 'content', 'chapter', 'heading',
+          'pageStart', 'pageEnd', 'tokenCount', 'embedding', 'embeddingModel',
+          'embeddingDimension', 'contentHash', 'createdAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.bookId is string && data.bookId == bookId && isValidId(data.bookId)
+        && data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex <= 100000
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 8000
+        && data.chapter is string && data.chapter.size() <= 200
+        && data.heading is string && data.heading.size() <= 200
+        && data.pageStart is int && data.pageStart >= 1 && data.pageStart <= 20000
+        && data.pageEnd is int && data.pageEnd >= data.pageStart && data.pageEnd <= 20000
+        && data.tokenCount is int && data.tokenCount >= 0 && data.tokenCount <= 10000
+        && data.embedding is list && data.embedding.size() >= 1 && data.embedding.size() <= 4096
+        && (data.embedding[0] is float || data.embedding[0] is int)
+        && data.embeddingModel is string && data.embeddingModel.size() >= 1 && data.embeddingModel.size() <= 120
+        && data.embeddingDimension is int && data.embeddingDimension >= 1 && data.embeddingDimension <= 4096
+        && data.contentHash is string && data.contentHash.size() >= 1 && data.contentHash.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'createdAt', 'updatedAt', 'messageCount'])
+        && data.keys().hasOnly(['ownerUid', 'title', 'createdAt', 'updatedAt', 'messageCount'])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 10000;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['ownerUid', 'role', 'content', 'answerMode', 'citations', 'evidenceStatus', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'role', 'content', 'answerMode', 'citations', 'evidenceStatus', 'createdAt'])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.role is string && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 20000
+        && data.answerMode is string && data.answerMode in ['short', 'long']
+        && data.citations is list && data.citations.size() <= 20
+        && (data.citations.size() == 0 || data.citations[0] is map)
+        && data.evidenceStatus is string && data.evidenceStatus in ['grounded', 'insufficient', 'not_applicable']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidQuiz(data) {
+      return data.keys().hasAll(['ownerUid', 'topic', 'questionCount', 'publicQuestions', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'topic', 'questionCount', 'publicQuestions', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && data.questionCount is int && data.questionCount in [5, 10, 15, 20]
+        && data.publicQuestions is list && data.publicQuestions.size() >= 1 && data.publicQuestions.size() <= 20
+        && data.publicQuestions[0] is map
+        && data.status is string && data.status in ['ready', 'submitted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizKey(data) {
+      return data.keys().hasAll(['ownerUid', 'encryptedAnswerKey', 'initializationVector', 'authenticationTag', 'keyVersion', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'encryptedAnswerKey', 'initializationVector', 'authenticationTag', 'keyVersion', 'createdAt'])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.encryptedAnswerKey is string && data.encryptedAnswerKey.size() >= 1 && data.encryptedAnswerKey.size() <= 10000
+        && data.initializationVector is string && data.initializationVector.size() >= 1 && data.initializationVector.size() <= 128
+        && data.authenticationTag is string && data.authenticationTag.size() >= 1 && data.authenticationTag.size() <= 128
+        && data.keyVersion is int && data.keyVersion >= 1 && data.keyVersion <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidQuizResult(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'quizId', 'submittedAnswers', 'score', 'percentage',
+          'correctCount', 'incorrectCount', 'resultSignature', 'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'quizId', 'submittedAnswers', 'score', 'percentage',
+          'correctCount', 'incorrectCount', 'resultSignature', 'submittedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.quizId is string && isValidId(data.quizId)
+        && data.submittedAnswers is list && data.submittedAnswers.size() >= 1 && data.submittedAnswers.size() <= 20
+        && (data.submittedAnswers[0] is int || data.submittedAnswers[0] == null)
+        && data.score is int && data.score >= 0 && data.score <= 20
+        && data.percentage is int && data.percentage >= 0 && data.percentage <= 100
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 20
+        && data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= 20
+        && data.resultSignature is string && data.resultSignature.size() >= 1 && data.resultSignature.size() <= 256
+        && data.submittedAt is timestamp;
+    }
+
+    function isValidIngestionJob(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'status', 'totalPages', 'processedPages', 'totalChunks',
+          'processedChunks', 'currentStage', 'lastCompletedPage', 'errorMessage',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'status', 'totalPages', 'processedPages', 'totalChunks',
+          'processedChunks', 'currentStage', 'lastCompletedPage', 'errorMessage',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.status is string && data.status in ['queued', 'processing', 'ready', 'failed']
+        && data.totalPages is int && data.totalPages >= 0 && data.totalPages <= 20000
+        && data.processedPages is int && data.processedPages >= 0 && data.processedPages <= 20000
+        && data.totalChunks is int && data.totalChunks >= 0 && data.totalChunks <= 100000
+        && data.processedChunks is int && data.processedChunks >= 0 && data.processedChunks <= 100000
+        && data.currentStage is int && data.currentStage >= 1 && data.currentStage <= 7
+        && data.lastCompletedPage is int && data.lastCompletedPage >= 0 && data.lastCompletedPage <= 20000
+        && data.errorMessage is string && data.errorMessage.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. users/{uid}
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isUser(uid);
+      allow list: if false;
+      allow create: if isValidId(uid)
+        && isUser(uid)
+        && isValidUser(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid)
+        && isUser(uid)
+        && isValidUser(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. books/{bookId}
+    match /books/{bookId} {
+      allow get: if isValidId(bookId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(bookId)
+        && isSignedIn()
+        && isValidBook(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId)
+        && isSignedIn()
+        && existing().ownerUid == request.auth.uid
+        && isValidBook(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().originalFileName == existing().originalFileName
+        && incoming().fileHash == existing().fileHash
+        && incoming().fileSize == existing().fileSize
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (existing().processingStatus in ['uploading', 'processing']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'totalPages', 'totalChunks', 'processingStatus',
+              'processingProgress', 'embeddingModel', 'embeddingDimension',
+              'indexVersion', 'processingWarnings', 'updatedAt'
+            ]))
+          || (existing().processingStatus == 'failed'
+            && incoming().processingStatus in ['processing', 'ready', 'failed']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'totalPages', 'totalChunks', 'processingStatus',
+              'processingProgress', 'embeddingModel', 'embeddingDimension',
+              'indexVersion', 'processingWarnings', 'updatedAt'
+            ]))
+          || (existing().processingStatus == 'ready'
+            && incoming().processingStatus == 'ready'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']))
+        );
+      allow delete: if isValidId(bookId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+
+      // 3. books/{bookId}/chunks/{chunkId}
+      match /chunks/{chunkId} {
+        allow get: if isValidId(bookId) && isValidId(chunkId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(bookId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(bookId) && isValidId(chunkId)
+          && isSignedIn()
+          && isValidChunk(incoming(), bookId)
+          && incoming().createdAt == request.time
+          && isBookOwner(bookId);
+        allow update: if false;
+        allow delete: if isValidId(bookId) && isValidId(chunkId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+      }
+
+      // 4. books/{bookId}/conversations/{chatId}
+      match /conversations/{chatId} {
+        allow get: if isValidId(bookId) && isValidId(chatId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(bookId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(bookId) && isValidId(chatId)
+          && isSignedIn()
+          && isValidConversation(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId);
+        allow update: if isValidId(bookId) && isValidId(chatId)
+          && isSignedIn()
+          && isValidConversation(incoming())
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId)
+          && existing().ownerUid == request.auth.uid
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'messageCount', 'updatedAt']);
+        allow delete: if isValidId(bookId) && isValidId(chatId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+
+        // 5. books/{bookId}/conversations/{chatId}/messages/{messageId}
+        match /messages/{messageId} {
+          allow get: if isValidId(bookId) && isValidId(chatId) && isValidId(messageId)
+            && isBookOwner(bookId) && conversationExists(bookId, chatId)
+            && existing().ownerUid == request.auth.uid;
+          allow list: if isValidId(bookId) && isValidId(chatId)
+            && isBookOwner(bookId) && conversationExists(bookId, chatId)
+            && existing().ownerUid == request.auth.uid;
+          allow create: if isValidId(bookId) && isValidId(chatId) && isValidId(messageId)
+            && isSignedIn()
+            && isValidMessage(incoming())
+            && incoming().createdAt == request.time
+            && isBookOwner(bookId) && conversationExists(bookId, chatId);
+          allow update: if false;
+          allow delete: if isValidId(bookId) && isValidId(chatId) && isValidId(messageId)
+            && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        }
+      }
+
+      // 6. books/{bookId}/quizzes/{quizId}
+      match /quizzes/{quizId} {
+        allow get: if isValidId(bookId) && isValidId(quizId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(bookId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(bookId) && isValidId(quizId)
+          && isSignedIn()
+          && isValidQuiz(incoming())
+          && incoming().status == 'ready'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId);
+        allow update: if isValidId(bookId) && isValidId(quizId)
+          && isSignedIn()
+          && isValidQuiz(incoming())
+          && incoming().status == 'submitted'
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId)
+          && existing().ownerUid == request.auth.uid
+          && existing().status == 'ready'
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().topic == existing().topic
+          && incoming().questionCount == existing().questionCount
+          && incoming().publicQuestions == existing().publicQuestions
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(bookId) && isValidId(quizId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+      }
+
+      // 7. books/{bookId}/quizKeys/{quizId} — immutable after creation
+      match /quizKeys/{quizId} {
+        allow get: if isValidId(bookId) && isValidId(quizId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if false;
+        allow create: if isValidId(bookId) && isValidId(quizId)
+          && isSignedIn()
+          && isValidQuizKey(incoming())
+          && incoming().createdAt == request.time
+          && isBookOwner(bookId)
+          && quizExists(bookId, quizId);
+        allow update: if false;
+        allow delete: if isValidId(bookId) && isValidId(quizId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+      }
+
+      // 8. books/{bookId}/quizResults/{attemptId}
+      match /quizResults/{attemptId} {
+        allow get: if isValidId(bookId) && isValidId(attemptId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(bookId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(bookId) && isValidId(attemptId)
+          && isSignedIn()
+          && isValidQuizResult(incoming())
+          && incoming().submittedAt == request.time
+          && isBookOwner(bookId)
+          && quizExists(bookId, incoming().quizId);
+        allow update: if false;
+        allow delete: if isValidId(bookId) && isValidId(attemptId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+      }
+
+      // 9. books/{bookId}/ingestionJobs/{jobId}
+      match /ingestionJobs/{jobId} {
+        allow get: if isValidId(bookId) && isValidId(jobId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(bookId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(bookId) && isValidId(jobId)
+          && isSignedIn()
+          && isValidIngestionJob(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId);
+        allow update: if isValidId(bookId) && isValidId(jobId)
+          && isSignedIn()
+          && isValidIngestionJob(incoming())
+          && incoming().updatedAt == request.time
+          && isBookOwner(bookId)
+          && existing().ownerUid == request.auth.uid
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && existing().status in ['queued', 'processing', 'failed']
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'totalPages', 'processedPages', 'totalChunks',
+            'processedChunks', 'currentStage', 'lastCompletedPage',
+            'errorMessage', 'updatedAt'
+          ]);
+        allow delete: if isValidId(bookId) && isValidId(jobId)
+          && isBookOwner(bookId) && existing().ownerUid == request.auth.uid;
+      }
+    }
+  }
+}

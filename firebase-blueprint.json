@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated student profile stored at users/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Textbook metadata, hash, and processing status (no raw PDF binary).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "originalFileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "fileHash": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileSize": { "type": "integer" },
+        "totalPages": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "processingStatus": { "type": "string", "enum": ["uploading", "processing", "ready", "failed"] },
+        "processingProgress": { "type": "integer" },
+        "embeddingModel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "embeddingDimension": { "type": "integer" },
+        "indexVersion": { "type": "integer" },
+        "processingWarnings": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "title",
+        "originalFileName",
+        "fileHash",
+        "fileSize",
+        "totalPages",
+        "totalChunks",
+        "processingStatus",
+        "processingProgress",
+        "embeddingModel",
+        "embeddingDimension",
+        "indexVersion",
+        "processingWarnings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookChunk": {
+      "title": "BookChunk",
+      "description": "Independent textbook chunk document with bounded embedding vector.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkIndex": { "type": "integer" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "chapter": { "type": "string", "maxLength": 200 },
+        "heading": { "type": "string", "maxLength": 200 },
+        "pageStart": { "type": "integer" },
+        "pageEnd": { "type": "integer" },
+        "tokenCount": { "type": "integer" },
+        "embedding": { "type": "array" },
+        "embeddingModel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "embeddingDimension": { "type": "integer" },
+        "contentHash": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "bookId",
+        "chunkIndex",
+        "content",
+        "chapter",
+        "heading",
+        "pageStart",
+        "pageEnd",
+        "tokenCount",
+        "embedding",
+        "embeddingModel",
+        "embeddingDimension",
+        "contentHash",
+        "createdAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "AI Tutor conversation scoped to a book.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "messageCount": { "type": "integer" }
+      },
+      "required": ["ownerUid", "title", "createdAt", "updatedAt", "messageCount"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Independent message document storing student prompt or grounded AI response.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "answerMode": { "type": "string", "enum": ["short", "long"] },
+        "citations": { "type": "array" },
+        "evidenceStatus": { "type": "string", "enum": ["grounded", "insufficient", "not_applicable"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "role", "content", "answerMode", "citations", "evidenceStatus", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Public MCQ questions for a topic-based quiz (without unencrypted answer key).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "questionCount": { "type": "integer" },
+        "publicQuestions": { "type": "array" },
+        "status": { "type": "string", "enum": ["ready", "submitted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "topic", "questionCount", "publicQuestions", "status", "createdAt", "updatedAt"]
+    },
+    "QuizKey": {
+      "title": "QuizKey",
+      "description": "Immutable encrypted answer key stored separately from public quiz questions.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "encryptedAnswerKey": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "initializationVector": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authenticationTag": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "keyVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "encryptedAnswerKey", "initializationVector", "authenticationTag", "keyVersion", "createdAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Immutable graded quiz attempt and score summary.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedAnswers": { "type": "array" },
+        "score": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "resultSignature": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "quizId",
+        "submittedAnswers",
+        "score",
+        "percentage",
+        "correctCount",
+        "incorrectCount",
+        "resultSignature",
+        "submittedAt"
+      ]
+    },
+    "IngestionJob": {
+      "title": "IngestionJob",
+      "description": "7-stage client-side PDF ingestion and embedding job tracker.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["queued", "processing", "ready", "failed"] },
+        "totalPages": { "type": "integer" },
+        "processedPages": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "processedChunks": { "type": "integer" },
+        "currentStage": { "type": "integer" },
+        "lastCompletedPage": { "type": "integer" },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "status",
+        "totalPages",
+        "processedPages",
+        "totalChunks",
+        "processedChunks",
+        "currentStage",
+        "lastCompletedPage",
+        "errorMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private student account profile."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Student-owned textbook metadata and processing progress."
+    },
+    "/books/{bookId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/BookChunk" },
+      "description": "Independent textbook chunks and embedding vectors."
+    },
+    "/books/{bookId}/conversations/{chatId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Textbook-scoped AI Tutor conversations."
+    },
+    "/books/{bookId}/conversations/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Independent conversation messages and citations."
+    },
+    "/books/{bookId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Topic-based MCQ quizzes."
+    },
+    "/books/{bookId}/quizKeys/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizKey" },
+      "description": "Immutable encrypted answer keys."
+    },
+    "/books/{bookId}/quizResults/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Immutable quiz attempt results."
+    },
+    "/books/{bookId}/ingestionJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/IngestionJob" },
+      "description": "Book ingestion and OCR/embedding job status."
+    }
+  }
+}
