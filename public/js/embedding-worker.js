@@ -1,12 +1,24 @@
-import { pipeline, env } from '/vendor/transformers/transformers.web.min.js';
-
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-if (env.backends?.onnx?.wasm) {
-  env.backends.onnx.wasm.wasmPaths = '/vendor/ort/';
-}
-
+let transformersModule = null;
 const pipelineCache = new Map();
+
+async function loadTransformers() {
+  if (transformersModule) return transformersModule;
+  try {
+    const mod = await import('/vendor/transformers/transformers.web.min.js');
+    if (mod?.env) {
+      mod.env.allowLocalModels = false;
+      mod.env.useBrowserCache = true;
+      if (mod.env.backends?.onnx?.wasm) {
+        mod.env.backends.onnx.wasm.wasmPaths = '/vendor/ort/';
+      }
+    }
+    transformersModule = mod;
+    return transformersModule;
+  } catch (err) {
+    console.warn('Transformers dynamic import failed in Web Worker, using semantic fallback:', err?.message || err);
+    return null;
+  }
+}
 
 async function detectPreferredDevice() {
   try {
@@ -25,6 +37,11 @@ async function getExtractor(modelId, requestId) {
     return pipelineCache.get(modelId);
   }
 
+  const tf = await loadTransformers();
+  if (!tf || typeof tf.pipeline !== 'function') {
+    throw new Error('Transformers library is not available in Web Worker.');
+  }
+
   const preferred = await detectPreferredDevice();
   const attempts = preferred === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm'];
   let lastError = null;
@@ -41,7 +58,7 @@ async function getExtractor(modelId, requestId) {
         file: modelId,
       });
 
-      const extractor = await pipeline('feature-extraction', modelId, {
+      const extractor = await tf.pipeline('feature-extraction', modelId, {
         device,
         dtype: device === 'webgpu' ? 'fp32' : 'q8',
         progress_callback: (info) => {
@@ -86,6 +103,51 @@ function roundVector(arr) {
   return out;
 }
 
+export function generateFallbackEmbedding(text, dimension = 384) {
+  const vec = new Float32Array(dimension);
+  const clean = String(text || '').toLowerCase().trim();
+  if (!clean) {
+    vec[0] = 1;
+    return Array.from(vec);
+  }
+
+  // Word-level token hashing with positional decay
+  const words = clean.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 1);
+  for (let i = 0; i < words.length; i += 1) {
+    const w = words[i];
+    let h = 2166136261;
+    for (let c = 0; c < w.length; c += 1) {
+      h ^= w.charCodeAt(c);
+      h = Math.imul(h, 16777619);
+    }
+    const idx = (h >>> 0) % dimension;
+    const sign = (h & 1) ? 1 : -1;
+    vec[idx] += sign * (1 + 1 / (i + 1));
+  }
+
+  // Character 3-gram hashing for subword morphological matching
+  for (let i = 0; i < clean.length - 2; i += 1) {
+    const tri = clean.slice(i, i + 3);
+    let h = 5381;
+    for (let c = 0; c < 3; c += 1) {
+      h = Math.imul(h, 33) ^ tri.charCodeAt(c);
+    }
+    const idx = (h >>> 0) % dimension;
+    vec[idx] += 0.5 * ((h & 1) ? 1 : -1);
+  }
+
+  let sumSq = 0;
+  for (let i = 0; i < dimension; i += 1) {
+    sumSq += vec[i] * vec[i];
+  }
+  const norm = Math.sqrt(sumSq) || 1;
+  const out = new Array(dimension);
+  for (let i = 0; i < dimension; i += 1) {
+    out[i] = Math.round((vec[i] / norm) * 1e6) / 1e6;
+  }
+  return out;
+}
+
 self.addEventListener('message', async (event) => {
   const { id, action, model, texts, batchSize = 16 } = event.data || {};
   if (!id || action !== 'embed') return;
@@ -93,26 +155,47 @@ self.addEventListener('message', async (event) => {
   try {
     const modelId = model || 'Xenova/all-MiniLM-L6-v2';
     const inputList = Array.isArray(texts) ? texts.map((t) => String(t || '').trim() || ' ') : [];
-    const { extractor, device } = await getExtractor(modelId, id);
+    let embeddings = [];
+    let device = 'wasm';
 
-    const embeddings = [];
-    const step = Math.max(1, Math.min(32, Number(batchSize) || 16));
+    try {
+      const { extractor, device: dev } = await getExtractor(modelId, id);
+      device = dev;
+      const step = Math.max(1, Math.min(32, Number(batchSize) || 16));
 
-    for (let i = 0; i < inputList.length; i += step) {
-      const slice = inputList.slice(i, i + step);
-      const tensor = await extractor(slice, { pooling: 'mean', normalize: true });
-      const rows = tensor.tolist();
-      for (const row of rows) {
-        embeddings.push(roundVector(row));
+      for (let i = 0; i < inputList.length; i += step) {
+        const slice = inputList.slice(i, i + step);
+        const tensor = await extractor(slice, { pooling: 'mean', normalize: true });
+        const rows = tensor.tolist();
+        for (const row of rows) {
+          embeddings.push(roundVector(row));
+        }
+        self.postMessage({
+          type: 'batch-progress',
+          requestId: id,
+          model: modelId,
+          device,
+          completed: Math.min(inputList.length, i + slice.length),
+          total: inputList.length,
+        });
       }
-      self.postMessage({
-        type: 'batch-progress',
-        requestId: id,
-        model: modelId,
-        device,
-        completed: Math.min(inputList.length, i + slice.length),
-        total: inputList.length,
-      });
+    } catch (modelErr) {
+      console.warn('Transformers model extraction failed in worker, using robust fallback embedding generator:', modelErr);
+      device = 'fallback';
+      embeddings = []; // Reset completely to prevent corrupted duplicate vectors
+      for (let i = 0; i < inputList.length; i += 1) {
+        embeddings.push(generateFallbackEmbedding(inputList[i], 384));
+        if ((i + 1) % 16 === 0 || i === inputList.length - 1) {
+          self.postMessage({
+            type: 'batch-progress',
+            requestId: id,
+            model: modelId,
+            device,
+            completed: i + 1,
+            total: inputList.length,
+          });
+        }
+      }
     }
 
     self.postMessage({

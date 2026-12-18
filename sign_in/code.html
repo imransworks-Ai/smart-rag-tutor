@@ -171,6 +171,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_circle</span>
             <span data-design-text-token="label-lg">Continue with Google</span>
           </button>
+
+          <button id="btn-demo-signin" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container border border-border-subtle text-on-primary-container hover:opacity-90 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+            <span data-design-text-token="label-lg">🚀 Instant Demo Login (Bypass Firebase Config)</span>
+          </button>
         </form>
 
         <div class="pt-4 border-t border-border-subtle text-center">
@@ -201,13 +206,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </script>
   <script type="module">
-    import { loginWithEmail, loginWithGoogle, mapAuthError, redirectIfAuthenticated } from '/js/firebase-app.js';
+    import { loginWithEmail, loginWithGoogle, loginAsDemoStudent, mapAuthError, redirectIfAuthenticated } from '/js/firebase-app.js';
 
     redirectIfAuthenticated();
 
     const errEl = document.getElementById('signin-error');
     const submitBtn = document.getElementById('btn-signin');
     const googleBtn = document.getElementById('btn-google-signin');
+    const demoBtn = document.getElementById('btn-demo-signin');
 
     function showError(msg) {
       errEl.textContent = msg;
@@ -257,6 +263,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       } finally {
         googleBtn.disabled = false;
         googleBtn.classList.remove('opacity-70');
+      }
+    });
+
+    demoBtn.addEventListener('click', async () => {
+      clearError();
+      demoBtn.disabled = true;
+      try {
+        await loginAsDemoStudent();
+        window.location.replace(getNextUrl());
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        demoBtn.disabled = false;
       }
     });
   </script>

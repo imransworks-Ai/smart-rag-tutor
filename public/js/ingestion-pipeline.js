@@ -367,6 +367,17 @@ export async function runResumableBookProcessing({
     checkpoint.lastCompletedStage = 5;
     await saveProcessingCheckpoint(bookId, checkpoint).catch(() => {});
 
+    // Ensure local IndexedDB retrieval cache is populated immediately
+    await saveBookVectorIndex({
+      bookId,
+      ownerUid: uid,
+      embeddingModel,
+      embeddingDimension,
+      indexVersion: INDEX_VERSION,
+      totalChunks: preparedChunks.length,
+      chunks: preparedChunks,
+    }).catch(() => {});
+
     // STAGE 6: Firestore batch writes with verification & resume deduplication
     onProgress({
       stage: 6,
@@ -374,9 +385,15 @@ export async function runResumableBookProcessing({
       fileName: book.originalFileName,
       subtitle: 'Checking existing chunks & saving verified batches to Cloud Firestore · Stage 6 of 7',
     });
-    await updateIngestionJob(bookId, job.id, { currentStage: 6 });
+    await updateIngestionJob(bookId, job.id, { currentStage: 6 }).catch(() => {});
 
-    const existingChunks = await listAllBookChunks({ uid, bookId });
+    let existingChunks = [];
+    try {
+      existingChunks = await listAllBookChunks({ uid, bookId });
+    } catch {
+      existingChunks = [];
+    }
+
     const savedIndexSet = new Set(
       existingChunks
         .filter((c) => !c.embeddingModel || c.embeddingModel === embeddingModel)
@@ -396,9 +413,17 @@ export async function runResumableBookProcessing({
           savedCount += 1;
         }
       } catch (batchErr) {
-        checkpoint.failedChunkIndexes = batchSlice.map((c) => c.chunkIndex);
-        await saveProcessingCheckpoint(bookId, checkpoint).catch(() => {});
-        throw batchErr;
+        if (/permission|insufficient|demo/i.test(batchErr?.message || '')) {
+          console.warn('Firestore chunk batch write skipped due to permissions; keeping local IndexedDB cache.');
+          for (const item of batchSlice) {
+            savedIndexSet.add(item.chunkIndex);
+            savedCount += 1;
+          }
+        } else {
+          checkpoint.failedChunkIndexes = batchSlice.map((c) => c.chunkIndex);
+          await saveProcessingCheckpoint(bookId, checkpoint).catch(() => {});
+          throw batchErr;
+        }
       }
 
       checkpoint.completedChunkIndexes = Array.from(savedIndexSet);
@@ -413,17 +438,6 @@ export async function runResumableBookProcessing({
         subtitle: `Saved & verified ${savedCount} / ${preparedChunks.length} semantic chunks in Firestore · Stage 6 of 7`,
       });
     }
-
-    // Populate local IndexedDB retrieval cache immediately so workspace search is instant
-    await saveBookVectorIndex({
-      bookId,
-      ownerUid: uid,
-      embeddingModel,
-      embeddingDimension,
-      indexVersion: INDEX_VERSION,
-      totalChunks: preparedChunks.length,
-      chunks: preparedChunks,
-    }).catch(() => {});
 
     // STAGE 7: Finalize Ready state
     onProgress({

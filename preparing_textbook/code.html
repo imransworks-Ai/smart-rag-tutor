@@ -113,6 +113,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .landing-animate {
+      animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -147,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <!-- Main Processing Timeline Container -->
-    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10">
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10 landing-animate">
       <div class="w-full max-w-2xl flex flex-col gap-6">
 
         <!-- Heading & Description -->

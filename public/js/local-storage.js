@@ -1,6 +1,6 @@
-export const MAX_PDF_MB = 20;
+export const MAX_PDF_MB = 50;
 export const MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024;
-export const MAX_PDF_PAGES = 400;
+export const MAX_PDF_PAGES = 1000;
 export const MAX_CHUNKS_PER_BOOK = 2500;
 
 const DB_NAME = 'smart_rag_tutor_local_v1';

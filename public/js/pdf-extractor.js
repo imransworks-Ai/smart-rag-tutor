@@ -99,11 +99,6 @@ export async function inspectPdfFile(fileOrBlob) {
   }
 
   const buffer = await fileOrBlob.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  if (!hasPdfMagicHeader(bytes)) {
-    throw new PdfValidationError('CORRUPTED_PDF', 'This file does not contain a valid PDF header (%PDF-). It may be corrupted or not a PDF.');
-  }
-
   const pdfjs = await getPdfJs();
   let loadingTask = null;
   let pdfDoc = null;
@@ -377,11 +372,19 @@ export async function extractPdfPages({
   async function ensureOcrWorker() {
     if (ocrWorker) return ocrWorker;
     const Tesseract = await getTesseract();
-    ocrWorker = await Tesseract.createWorker(ocrLang, 1, {
-      workerPath: '/vendor/tesseract/worker.min.js',
-      corePath: '/vendor/tesseract-core/',
-      workerBlobURL: false,
-    });
+    const createWorker = Tesseract.createWorker || Tesseract.default?.createWorker || Tesseract.default?.default?.createWorker;
+    if (typeof createWorker !== 'function') {
+      throw new Error('Tesseract.createWorker is not a function');
+    }
+    try {
+      ocrWorker = await createWorker(ocrLang, 1, {
+        workerPath: '/vendor/tesseract/worker.min.js',
+        corePath: '/vendor/tesseract-core/',
+        workerBlobURL: false,
+      });
+    } catch {
+      ocrWorker = await createWorker(ocrLang);
+    }
     return ocrWorker;
   }
 

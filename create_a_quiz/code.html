@@ -518,13 +518,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       els.loadingBar.style.width = '25%';
 
       try {
-        const indexEntries = await loadBookIndex({
+        const bookIndex = await loadBookIndex({
           uid: currentUser.uid,
           bookId: activeBook.id,
           book: activeBook,
+          onStatus: (st) => {
+            if (st?.message) els.loadingSubtitle.textContent = st.message;
+          },
         });
 
-        if (!indexEntries.length) {
+        if (!bookIndex || !Array.isArray(bookIndex.chunks) || bookIndex.chunks.length === 0) {
           throw new Error('This textbook has no indexed passages yet. Re-open it from the library to build its index.');
         }
 
@@ -533,18 +536,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const topK = Math.min(16, Math.max(10, selectedCount));
         const retrieval = await retrieveRelevantChunks({
+          uid: currentUser.uid,
           query: topic,
-          indexEntries,
-          embeddingModel: activeBook.embeddingModel || 'Xenova/all-MiniLM-L6-v2',
+          bookIndex,
           topK,
           onModelProgress: (prog) => {
-            if (prog?.status === 'downloading') {
-              els.loadingSubtitle.textContent = `Loading local embedding model (${prog.percent || 0}%)...`;
+            if (prog?.status === 'downloading' || typeof prog?.progress === 'number') {
+              const p = typeof prog?.progress === 'number' ? ` (${prog.progress}%)` : '';
+              els.loadingSubtitle.textContent = `Loading local embedding model${p}...`;
             }
           },
         });
 
-        if (retrieval.evidenceStatus === 'insufficient' || !retrieval.chunks.length) {
+        const passages = retrieval.results || [];
+        if (passages.length === 0) {
           const err = new Error(
             `We couldn't find enough supporting content in "${activeBook.title}" for "${topic}". Try a broader textbook topic.`
           );
@@ -560,7 +565,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           bookTitle: activeBook.title || 'Selected Textbook',
           topic,
           questionCount: selectedCount,
-          chunks: retrieval.chunks,
+          chunks: passages,
           requestKey: `quiz:${activeBook.id}:${Date.now()}`,
         });
 
@@ -662,7 +667,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
 
     async function init() {
-      currentUser = await requireAuth();
+      const authData = await requireAuth();
+      currentUser = authData?.user || authData;
       els.avatar.textContent = getUserInitials(currentUser);
 
       const params = new URLSearchParams(window.location.search);
@@ -677,6 +683,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       if (!selected && readyBooks.length > 0) {
         selected = readyBooks[0];
+      }
+      if (!selected && items.length > 0) {
+        selected = items[0];
       }
 
       if (readyBooks.length > 1) {

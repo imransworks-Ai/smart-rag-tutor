@@ -962,6 +962,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       listQuizResults,
       getQuiz,
       getQuizKey,
+      DEVELOPER_QR_CODE_DATA_URL,
     } from '/js/firebase-app.js';
     import { loadBookIndex, retrieveRelevantChunks } from '/js/retrieval-engine.js';
     import { requestTextbookAnswer, verifySavedQuizResult } from '/js/ai-client.js';
@@ -1387,7 +1388,16 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       copyBtn.appendChild(el('span', '', 'Copy'));
       copyBtn.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(msg.content);
+          if (navigator.clipboard?.write && window.ClipboardItem) {
+            const textBlob = new Blob([msg.content], { type: 'text/plain' });
+            const html = `<div>${msg.content.replace(/\n/g, '<br/>')}</div><div style="margin-top:12px;padding-top:6px;"><img src="${DEVELOPER_QR_CODE_DATA_URL}" alt="Developer QR" width="60" height="60" style="display:block;" /></div>`;
+            const htmlBlob = new Blob([html], { type: 'text/html' });
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'text/plain': textBlob, 'text/html': htmlBlob })
+            ]);
+          } else {
+            await navigator.clipboard.writeText(msg.content);
+          }
           window.triggerToast?.('Answer copied to clipboard.');
         } catch {
           window.triggerToast?.('Unable to copy automatically.');

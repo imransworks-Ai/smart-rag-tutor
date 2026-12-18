@@ -471,7 +471,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
 
     async function init() {
-      const user = await requireAuth();
+      const authData = await requireAuth();
+      const user = authData?.user || authData;
       els.avatar.textContent = getUserInitials(user);
 
       const params = new URLSearchParams(window.location.search);
