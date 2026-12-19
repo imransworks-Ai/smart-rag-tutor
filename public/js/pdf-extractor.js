@@ -31,27 +31,34 @@ export async function closePdfDocument(pdfDoc, loadingTask = null) {
   }
 }
 
+const PDFJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438';
+const TESSERACT_CDN_BASE = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist';
+const TESSERACT_CORE_CDN_BASE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/';
+let pdfjsWorkerBlobUrl = null;
+
+function getPdfJsWorkerSrc() {
+  if (pdfjsWorkerBlobUrl) return pdfjsWorkerBlobUrl;
+  const workerUrl = `${PDFJS_CDN_BASE}/build/pdf.worker.min.mjs`;
+  const blob = new Blob([`import "${workerUrl}";`], { type: 'text/javascript' });
+  pdfjsWorkerBlobUrl = URL.createObjectURL(blob);
+  return pdfjsWorkerBlobUrl;
+}
+
 export async function getPdfJs() {
   if (!pdfjsLibPromise) {
-    if (typeof window === 'undefined') {
-      pdfjsLibPromise = import('pdfjs-dist/legacy/build/pdf.mjs').then((lib) => lib);
-    } else {
-      pdfjsLibPromise = import('/vendor/pdfjs/build/pdf.min.mjs').then((lib) => {
-        lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/build/pdf.worker.min.mjs';
-        return lib;
-      });
-    }
+    pdfjsLibPromise = import(`${PDFJS_CDN_BASE}/build/pdf.min.mjs`).then((lib) => {
+      if (typeof window !== 'undefined' && lib?.GlobalWorkerOptions) {
+        lib.GlobalWorkerOptions.workerSrc = getPdfJsWorkerSrc();
+      }
+      return lib;
+    });
   }
   return pdfjsLibPromise;
 }
 
 async function getTesseract() {
   if (!tesseractModulePromise) {
-    if (typeof window === 'undefined') {
-      tesseractModulePromise = import('tesseract.js');
-    } else {
-      tesseractModulePromise = import('/vendor/tesseract/tesseract.esm.min.js');
-    }
+    tesseractModulePromise = import(`${TESSERACT_CDN_BASE}/tesseract.esm.min.js`);
   }
   return tesseractModulePromise;
 }
@@ -105,9 +112,9 @@ export async function inspectPdfFile(fileOrBlob) {
   try {
     const docOpts = { data: new Uint8Array(buffer.slice(0)), verbosity: 0 };
     if (typeof window !== 'undefined') {
-      docOpts.cMapUrl = '/vendor/pdfjs/cmaps/';
+      docOpts.cMapUrl = `${PDFJS_CDN_BASE}/cmaps/`;
       docOpts.cMapPacked = true;
-      docOpts.standardFontDataUrl = '/vendor/pdfjs/standard_fonts/';
+      docOpts.standardFontDataUrl = `${PDFJS_CDN_BASE}/standard_fonts/`;
     }
     loadingTask = pdfjs.getDocument(docOpts);
     pdfDoc = await loadingTask.promise;
@@ -160,9 +167,9 @@ export async function openPdfDocument(blobOrBuffer) {
   try {
     const docOpts = { data: bytes, verbosity: 0 };
     if (typeof window !== 'undefined') {
-      docOpts.cMapUrl = '/vendor/pdfjs/cmaps/';
+      docOpts.cMapUrl = `${PDFJS_CDN_BASE}/cmaps/`;
       docOpts.cMapPacked = true;
-      docOpts.standardFontDataUrl = '/vendor/pdfjs/standard_fonts/';
+      docOpts.standardFontDataUrl = `${PDFJS_CDN_BASE}/standard_fonts/`;
     }
     const loadingTask = pdfjs.getDocument(docOpts);
     return await loadingTask.promise;
@@ -378,9 +385,9 @@ export async function extractPdfPages({
     }
     try {
       ocrWorker = await createWorker(ocrLang, 1, {
-        workerPath: '/vendor/tesseract/worker.min.js',
-        corePath: '/vendor/tesseract-core/',
-        workerBlobURL: false,
+        workerPath: `${TESSERACT_CDN_BASE}/worker.min.js`,
+        corePath: TESSERACT_CORE_CDN_BASE,
+        workerBlobURL: true,
       });
     } catch {
       ocrWorker = await createWorker(ocrLang);

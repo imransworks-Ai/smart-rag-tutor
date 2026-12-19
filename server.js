@@ -313,12 +313,6 @@ for (const route of routes) {
 
 app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts')));
-app.use('/vendor/pdfjs', express.static(path.join(__dirname, 'node_modules', 'pdfjs-dist')));
-app.use('/vendor/pdfmake', express.static(path.join(__dirname, 'node_modules', 'pdfmake', 'build')));
-app.use('/vendor/tesseract', express.static(path.join(__dirname, 'node_modules', 'tesseract.js', 'dist')));
-app.use('/vendor/tesseract-core', express.static(path.join(__dirname, 'node_modules', 'tesseract.js-core')));
-app.use('/vendor/transformers', express.static(path.join(__dirname, 'node_modules', '@huggingface', 'transformers', 'dist')));
-app.use('/vendor/ort', express.static(path.join(__dirname, 'node_modules', 'onnxruntime-web', 'dist')));
 app.use(express.static(__dirname));
 
 app.listen(PORT, HOST, () => {

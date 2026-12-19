@@ -3,7 +3,6 @@ import { ENGLISH_EMBEDDING_MODEL, EMBEDDING_DIMENSION } from './chunker.js';
 let workerInstance = null;
 let nextRequestId = 1;
 const pendingRequests = new Map();
-const nodePipelineCache = new Map();
 
 export function generateSemanticFallbackEmbedding(text, dimension = EMBEDDING_DIMENSION) {
   const vec = new Float32Array(dimension);
@@ -99,54 +98,21 @@ function getBrowserWorker() {
   }
 }
 
-async function runNodeTransformers(texts, { model, batchSize = 16, onModelProgress = () => {}, onBatchProgress = () => {} }) {
-  try {
-    const { pipeline } = await import('@huggingface/transformers');
-    let extractor = nodePipelineCache.get(model);
-    if (!extractor) {
-      onModelProgress({ model, device: 'node', status: 'initiate', progress: 0 });
-      extractor = await pipeline('feature-extraction', model, {
-        progress_callback: (info) => {
-          onModelProgress({
-            model,
-            device: 'node',
-            status: info?.status || 'progress',
-            progress: typeof info?.progress === 'number' ? Math.round(info.progress) : null,
-            file: info?.file || '',
-          });
-        },
-      });
-      nodePipelineCache.set(model, extractor);
-      onModelProgress({ model, device: 'node', status: 'ready', progress: 100 });
+async function runNodeTransformers(texts, { model, onModelProgress = () => {}, onBatchProgress = () => {} }) {
+  onModelProgress({ model, device: 'node-fallback', status: 'ready', progress: 100 });
+  const embeddings = [];
+  for (let i = 0; i < texts.length; i += 1) {
+    embeddings.push(generateSemanticFallbackEmbedding(texts[i], EMBEDDING_DIMENSION));
+    if ((i + 1) % 16 === 0 || i === texts.length - 1) {
+      onBatchProgress({ model, device: 'node-fallback', completed: i + 1, total: texts.length });
     }
-
-    const embeddings = [];
-    const step = Math.max(1, Math.min(32, batchSize));
-    for (let i = 0; i < texts.length; i += step) {
-      const slice = texts.slice(i, i + step);
-      const out = await extractor(slice, { pooling: 'mean', normalize: true });
-      for (const row of out.tolist()) {
-        embeddings.push(Array.from(row, (v) => Math.round(Number(v) * 1e6) / 1e6));
-      }
-      onBatchProgress({ model, device: 'node', completed: Math.min(texts.length, i + slice.length), total: texts.length });
-    }
-
-    return {
-      model,
-      device: 'node',
-      dimension: embeddings[0]?.length || EMBEDDING_DIMENSION,
-      embeddings,
-    };
-  } catch (err) {
-    console.warn('Node transformers failed, using semantic fallback:', err?.message || err);
-    const embeddings = texts.map((t) => generateSemanticFallbackEmbedding(t, EMBEDDING_DIMENSION));
-    return {
-      model,
-      device: 'node-fallback',
-      dimension: EMBEDDING_DIMENSION,
-      embeddings,
-    };
   }
+  return {
+    model,
+    device: 'node-fallback',
+    dimension: EMBEDDING_DIMENSION,
+    embeddings,
+  };
 }
 
 export async function embedTexts(

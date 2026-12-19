@@ -53,49 +53,60 @@ async function ensurePdfMakeReady() {
 
   pdfMakeReadyPromise = (async () => {
     if (!window.pdfMake) {
-      await loadClassicScript('/vendor/pdfmake/pdfmake.min.js');
+      await loadClassicScript('https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/pdfmake.min.js');
     }
-    await loadClassicScript('/vendor/pdfmake/vfs_fonts.js');
+    await loadClassicScript('https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/vfs_fonts.js');
 
     const pdfMake = window.pdfMake;
     if (!pdfMake || typeof pdfMake.createPdf !== 'function') {
       throw new Error('PDF generation library failed to initialize.');
     }
 
-    const [sansRegular, sansBold, monoRegular, monoBold] = await Promise.all([
-      fetchFontBase64('/fonts/DejaVuSans.ttf'),
-      fetchFontBase64('/fonts/DejaVuSans-Bold.ttf'),
-      fetchFontBase64('/fonts/DejaVuSansMono.ttf'),
-      fetchFontBase64('/fonts/DejaVuSansMono-Bold.ttf'),
-    ]);
+    const robotoFontDef = {
+      normal: 'Roboto-Regular.ttf',
+      bold: 'Roboto-Medium.ttf',
+      italics: 'Roboto-Italic.ttf',
+      bolditalics: 'Roboto-MediumItalic.ttf',
+    };
 
-    pdfMake.addVirtualFileSystem({
-      'DejaVuSans.ttf': sansRegular,
-      'DejaVuSans-Bold.ttf': sansBold,
-      'DejaVuSansMono.ttf': monoRegular,
-      'DejaVuSansMono-Bold.ttf': monoBold,
-    });
+    try {
+      const [sansRegular, sansBold, monoRegular, monoBold] = await Promise.all([
+        fetchFontBase64('/fonts/DejaVuSans.ttf'),
+        fetchFontBase64('/fonts/DejaVuSans-Bold.ttf'),
+        fetchFontBase64('/fonts/DejaVuSansMono.ttf'),
+        fetchFontBase64('/fonts/DejaVuSansMono-Bold.ttf'),
+      ]);
 
-    pdfMake.setFonts({
-      DejaVuSans: {
-        normal: 'DejaVuSans.ttf',
-        bold: 'DejaVuSans-Bold.ttf',
-        italics: 'DejaVuSans.ttf',
-        bolditalics: 'DejaVuSans-Bold.ttf',
-      },
-      DejaVuSansMono: {
-        normal: 'DejaVuSansMono.ttf',
-        bold: 'DejaVuSansMono-Bold.ttf',
-        italics: 'DejaVuSansMono.ttf',
-        bolditalics: 'DejaVuSansMono-Bold.ttf',
-      },
-      Roboto: {
-        normal: 'Roboto-Regular.ttf',
-        bold: 'Roboto-Medium.ttf',
-        italics: 'Roboto-Italic.ttf',
-        bolditalics: 'Roboto-MediumItalic.ttf',
-      },
-    });
+      pdfMake.addVirtualFileSystem({
+        'DejaVuSans.ttf': sansRegular,
+        'DejaVuSans-Bold.ttf': sansBold,
+        'DejaVuSansMono.ttf': monoRegular,
+        'DejaVuSansMono-Bold.ttf': monoBold,
+      });
+
+      pdfMake.setFonts({
+        DejaVuSans: {
+          normal: 'DejaVuSans.ttf',
+          bold: 'DejaVuSans-Bold.ttf',
+          italics: 'DejaVuSans.ttf',
+          bolditalics: 'DejaVuSans-Bold.ttf',
+        },
+        DejaVuSansMono: {
+          normal: 'DejaVuSansMono.ttf',
+          bold: 'DejaVuSansMono-Bold.ttf',
+          italics: 'DejaVuSansMono.ttf',
+          bolditalics: 'DejaVuSansMono-Bold.ttf',
+        },
+        Roboto: robotoFontDef,
+      });
+    } catch {
+      // Fall back to Roboto bundled in vfs_fonts.js when optional local DejaVu fonts are not present
+      pdfMake.setFonts({
+        DejaVuSans: robotoFontDef,
+        DejaVuSansMono: robotoFontDef,
+        Roboto: robotoFontDef,
+      });
+    }
 
     return pdfMake;
   })().catch((err) => {

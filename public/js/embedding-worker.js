@@ -4,12 +4,12 @@ const pipelineCache = new Map();
 async function loadTransformers() {
   if (transformersModule) return transformersModule;
   try {
-    const mod = await import('/vendor/transformers/transformers.web.min.js');
+    const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js');
     if (mod?.env) {
       mod.env.allowLocalModels = false;
       mod.env.useBrowserCache = true;
       if (mod.env.backends?.onnx?.wasm) {
-        mod.env.backends.onnx.wasm.wasmPaths = '/vendor/ort/';
+        mod.env.backends.onnx.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/';
       }
     }
     transformersModule = mod;

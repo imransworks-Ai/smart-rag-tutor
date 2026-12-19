@@ -141,6 +141,137 @@ export function computeInitials(name, email = '') {
 }
 
 // ------------------------------------------------------------
+// Local / Demo Storage Helpers (fallback when Firebase Auth/Firestore restricted)
+// ------------------------------------------------------------
+function readDemoStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeDemoStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function hasLocalSession() {
+  try {
+    return Boolean(localStorage.getItem('smartrag_demo_user'));
+  } catch {
+    return false;
+  }
+}
+
+function isLocalSessionActive(auth) {
+  return !auth?.currentUser && hasLocalSession();
+}
+
+function isDemoOrPermissionError(err) {
+  return hasLocalSession()
+    || err?.code === 'permission-denied'
+    || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '');
+}
+
+async function sha256Hex(input) {
+  const str = String(input || '');
+  if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+    const data = new TextEncoder().encode(str);
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Pure JS fallback for non-secure contexts without Web Crypto
+  let h1 = 0xdeadbeef ^ str.length;
+  let h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+function createAuthError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+function buildLocalUserObject(record) {
+  const uid = record.uid;
+  const userObj = {
+    uid,
+    email: record.email,
+    displayName: record.name || record.email.split('@')[0] || 'Student',
+    emailVerified: true,
+    isAnonymous: false,
+    isLocalAccount: true,
+  };
+  localStorage.setItem('smartrag_demo_user', JSON.stringify(userObj));
+  const profiles = readDemoStore('smartrag_demo_profiles', {});
+  profiles[uid] = {
+    uid,
+    name: userObj.displayName,
+    email: userObj.email,
+    createdAt: record.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  writeDemoStore('smartrag_demo_profiles', profiles);
+  return Object.assign({}, userObj, {
+    getIdToken: async () => `mock_demo_token:${uid}`,
+  });
+}
+
+async function registerLocalEmailAccount(name, email, password) {
+  const normalizedEmail = clampStr(email, 254, '').toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw createAuthError('auth/invalid-email', 'Please enter a valid email address.');
+  }
+  if (typeof password !== 'string' || password.length < 6) {
+    throw createAuthError('auth/weak-password', 'Password must be at least 6 characters (8+ recommended).');
+  }
+  const accounts = readDemoStore('smartrag_local_accounts', {});
+  if (accounts[normalizedEmail]) {
+    throw createAuthError('auth/email-already-in-use', 'An account with this email already exists. Try signing in instead.');
+  }
+  const emailHash = await sha256Hex(`smartrag_uid:${normalizedEmail}`);
+  const uid = `local_${emailHash.slice(0, 16)}`;
+  const salt = generateId('s');
+  const passwordHash = await sha256Hex(`${salt}:${password}`);
+  const cleanName = clampNonEmptyStr(name || normalizedEmail.split('@')[0], 120, 'Student');
+  const record = {
+    uid,
+    name: cleanName,
+    email: normalizedEmail,
+    salt,
+    passwordHash,
+    createdAt: new Date().toISOString(),
+  };
+  accounts[normalizedEmail] = record;
+  writeDemoStore('smartrag_local_accounts', accounts);
+  return buildLocalUserObject(record);
+}
+
+async function loginLocalEmailAccount(email, password) {
+  const normalizedEmail = clampStr(email, 254, '').toLowerCase();
+  const accounts = readDemoStore('smartrag_local_accounts', {});
+  const record = accounts[normalizedEmail];
+  if (!record) return null;
+  const candidateHash = await sha256Hex(`${record.salt}:${password || ''}`);
+  if (candidateHash !== record.passwordHash) {
+    throw createAuthError('auth/invalid-credential', 'Incorrect email or password. Please check your credentials and try again.');
+  }
+  return buildLocalUserObject(record);
+}
+
+// ------------------------------------------------------------
 // 1. users/{uid}
 // ------------------------------------------------------------
 export async function ensureUserProfile(user, explicitName = null) {
@@ -150,6 +281,25 @@ export async function ensureUserProfile(user, explicitName = null) {
   const ref = doc(db, 'users', user.uid);
   const name = clampNonEmptyStr(explicitName || user.displayName || user.email?.split('@')[0] || 'Student', 120, 'Student');
   const email = clampNonEmptyStr(user.email || 'student@smartragtutor.local', 254, 'student@smartragtutor.local');
+
+  const upsertLocalProfile = () => {
+    const profiles = readDemoStore('smartrag_demo_profiles', {});
+    const existing = profiles[user.uid] || {};
+    const profile = {
+      uid: user.uid,
+      name: explicitName ? name : (existing.name || name),
+      email: existing.email || email,
+      createdAt: existing.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    profiles[user.uid] = profile;
+    writeDemoStore('smartrag_demo_profiles', profiles);
+    return profile;
+  };
+
+  if (isLocalSessionActive(auth) || user?.isLocalAccount) {
+    return upsertLocalProfile();
+  }
 
   try {
     const snap = await getDoc(ref);
@@ -173,6 +323,9 @@ export async function ensureUserProfile(user, explicitName = null) {
     }
     return existing;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return upsertLocalProfile();
+    }
     handleFirestoreError(err, OperationType.WRITE, profilePath, auth);
   }
 }
@@ -181,10 +334,18 @@ export async function getUserProfile(uid) {
   const { auth, db } = await getFirebase();
   assertValidId(uid, 'uid');
   const path = `users/${uid}`;
+  if (isLocalSessionActive(auth)) {
+    const profiles = readDemoStore('smartrag_demo_profiles', {});
+    return profiles[uid] || null;
+  }
   try {
     const snap = await getDoc(doc(db, 'users', uid));
     return snap.exists() ? snap.data() : null;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const profiles = readDemoStore('smartrag_demo_profiles', {});
+      return profiles[uid] || null;
+    }
     handleFirestoreError(err, OperationType.GET, path, auth);
   }
 }
@@ -194,6 +355,27 @@ export async function updateUserName(uid, newName) {
   assertValidId(uid, 'uid');
   const path = `users/${uid}`;
   const name = clampNonEmptyStr(newName, 120, 'Student');
+
+  const updateLocalName = () => {
+    const profiles = readDemoStore('smartrag_demo_profiles', {});
+    profiles[uid] = {
+      ...(profiles[uid] || { uid }),
+      name,
+      updatedAt: new Date().toISOString(),
+    };
+    writeDemoStore('smartrag_demo_profiles', profiles);
+    const localUser = readDemoStore('smartrag_demo_user', null);
+    if (localUser && localUser.uid === uid) {
+      localUser.displayName = name;
+      writeDemoStore('smartrag_demo_user', localUser);
+    }
+    return name;
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return updateLocalName();
+  }
+
   try {
     await updateDoc(doc(db, 'users', uid), {
       name,
@@ -201,6 +383,9 @@ export async function updateUserName(uid, newName) {
     });
     return name;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return updateLocalName();
+    }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
   }
 }
@@ -208,49 +393,67 @@ export async function updateUserName(uid, newName) {
 // ------------------------------------------------------------
 // Authentication
 // ------------------------------------------------------------
-// Authentication
-// ------------------------------------------------------------
 export async function loginAsDemoStudent() {
+  const existing = readDemoStore('smartrag_demo_user', null);
+  const stableUid = existing && typeof existing.uid === 'string' && existing.uid.startsWith('demo_student')
+    ? existing.uid
+    : 'demo_student';
   const demoUser = {
-    uid: 'demo_student_' + Math.random().toString(36).slice(2, 9),
+    uid: stableUid,
     email: 'demo.student@smartrag.edu',
     displayName: 'Demo Student',
     emailVerified: true,
     isAnonymous: false,
-    getIdToken: async () => 'mock_demo_token',
+    isLocalAccount: true,
   };
   localStorage.setItem('smartrag_demo_user', JSON.stringify(demoUser));
-  return demoUser;
+  return Object.assign({}, demoUser, {
+    getIdToken: async () => `mock_demo_token:${stableUid}`,
+  });
 }
 
 export async function registerWithEmail(name, email, password) {
+  const cleanEmail = clampStr(email, 254, '');
+  const cleanName = clampStr(name, 120, '');
   try {
     const { auth } = await getFirebase();
-    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    const cleanName = clampStr(name, 120, '');
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    localStorage.removeItem('smartrag_demo_user');
     if (cleanName) {
-      await updateProfile(cred.user, { displayName: cleanName });
+      await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
     }
     sendEmailVerification(cred.user).catch(() => {});
-    await ensureUserProfile(cred.user, cleanName);
+    await ensureUserProfile(cred.user, cleanName).catch((profileErr) => {
+      console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
+    });
     return cred.user;
   } catch (err) {
     if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
-      return await loginAsDemoStudent();
+      return await registerLocalEmailAccount(cleanName, cleanEmail, password);
     }
     throw err;
   }
 }
 
 export async function loginWithEmail(email, password) {
+  const cleanEmail = clampStr(email, 254, '');
   try {
     const { auth } = await getFirebase();
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-    await ensureUserProfile(cred.user);
+    const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+    localStorage.removeItem('smartrag_demo_user');
+    await ensureUserProfile(cred.user).catch((profileErr) => {
+      console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
+    });
     return cred.user;
   } catch (err) {
-    if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found' || err?.code === 'auth/invalid-credential') {
-      return await loginAsDemoStudent();
+    if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
+      const localUser = await loginLocalEmailAccount(cleanEmail, password);
+      if (localUser) return localUser;
+      throw createAuthError('auth/invalid-credential', 'No account found with this email. Please create an account first.');
+    }
+    if (err?.code === 'auth/invalid-credential' || err?.code === 'auth/user-not-found') {
+      const localUser = await loginLocalEmailAccount(cleanEmail, password);
+      if (localUser) return localUser;
     }
     throw err;
   }
@@ -260,7 +463,10 @@ export async function loginWithGoogle() {
   try {
     const { auth, googleProvider } = await getFirebase();
     const cred = await signInWithPopup(auth, googleProvider);
-    await ensureUserProfile(cred.user);
+    localStorage.removeItem('smartrag_demo_user');
+    await ensureUserProfile(cred.user).catch((profileErr) => {
+      console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
+    });
     return cred.user;
   } catch (err) {
     if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found' || err?.code === 'auth/popup-closed-by-user') {
@@ -801,10 +1007,32 @@ export async function createConversation(uid, bookId, title, explicitChatId = nu
     messageCount: 0,
   };
 
+  const saveLocal = () => {
+    const now = new Date().toISOString();
+    const localDoc = {
+      ...docData,
+      id: chatId,
+      bookId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const store = readDemoStore('smartrag_demo_conversations', {});
+    store[`${bookId}:${chatId}`] = localDoc;
+    writeDemoStore('smartrag_demo_conversations', store);
+    return localDoc;
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return saveLocal();
+  }
+
   try {
     await setDoc(doc(db, 'books', bookId, 'conversations', chatId), docData);
     return { id: chatId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return saveLocal();
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -818,9 +1046,29 @@ export async function updateConversation(bookId, chatId, patch) {
   if (patch.title !== undefined) allowed.title = clampNonEmptyStr(patch.title, 200, 'New Study Session');
   if (patch.messageCount !== undefined) allowed.messageCount = clampInt(patch.messageCount, 0, 10000, 0);
 
+  const updateLocal = () => {
+    const store = readDemoStore('smartrag_demo_conversations', {});
+    const key = `${bookId}:${chatId}`;
+    if (store[key]) {
+      if (patch.title !== undefined) store[key].title = allowed.title;
+      if (patch.messageCount !== undefined) store[key].messageCount = allowed.messageCount;
+      store[key].updatedAt = new Date().toISOString();
+      writeDemoStore('smartrag_demo_conversations', store);
+    }
+  };
+
+  if (isLocalSessionActive(auth)) {
+    updateLocal();
+    return;
+  }
+
   try {
     await updateDoc(doc(db, 'books', bookId, 'conversations', chatId), allowed);
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      updateLocal();
+      return;
+    }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
   }
 }
@@ -831,6 +1079,20 @@ export async function listBookConversations({ uid, bookId, pageSize = 20, cursor
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}/conversations`;
   const safeLimit = clampInt(pageSize, 1, 50, 20);
+
+  const listLocal = () => {
+    const store = readDemoStore('smartrag_demo_conversations', {});
+    const items = Object.values(store)
+      .filter((c) => c && c.bookId === bookId && (!c.ownerUid || c.ownerUid === uid))
+      .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+      .slice(0, safeLimit);
+    return { items, nextCursor: null };
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return listLocal();
+  }
+
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -846,6 +1108,9 @@ export async function listBookConversations({ uid, bookId, pageSize = 20, cursor
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return listLocal();
+    }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
 }
@@ -877,10 +1142,32 @@ export async function createMessage(uid, bookId, chatId, payload, explicitMessag
     createdAt: serverTimestamp(),
   };
 
+  const saveLocal = () => {
+    const localDoc = {
+      ...docData,
+      id: messageId,
+      createdAt: new Date().toISOString(),
+    };
+    const store = readDemoStore('smartrag_demo_messages', {});
+    const key = `${bookId}:${chatId}`;
+    const list = Array.isArray(store[key]) ? store[key] : [];
+    list.push(localDoc);
+    store[key] = list.slice(-200);
+    writeDemoStore('smartrag_demo_messages', store);
+    return localDoc;
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return saveLocal();
+  }
+
   try {
     await setDoc(doc(db, 'books', bookId, 'conversations', chatId, 'messages', messageId), docData);
     return { id: messageId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return saveLocal();
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -899,6 +1186,25 @@ export async function listConversationMessages({
   assertValidId(chatId, 'chatId');
   const path = `books/${bookId}/conversations/${chatId}/messages`;
   const safeLimit = clampInt(pageSize, 1, 100, 20);
+
+  const listLocal = () => {
+    const store = readDemoStore('smartrag_demo_messages', {});
+    const all = (Array.isArray(store[`${bookId}:${chatId}`]) ? store[`${bookId}:${chatId}`] : [])
+      .filter((m) => m && (!m.ownerUid || m.ownerUid === uid))
+      .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+    const items = direction === 'asc' ? all.slice(0, safeLimit) : all.slice(-safeLimit);
+    return {
+      items,
+      nextCursor: null,
+      prevCursor: null,
+      hasMore: false,
+    };
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return listLocal();
+  }
+
   try {
     if (direction === 'asc') {
       const constraints = [
@@ -936,6 +1242,9 @@ export async function listConversationMessages({
       hasMore,
     };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return listLocal();
+    }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
 }
@@ -943,6 +1252,7 @@ export async function listConversationMessages({
 // ------------------------------------------------------------
 // 6. books/{bookId}/quizzes/{quizId}
 // ------------------------------------------------------------
+
 export async function createQuiz(uid, bookId, payload, explicitQuizId = null) {
   const { auth, db } = await getFirebase();
   assertValidId(uid, 'ownerUid');
@@ -969,6 +1279,19 @@ export async function createQuiz(uid, bookId, payload, explicitQuizId = null) {
     await setDoc(doc(db, 'books', bookId, 'quizzes', quizId), docData);
     return { id: quizId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const localDoc = {
+        ...docData,
+        id: quizId,
+        bookId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const store = readDemoStore('smartrag_demo_quizzes', {});
+      store[`${bookId}:${quizId}`] = localDoc;
+      writeDemoStore('smartrag_demo_quizzes', store);
+      return localDoc;
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -984,6 +1307,16 @@ export async function markQuizSubmitted(bookId, quizId) {
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quizzes', {});
+      const key = `${bookId}:${quizId}`;
+      if (store[key]) {
+        store[key].status = 'submitted';
+        store[key].updatedAt = new Date().toISOString();
+        writeDemoStore('smartrag_demo_quizzes', store);
+      }
+      return;
+    }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
   }
 }
@@ -997,6 +1330,10 @@ export async function getQuiz(bookId, quizId) {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizzes', quizId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quizzes', {});
+      return store[`${bookId}:${quizId}`] || null;
+    }
     handleFirestoreError(err, OperationType.GET, path, auth);
   }
 }
@@ -1022,6 +1359,14 @@ export async function listBookQuizzes({ uid, bookId, pageSize = 20, cursor = nul
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quizzes', {});
+      const items = Object.values(store)
+        .filter((q) => q && q.bookId === bookId && (!q.ownerUid || q.ownerUid === uid))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+        .slice(0, safeLimit);
+      return { items, nextCursor: null };
+    }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
 }
@@ -1049,6 +1394,17 @@ export async function createQuizKey(uid, bookId, quizId, payload) {
     await setDoc(doc(db, 'books', bookId, 'quizKeys', quizId), docData);
     return { id: quizId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const localDoc = {
+        ...docData,
+        id: quizId,
+        createdAt: new Date().toISOString(),
+      };
+      const store = readDemoStore('smartrag_demo_quiz_keys', {});
+      store[`${bookId}:${quizId}`] = localDoc;
+      writeDemoStore('smartrag_demo_quiz_keys', store);
+      return localDoc;
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -1062,6 +1418,10 @@ export async function getQuizKey(bookId, quizId) {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizKeys', quizId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quiz_keys', {});
+      return store[`${bookId}:${quizId}`] || null;
+    }
     handleFirestoreError(err, OperationType.GET, path, auth);
   }
 }
@@ -1097,6 +1457,18 @@ export async function createQuizResult(uid, bookId, payload, explicitAttemptId =
     await setDoc(doc(db, 'books', bookId, 'quizResults', attemptId), docData);
     return { id: attemptId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const localDoc = {
+        ...docData,
+        id: attemptId,
+        bookId,
+        submittedAt: new Date().toISOString(),
+      };
+      const store = readDemoStore('smartrag_demo_quiz_results', {});
+      store[`${bookId}:${attemptId}`] = localDoc;
+      writeDemoStore('smartrag_demo_quiz_results', store);
+      return localDoc;
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -1122,6 +1494,14 @@ export async function listQuizResults({ uid, bookId, pageSize = 20, cursor = nul
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quiz_results', {});
+      const items = Object.values(store)
+        .filter((r) => r && r.bookId === bookId && (!r.ownerUid || r.ownerUid === uid))
+        .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')))
+        .slice(0, safeLimit);
+      return { items, nextCursor: null };
+    }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
 }
@@ -1135,6 +1515,10 @@ export async function getQuizResult(bookId, attemptId) {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizResults', attemptId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      const store = readDemoStore('smartrag_demo_quiz_results', {});
+      return store[`${bookId}:${attemptId}`] || null;
+    }
     handleFirestoreError(err, OperationType.GET, path, auth);
   }
 }
