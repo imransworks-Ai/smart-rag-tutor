@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Taking — Smart RAG Tutor</title>
+  <title>Quiz Taking — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -126,15 +187,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3 min-w-0">
-        <a id="exit-quiz-link" href="../create-quiz/CreateQuiz.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a id="exit-quiz-link" href="../create-quiz/CreateQuiz.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md shrink-0 transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Exit Quiz</span>
         </a>
         <span class="text-border-strong shrink-0" aria-hidden="true">/</span>
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0 transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">quiz</span>
           </div>
           <span id="header-quiz-topic" class="font-headline text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Loading Quiz...</span>
@@ -142,11 +203,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-3 shrink-0 animate-fade-in [animation-delay:80ms]">
         <span id="header-progress-text" class="px-2.5 py-1 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">
           Loading...
         </span>
-        <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+        <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md transition-transform duration-200 hover:scale-105" aria-hidden="true">
           ST
         </div>
       </div>
@@ -154,7 +215,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Smooth Progress Bar -->
     <div class="w-full h-1 bg-panel-secondary" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="quiz-progressbar">
-      <div id="quiz-progress-fill" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
+      <div id="quiz-progress-fill" class="h-full bg-primary transition-all duration-300 ease-out" style="width: 0%;"></div>
     </div>
 
     <!-- Main Centered Quiz Workspace -->
@@ -162,8 +223,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-2xl flex flex-col gap-6">
 
         <!-- Initial Loading View -->
-        <section id="quiz-loading-view" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+        <section id="quiz-loading-view" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
             <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="flex flex-col gap-1.5">
@@ -175,8 +236,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Error / Already-Submitted View -->
-        <section id="quiz-error-view" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+        <section id="quiz-error-view" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center animate-pop-in">
             <span id="quiz-error-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">error</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
@@ -186,27 +247,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
           <div class="flex items-center gap-3 pt-2">
-            <a id="error-back-link" href="../create-quiz/CreateQuiz.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <a id="error-back-link" href="../create-quiz/CreateQuiz.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 active:scale-95">
               <span data-design-text-token="label-md">Create New Quiz</span>
             </a>
-            <a id="error-results-link" hidden href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            <a id="error-results-link" hidden href="../quiz-results/QuizResults.html" class="group inline-flex items-center gap-1.5 px-5 py-2 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
               <span data-design-text-token="label-md">View Final Score</span>
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
         </section>
 
         <!-- Active Quiz View -->
-        <section id="quiz-active-view" hidden class="flex flex-col gap-6">
+        <section id="quiz-active-view" hidden class="flex flex-col gap-6 animate-fade-up">
 
           <!-- Question Card -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 sm:p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 sm:p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6 transition-colors duration-200 hover:border-border-strong">
             <!-- Question Meta -->
             <div class="flex items-center justify-between gap-3">
               <span id="card-question-badge" class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
                 Question 1 of 5
               </span>
-              <span id="selection-feedback" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+              <span id="selection-feedback" class="font-label text-label-sm text-on-surface-variant transition-colors duration-200" data-design-text-token="label-sm">
                 Select one option
               </span>
             </div>
@@ -220,18 +281,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- Navigation Footer -->
           <div class="flex items-center justify-between gap-4">
-            <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <button id="btn-prev" type="button" class="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md transition-all duration-200 ease-out active:scale-[0.97]">
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
               <span data-design-text-token="label-md">Previous Question</span>
             </button>
 
             <div class="flex items-center gap-2.5">
-              <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-next" type="button" class="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
                 <span data-design-text-token="label-md">Next Question</span>
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
               </button>
 
-              <button id="btn-submit" type="button" hidden class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-submit" type="button" hidden class="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
                 <span data-design-text-token="label-md">Submit Quiz</span>
               </button>
@@ -240,8 +301,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Quiz Submission Loading State -->
-        <section id="quiz-evaluating-view" hidden class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div id="eval-spinner-wrap" class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+        <section id="quiz-evaluating-view" hidden class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div id="eval-spinner-wrap" class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
             <span id="eval-status-icon" class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="flex flex-col gap-1.5">
@@ -250,14 +311,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               Verifying your responses securely against the textbook answer key.
             </p>
           </div>
-          <div id="eval-ready-action" hidden class="pt-2 flex items-center gap-3">
-            <a id="btn-view-final-score" href="../quiz-results/QuizResults.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <div id="eval-ready-action" hidden class="pt-2 flex items-center gap-3 animate-fade-up-sm">
+            <a id="btn-view-final-score" href="../quiz-results/QuizResults.html" class="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]">
               <span data-design-text-token="label-md">View Final Score</span>
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
-          <div id="eval-error-action" hidden class="pt-2 flex items-center gap-3">
-            <button id="btn-eval-back" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+          <div id="eval-error-action" hidden class="pt-2 flex items-center gap-3 animate-fade-up-sm">
+            <button id="btn-eval-back" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 active:scale-95">
               <span data-design-text-token="label-md">Return to Quiz</span>
             </button>
           </div>
@@ -268,10 +329,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Submit Confirmation Dialog -->
-  <dialog id="submit-quiz-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="submit-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+  <dialog id="submit-quiz-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="submit-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80 open:animate-scale-in">
     <div class="p-6 flex flex-col gap-4">
       <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0 animate-pop-in">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -283,10 +344,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <footer class="flex items-center justify-end gap-2.5 pt-2">
-        <button id="btn-continue-quiz" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+        <button id="btn-continue-quiz" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 active:scale-95">
           <span data-design-text-token="label-md">Continue Quiz</span>
         </button>
-        <button id="btn-confirm-submit" type="button" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+        <button id="btn-confirm-submit" type="button" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 active:scale-95">
           <span data-design-text-token="label-md">Submit Quiz</span>
         </button>
       </footer>
@@ -448,8 +509,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(isSel));
         btn.className = isSel
-          ? 'option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-colors duration-state-change'
-          : 'option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors duration-state-change';
+          ? 'option-btn w-full p-4 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center justify-between gap-3 transition-all duration-200 ease-out active:scale-[0.99]'
+          : 'option-btn w-full p-4 rounded-md bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong text-left flex items-center justify-between gap-3 transition-all duration-200 ease-out active:scale-[0.99]';
 
         const left = document.createElement('div');
         left.className = 'flex items-center gap-3.5 min-w-0';

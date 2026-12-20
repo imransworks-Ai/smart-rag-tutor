@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account — Smart RAG Tutor</title>
+  <title>Create Account — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -127,81 +188,81 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="w-full max-w-md flex flex-col gap-6">
 
       <!-- Brand Identity -->
-      <div class="flex flex-col items-center text-center gap-3">
-        <div class="w-11 h-11 rounded-md bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
-          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">auto_stories</span>
+      <div class="flex flex-col items-center text-center gap-3 animate-fade-down">
+        <div class="w-11 h-11 rounded-md bg-primary-container border border-border-subtle flex items-center justify-center text-primary animate-float-soft transition-transform duration-200 hover:scale-105">
+          <span class="material-symbols-outlined text-[24px] animate-pop-in" aria-hidden="true">auto_stories</span>
         </div>
         <div class="flex flex-col gap-1">
-          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Smart RAG Tutor</span>
-          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Create your account</h1>
-          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Your textbooks. Your AI tutor.</p>
+          <span class="font-headline text-title-md text-on-surface animate-fade-up-sm [animation-delay:40ms]" data-design-text-token="title-md">BOOKORA</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance animate-fade-up-sm [animation-delay:80ms]" data-design-text-token="headline-lg">Create your account</h1>
+          <p class="font-body text-body-md text-on-surface-variant animate-fade-up-sm [animation-delay:120ms]" data-design-text-token="body-md">Your textbooks. Your AI tutor.</p>
         </div>
       </div>
 
       <!-- Create Account Card -->
-      <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5">
+      <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5 animate-scale-in [animation-delay:120ms] transition-shadow duration-200 hover:border-border-strong">
         <form onsubmit="handleCreateAccount(event)" class="flex flex-col gap-4">
 
           <!-- Name Field -->
-          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5 animate-fade-up-sm [animation-delay:160ms]">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Full name</span>
-            <input id="signup-name" type="text" required autocomplete="name" placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            <input id="signup-name" type="text" required autocomplete="name" placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-all duration-200 ease-out hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
           </label>
 
           <!-- Email Field -->
-          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5 animate-fade-up-sm [animation-delay:190ms]">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email address</span>
-            <input id="signup-email" type="email" required autocomplete="email" placeholder="student@university.edu" class="w-full px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            <input id="signup-email" type="email" required autocomplete="email" placeholder="student@university.edu" class="w-full px-3.5 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-all duration-200 ease-out hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
           </label>
 
           <!-- Password Field -->
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-1.5 animate-fade-up-sm [animation-delay:220ms]">
             <label for="signup-password" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Password</label>
             <div class="relative flex items-center">
-              <input id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-              <button type="button" onclick="togglePassword(&#39;signup-password&#39;, &#39;toggle-signup-pw-icon&#39;)" aria-label="Show password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-all duration-200 ease-out hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="togglePassword(&#39;signup-password&#39;, &#39;toggle-signup-pw-icon&#39;)" aria-label="Show password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-150 ease-out active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <span id="toggle-signup-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
               </button>
             </div>
           </div>
 
           <!-- Confirm Password Field -->
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-1.5 animate-fade-up-sm [animation-delay:250ms]">
             <label for="signup-confirm" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confirm password</label>
             <div class="relative flex items-center">
-              <input id="signup-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter your password" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-colors duration-state-change focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-              <button type="button" onclick="togglePassword(&#39;signup-confirm&#39;, &#39;toggle-signup-confirm-icon&#39;)" aria-label="Show confirm password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="signup-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter your password" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-all duration-200 ease-out hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="togglePassword(&#39;signup-confirm&#39;, &#39;toggle-signup-confirm-icon&#39;)" aria-label="Show confirm password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-150 ease-out active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <span id="toggle-signup-confirm-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
               </button>
             </div>
-            <p id="pw-error" role="alert" hidden class="font-body text-body-sm text-error" data-design-text-token="body-sm">
+            <p id="pw-error" role="alert" hidden class="font-body text-body-sm text-error animate-fade-up-sm" data-design-text-token="body-sm">
               Passwords do not match. Please check and try again.
             </p>
           </div>
 
           <!-- Auth Error Alert -->
-          <p id="signup-error" role="alert" hidden class="px-3 py-2.5 rounded bg-error-container border border-error font-body text-body-sm text-on-error-container" data-design-text-token="body-sm"></p>
+          <p id="signup-error" role="alert" hidden class="px-3 py-2.5 rounded bg-error-container border border-error font-body text-body-sm text-on-error-container animate-fade-up-sm" data-design-text-token="body-sm"></p>
 
           <!-- Create Account CTA -->
-          <button id="btn-signup" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-panel-primary">
+          <button id="btn-signup" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg animate-fade-up-sm [animation-delay:280ms] transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-panel-primary">
             <span data-design-text-token="label-lg">Create Account</span>
           </button>
 
-          <button id="btn-google-signup" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button id="btn-google-signup" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-lg animate-fade-up-sm [animation-delay:310ms] transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_circle</span>
             <span data-design-text-token="label-lg">Continue with Google</span>
           </button>
 
-          <button id="btn-demo-signup" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container border border-border-subtle text-on-primary-container hover:opacity-90 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button id="btn-demo-signup" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container border border-border-subtle text-on-primary-container hover:opacity-95 hover:border-primary/60 font-label text-label-lg animate-fade-up-sm [animation-delay:340ms] transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
             <span data-design-text-token="label-lg">🚀 Instant Demo Login (Bypass Firebase Config)</span>
           </button>
         </form>
 
-        <div class="pt-4 border-t border-border-subtle text-center">
+        <div class="pt-4 border-t border-border-subtle text-center animate-fade-in [animation-delay:360ms]">
           <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
             Already have an account?
-            <a href="../sign-in/SignIn.html" class="font-label text-label-md text-primary hover:underline ml-1">Sign in</a>
+            <a href="../sign-in/SignIn.html" class="font-label text-label-md text-primary hover:underline transition-opacity duration-150 hover:opacity-85 ml-1">Sign in</a>
           </p>
         </div>
       </section>

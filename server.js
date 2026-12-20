@@ -285,6 +285,7 @@ app.use('/api', (err, _req, res, next) => {
 });
 
 const routes = [
+  { paths: ['/welcome', '/welcome/Welcome.html', '/welcome_bookora', '/welcome_bookora/code.html', '/welcome-bookora/WelcomeBookora.html'], file: 'welcome_bookora/code.html' },
   { paths: ['/sign-in/SignIn.html', '/sign_in', '/sign_in/code.html'], file: 'sign_in/code.html' },
   { paths: ['/create-account/CreateAccount.html', '/create_account', '/create_account/code.html'], file: 'create_account/code.html' },
   { paths: ['/textbook-library/TextbookLibrary.html', '/TextbookLibrary.html', '/main_textbook_library', '/main_textbook_library/code.html'], file: 'main_textbook_library/code.html' },
@@ -299,7 +300,7 @@ const routes = [
 ];
 
 app.get('/', (_req, res) => {
-  res.redirect('/textbook-library/TextbookLibrary.html');
+  res.sendFile(path.join(__dirname, 'welcome_bookora/code.html'));
 });
 
 for (const route of routes) {
@@ -316,5 +317,5 @@ app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts')));
 app.use(express.static(__dirname));
 
 app.listen(PORT, HOST, () => {
-  console.log(`Smart RAG Tutor running on http://${HOST}:${PORT}`);
+  console.log(`BOOKORA running on http://${HOST}:${PORT}`);
 });

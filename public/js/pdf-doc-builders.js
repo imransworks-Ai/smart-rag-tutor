@@ -1,5 +1,5 @@
 /**
- * Pure Academic PDF Document Definition Builders for Smart RAG Tutor.
+ * Pure Academic PDF Document Definition Builders for BOOKORA.
  * Shared cleanly between browser pdfmake runtime and Node verification tests.
  */
 
@@ -93,12 +93,12 @@ export function normalizeMathAndUnicodeText(raw) {
 }
 
 export function sanitizeFileName(base, suffix = '', maxLen = 72) {
-  const cleanBase = String(base || 'SmartRAG_Export')
+  const cleanBase = String(base || 'BOOKORA_Export')
     .normalize('NFKD')
     .replace(/[^\p{L}\p{N}\s_-]+/gu, '')
     .trim()
     .replace(/\s+/g, '_')
-    .slice(0, maxLen) || 'SmartRAG_Export';
+    .slice(0, maxLen) || 'BOOKORA_Export';
   const cleanSuffix = suffix ? `_${suffix.replace(/[^a-zA-Z0-9_-]+/g, '')}` : '';
   return `${cleanBase}${cleanSuffix}.pdf`;
 }
@@ -413,7 +413,7 @@ function buildAcademicDocument({ bookTitle, docKindLabel, title, dateText, metad
         return {
           margin: [48, 22, 48, 0],
           columns: [
-            { text: 'SMART RAG TUTOR', bold: true, fontSize: 8.5, color: COLORS.accent },
+            { text: 'BOOKORA', bold: true, fontSize: 8.5, color: COLORS.accent },
             { text: safeKind.toUpperCase(), fontSize: 8.5, color: COLORS.subtle, alignment: 'right' },
           ],
         };
@@ -423,7 +423,7 @@ function buildAcademicDocument({ bookTitle, docKindLabel, title, dateText, metad
         stack: [
           {
             columns: [
-              { text: `Smart RAG Tutor · ${safeBook}`, fontSize: 8.5, color: COLORS.muted, width: '*' },
+              { text: `BOOKORA · ${safeBook}`, fontSize: 8.5, color: COLORS.muted, width: '*' },
               { text: safeKind, fontSize: 8.5, color: COLORS.subtle, alignment: 'right', width: 'auto' },
             ],
           },
@@ -490,7 +490,7 @@ export function buildAnswerPdfDoc({
   )];
 
   const metadataRows = [
-    ['Platform', 'Smart RAG Tutor'],
+    ['Platform', 'BOOKORA'],
     ['Textbook', bookTitle || 'Selected Textbook'],
     ['Answer Mode', modeLabel],
     ['Textbook Pages', pageNumbers.length ? pageNumbers.join(', ') : 'See textbook references'],
@@ -555,7 +555,7 @@ export function buildConversationPdfDoc({
   const safeMessages = Array.isArray(messages) ? messages : [];
 
   const metadataRows = [
-    ['Platform', 'Smart RAG Tutor'],
+    ['Platform', 'BOOKORA'],
     ['Textbook', bookTitle || 'Selected Textbook'],
     ['Conversation', conversationTitle || 'Study Session'],
     ['Total Messages', `${safeMessages.length} message${safeMessages.length === 1 ? '' : 's'}`],
@@ -659,7 +659,7 @@ export function buildQuizPdfDoc({
   const total = questionCount || questions.length;
 
   const metadataRows = [
-    ['Platform', 'Smart RAG Tutor'],
+    ['Platform', 'BOOKORA'],
     ['Textbook', bookTitle || 'Selected Textbook'],
     ['Quiz Topic', topic || 'Chapter Quiz'],
     ['Total MCQs', `${total} questions`],
@@ -735,7 +735,7 @@ export function buildQuizResultsPdfDoc({
   const breakdown = Array.isArray(answerBreakdown) ? answerBreakdown : [];
 
   const metadataRows = [
-    ['Platform', 'Smart RAG Tutor (Verified Result)'],
+    ['Platform', 'BOOKORA (Verified Result)'],
     ['Textbook', bookTitle || 'Selected Textbook'],
     ['Quiz Topic', topic || 'Textbook Quiz'],
     ['Final Score', `${score} / ${totalQuestions} (${percentage}%)`],

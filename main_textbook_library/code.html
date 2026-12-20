@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Textbooks — Smart RAG Tutor</title>
+  <title>My Textbooks — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -119,6 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -129,23 +190,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Top Application Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-      <a href="TextbookLibrary.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-        <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
+      <a href="TextbookLibrary.html" class="group flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm transition-opacity duration-150 hover:opacity-90">
+        <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 group-hover:scale-105">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
         </div>
-        <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">Smart RAG Tutor</span>
+        <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">BOOKORA</span>
       </a>
 
       <!-- Minimal Student Profile Area -->
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-3 shrink-0 animate-fade-in [animation-delay:80ms]">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+          <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md transition-transform duration-200 hover:scale-105" aria-hidden="true">
             AS
           </div>
           <span class="hidden sm:inline-block font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Aarav Sharma</span>
         </div>
-        <a href="../sign-in/SignIn.html" aria-label="Sign out" title="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a href="/" aria-label="Sign out" title="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-200 ease-out active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
         </a>
       </div>
@@ -155,32 +216,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-10 flex flex-col gap-10">
 
       <!-- Welcome Hero & Primary Action -->
-      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-8 border-b border-border-subtle">
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-8 border-b border-border-subtle animate-fade-up [animation-delay:60ms]">
         <div class="flex flex-col gap-1.5">
           <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Welcome to your learning workspace</h1>
-          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">Upload your textbooks and learn directly from their content.</p>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty animate-fade-up-sm [animation-delay:110ms]" data-design-text-token="body-lg">Upload your textbooks and learn directly from their content.</p>
         </div>
 
-        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="group shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg animate-scale-in [animation-delay:140ms] transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true">upload_file</span>
           <span data-design-text-token="label-lg">Upload Textbook</span>
         </button>
       </section>
 
       <!-- Book Library Section -->
-      <section class="flex flex-col gap-5">
+      <section class="flex flex-col gap-5 animate-fade-up [animation-delay:150ms]">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">My Textbooks</h2>
-            <span id="book-count-badge" class="px-2.5 py-0.5 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Loading...</span>
+            <span id="book-count-badge" class="px-2.5 py-0.5 rounded-full bg-panel-secondary border border-border-subtle font-mono text-mono-sm text-on-surface-variant animate-fade-in [animation-delay:200ms]" data-design-text-token="mono-sm">Loading...</span>
           </div>
 
           <!-- Interactive View Switcher -->
-          <div class="inline-flex items-center p-0.5 rounded-full bg-panel-primary border border-border-subtle" role="group" aria-label="Library view state">
-            <button type="button" id="btn-view-populated" onclick="toggleLibraryState('populated')" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+          <div class="inline-flex items-center p-0.5 rounded-full bg-panel-primary border border-border-subtle animate-fade-in [animation-delay:200ms]" role="group" aria-label="Library view state">
+            <button type="button" id="btn-view-populated" onclick="toggleLibraryState('populated')" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-200 ease-out active:scale-95">
               <span id="btn-view-populated-label" data-design-text-token="label-md">Library (0)</span>
             </button>
-            <button type="button" id="btn-view-empty" onclick="toggleLibraryState('empty')" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <button type="button" id="btn-view-empty" onclick="toggleLibraryState('empty')" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95">
               <span data-design-text-token="label-md">Empty State</span>
             </button>
           </div>
@@ -191,8 +252,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Empty Library State -->
-        <div id="empty-library-state" hidden class="py-16 px-6 rounded-lg bg-panel-primary border border-dashed border-border-strong flex flex-col items-center justify-center text-center gap-4">
-          <div class="w-14 h-14 rounded-lg bg-panel-secondary border border-border-subtle flex items-center justify-center text-primary">
+        <div id="empty-library-state" hidden class="py-16 px-6 rounded-lg bg-panel-primary border border-dashed border-border-strong flex flex-col items-center justify-center text-center gap-4 animate-scale-in">
+          <div class="w-14 h-14 rounded-lg bg-panel-secondary border border-border-subtle flex items-center justify-center text-primary animate-float-soft">
             <span class="material-symbols-outlined text-[28px]" aria-hidden="true">library_books</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
@@ -201,8 +262,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               Upload your first PDF textbook to ask questions, get simple explanations, and generate topic-based MCQ quizzes.
             </p>
           </div>
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;upload-modal&#39;).showModal()" class="group mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true">upload_file</span>
             <span data-design-text-token="label-lg">Upload Textbook</span>
           </button>
         </div>
@@ -212,26 +273,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Upload Textbook PDF Modal -->
-  <dialog id="upload-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="upload-modal-title" aria-describedby="upload-modal-desc" class="m-auto w-full max-w-md rounded-lg bg-card border border-border-strong text-on-surface p-5">
+  <dialog id="upload-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="upload-modal-title" aria-describedby="upload-modal-desc" class="m-auto w-full max-w-md rounded-lg bg-card border border-border-strong text-on-surface p-5 open:animate-scale-in">
     <div class="flex flex-col gap-4">
       <header class="flex items-start justify-between gap-3">
         <div class="flex flex-col gap-1">
           <h2 id="upload-modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Upload Textbook PDF</h2>
           <p id="upload-modal-desc" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Your PDF stays locally in browser IndexedDB while extracted chapters, embeddings, and chat sync to Cloud Firestore.</p>
         </div>
-        <button type="button" aria-label="Close dialog" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-panel-secondary hover:text-on-surface">
+        <button type="button" aria-label="Close dialog" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-panel-secondary hover:text-on-surface transition-all duration-150 ease-out active:scale-90">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </header>
 
-      <label id="modal-dropzone" class="cursor-pointer p-6 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center gap-2 hover:border-primary transition-colors duration-state-change">
-        <span class="material-symbols-outlined text-[28px] text-primary" aria-hidden="true">cloud_upload</span>
+      <label id="modal-dropzone" class="group cursor-pointer p-6 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center gap-2 hover:border-primary hover:bg-card-hover transition-all duration-200 ease-out active:scale-[0.99]">
+        <span class="material-symbols-outlined text-[28px] text-primary transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true">cloud_upload</span>
         <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Drop a textbook PDF here, or click to browse</p>
         <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">PDF up to 20 MB · Max 400 pages</span>
         <input id="modal-pdf-input" type="file" accept=".pdf,application/pdf" class="sr-only">
       </label>
 
-      <div id="modal-file-preview" hidden class="p-3 rounded-md bg-panel-secondary border border-border-subtle flex items-center justify-between gap-3">
+      <div id="modal-file-preview" hidden class="p-3 rounded-md bg-panel-secondary border border-border-subtle flex items-center justify-between gap-3 animate-fade-up-sm">
         <div class="min-w-0 flex items-center gap-2.5">
           <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">picture_as_pdf</span>
           <div class="min-w-0 flex flex-col">
@@ -239,20 +300,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span id="modal-file-meta" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm"></span>
           </div>
         </div>
-        <button id="modal-remove-file" type="button" aria-label="Remove selected file" class="shrink-0 w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-card flex items-center justify-center">
+        <button id="modal-remove-file" type="button" aria-label="Remove selected file" class="shrink-0 w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-card flex items-center justify-center transition-all duration-150 active:scale-90">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <div id="modal-error-box" hidden class="p-3 rounded-md bg-error-container border border-error text-on-error-container font-body text-body-sm"></div>
+      <div id="modal-error-box" hidden class="p-3 rounded-md bg-error-container border border-error text-on-error-container font-body text-body-sm animate-fade-up-sm"></div>
 
       <footer class="flex items-center justify-between gap-2 pt-2">
-        <a href="../upload-textbook/UploadTextbook.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface underline">Full uploader</a>
+        <a href="../upload-textbook/UploadTextbook.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface underline transition-colors duration-150">Full uploader</a>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="px-3.5 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover">
+          <button type="button" onclick="document.getElementById(&#39;upload-modal&#39;).close()" class="px-3.5 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover transition-all duration-200 ease-out active:scale-95">
             <span data-design-text-token="label-lg">Cancel</span>
           </button>
-          <button id="modal-process-btn" type="button" disabled class="px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="modal-process-btn" type="button" disabled class="px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 ease-out active:scale-95">
             <span data-design-text-token="label-lg">Process PDF</span>
           </button>
         </div>
@@ -261,7 +322,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </dialog>
 
   <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg">
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg animate-fade-up-sm">
     <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
     <span id="toast-message" data-design-text-token="label-md"></span>
   </div>
@@ -337,17 +398,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function buildBookCard(book, idx) {
       const status = book.processingStatus || 'processing';
       const theme = COVER_THEMES[idx % COVER_THEMES.length];
-      const article = el('article', `h-full p-4 rounded-md bg-panel-secondary border ${status === 'failed' ? 'border-error' : 'border-border-subtle hover:border-border-strong'} flex flex-col justify-between gap-4 transition-colors duration-state-change`);
+      const delayMs = Math.min(idx * 55, 330);
+      const article = el('article', `group h-full p-4 rounded-md bg-panel-secondary border ${status === 'failed' ? 'border-error' : 'border-border-subtle hover:border-primary/60'} flex flex-col justify-between gap-4 animate-fade-up transition-all duration-200 ease-out hover:-translate-y-1`);
+      article.style.animationDelay = `${delayMs}ms`;
       article.dataset.componentId = 'card-action';
       article.dataset.componentType = 'card';
       article.dataset.componentVariant = 'action';
 
       const top = el('div', 'flex flex-col gap-3.5');
 
-      const cover = el('div', `h-32 rounded ${status === 'failed' ? 'bg-error-container' : theme.bg} border border-border-subtle p-3.5 flex flex-col justify-between`);
+      const cover = el('div', `h-32 rounded ${status === 'failed' ? 'bg-error-container' : theme.bg} border border-border-subtle p-3.5 flex flex-col justify-between transition-transform duration-200 group-hover:scale-[1.01]`);
       const coverTop = el('div', 'flex items-center justify-between');
       coverTop.appendChild(el('span', `font-label text-label-sm ${status === 'failed' ? 'text-on-error-container' : theme.label} uppercase tracking-wider`, 'Textbook PDF'));
-      const iconSpan = el('span', `material-symbols-outlined text-[20px] ${status === 'failed' ? 'text-error' : theme.iconColor}`, status === 'failed' ? 'error' : theme.icon);
+      const iconSpan = el('span', `material-symbols-outlined text-[20px] ${status === 'failed' ? 'text-error' : theme.iconColor} transition-transform duration-200 group-hover:scale-110`, status === 'failed' ? 'error' : theme.icon);
       iconSpan.setAttribute('aria-hidden', 'true');
       coverTop.appendChild(iconSpan);
       cover.appendChild(coverTop);
@@ -360,7 +423,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (status === 'ready') {
         const pill = el('span', 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm');
-        const dot = el('span', 'w-1.5 h-1.5 rounded-full bg-success');
+        const dot = el('span', 'w-1.5 h-1.5 rounded-full bg-success animate-glow-pulse');
         dot.setAttribute('aria-hidden', 'true');
         pill.appendChild(dot);
         pill.appendChild(el('span', '', 'Ready'));
@@ -374,7 +437,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         statusRow.appendChild(pill);
       } else {
         const pill = el('span', 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm');
-        const ic = el('span', 'material-symbols-outlined text-[13px]', 'hourglass_top');
+        const ic = el('span', 'material-symbols-outlined text-[13px] animate-glow-pulse', 'hourglass_top');
         ic.setAttribute('aria-hidden', 'true');
         pill.appendChild(ic);
         pill.appendChild(el('span', '', 'Processing'));
@@ -394,19 +457,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (status === 'ready') {
         const footer = el('footer', 'pt-3 border-t border-border-subtle');
-        const a = el('a', 'w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary');
+        const a = el('a', 'w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-all duration-200 ease-out hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary');
         a.href = `/smart-rag-tutor-workspace/SmartRagTutorWorkspace.html?bookId=${encodeURIComponent(book.id)}`;
         a.appendChild(el('span', '', 'Open Book'));
-        const arrow = el('span', 'material-symbols-outlined text-[16px]', 'arrow_forward');
+        const arrow = el('span', 'material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5', 'arrow_forward');
         arrow.setAttribute('aria-hidden', 'true');
         a.appendChild(arrow);
         footer.appendChild(a);
         article.appendChild(footer);
       } else if (status === 'failed') {
         const footer = el('footer', 'pt-3 border-t border-border-subtle');
-        const a = el('a', 'w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary');
+        const a = el('a', 'w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md transition-all duration-200 ease-out hover:bg-card-hover hover:border-border-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary');
         a.href = `/processing-textbook/ProcessingTextbook.html?bookId=${encodeURIComponent(book.id)}&resume=1`;
-        const ref = el('span', 'material-symbols-outlined text-[16px]', 'refresh');
+        const ref = el('span', 'material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:rotate-180', 'refresh');
         ref.setAttribute('aria-hidden', 'true');
         a.appendChild(ref);
         a.appendChild(el('span', '', 'Retry Processing'));

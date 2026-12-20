@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Preparing Textbook — Smart RAG Tutor</title>
+  <title>Preparing Textbook — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -123,6 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -133,22 +194,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3">
-        <a href="../textbook-library/TextbookLibrary.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a href="../textbook-library/TextbookLibrary.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Back to Library</span>
         </a>
         <span class="text-border-strong" aria-hidden="true">/</span>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
         AS
       </div>
     </header>
@@ -158,40 +219,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-2xl flex flex-col gap-6">
 
         <!-- Heading & Description -->
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2 animate-fade-up [animation-delay:60ms]">
           <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Preparing your textbook</h1>
-          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty animate-fade-up-sm [animation-delay:110ms]" data-design-text-token="body-lg">
             We are analyzing your textbook and preparing it for your AI tutor.
           </p>
         </div>
 
         <!-- Processing Card -->
-        <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-6">
+        <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-6 animate-scale-in [animation-delay:140ms]">
 
           <!-- Overall Progress Summary -->
-          <div class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+          <div class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3 animate-fade-up-sm [animation-delay:180ms]">
             <div class="flex items-center justify-between gap-4">
               <div class="min-w-0 flex flex-col gap-0.5">
                 <p id="processing-filename" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Operating_Systems_Concepts_10th.pdf</p>
                 <p id="status-subtitle" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preparing textbook processing pipeline...</p>
               </div>
-              <span id="status-percent" class="font-mono text-title-md text-primary shrink-0" data-design-text-token="title-md">0%</span>
+              <span id="status-percent" class="font-mono text-title-md text-primary shrink-0 tabular-nums animate-glow-pulse" data-design-text-token="title-md">0%</span>
             </div>
 
             <div class="w-full h-2 rounded-full bg-card overflow-hidden">
-              <div id="status-bar" class="h-full bg-primary rounded-full transition-colors duration-state-change" style="width: 0%;"></div>
+              <div id="status-bar" class="relative h-full bg-primary rounded-full transition-all duration-300 ease-out overflow-hidden" style="width: 0%;"></div>
             </div>
           </div>
 
           <!-- Resumable Local File Prompt (shown only if local IndexedDB PDF is unavailable) -->
-          <div id="local-file-prompt" hidden class="p-4 rounded-md bg-secondary-container border border-secondary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div id="local-file-prompt" hidden class="p-4 rounded-md bg-secondary-container border border-secondary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-up-sm">
             <div class="flex flex-col gap-1">
               <p class="font-title text-title-sm text-on-secondary-container" data-design-text-token="title-sm">Local PDF needed to resume</p>
               <p id="local-file-prompt-desc" class="font-body text-body-sm text-on-secondary-container" data-design-text-token="body-sm">
                 Original PDFs stay stored only in the browser where they were uploaded. Please re-select your PDF to resume from the saved checkpoint.
               </p>
             </div>
-            <label class="cursor-pointer shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+            <label class="cursor-pointer shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-95 transition-all duration-200 active:scale-95">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
               <span>Select PDF to Resume</span>
               <input id="resume-file-input" type="file" accept=".pdf,application/pdf" class="sr-only">
@@ -202,92 +263,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <ol id="stage-list" class="flex flex-col gap-3" aria-label="Textbook processing stages">
 
             <!-- Stage 1 -->
-            <li data-stage="1" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="1" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:180ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">1</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">1. Uploading PDF</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">1. Uploading PDF</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 2 -->
-            <li data-stage="2" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="2" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:210ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">2</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">2. Extracting textbook content</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">2. Extracting textbook content</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 3 -->
-            <li data-stage="3" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="3" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:240ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">3</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">3. Organizing chapters and text</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">3. Organizing chapters and text</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 4 -->
-            <li data-stage="4" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="4" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:270ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">4</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">4. Creating intelligent content chunks</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">4. Creating intelligent content chunks</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 5 -->
-            <li data-stage="5" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="5" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:300ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">5</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">5. Generating embeddings</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">5. Generating embeddings</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 6 -->
-            <li data-stage="6" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="6" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:330ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">6</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">6. Preparing the textbook for AI search</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">6. Preparing the textbook for AI search</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
             <!-- Stage 7 -->
-            <li data-stage="7" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle">
+            <li data-stage="7" class="flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle animate-fade-up-sm [animation-delay:360ms] transition-all duration-200 ease-out">
               <div class="flex items-center gap-3">
-                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200">
                   <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">7</span>
                 </span>
-                <span class="stage-label font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">7. Processing completed</span>
+                <span class="stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200" data-design-text-token="label-lg">7. Processing completed</span>
               </div>
-              <span class="stage-badge font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending</span>
+              <span class="stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200" data-design-text-token="label-sm">Pending</span>
             </li>
 
           </ol>
 
           <!-- Prototype Outcome Navigation -->
-          <footer class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
-            <a id="link-failure-preview" href="../processing-error/ProcessingError.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-error-container border border-error text-on-error-container font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+          <footer class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle animate-fade-in [animation-delay:380ms]">
+            <a id="link-failure-preview" href="../processing-error/ProcessingError.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-error-container border border-error text-on-error-container font-label text-label-md hover:opacity-95 transition-all duration-200 ease-out active:scale-[0.98]">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error_outline</span>
               <span data-design-text-token="label-md">Preview Failure State</span>
             </a>
 
-            <a id="link-complete-preview" href="../processing-complete/ProcessingComplete.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <a id="link-complete-preview" href="../processing-complete/ProcessingComplete.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
               <span data-design-text-token="label-lg">View Completed State</span>
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </a>
@@ -310,25 +371,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const badge = li.querySelector('.stage-badge');
 
         if (isComplete || s < currentStage) {
-          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle';
-          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0';
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle transition-all duration-200 ease-out';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-success-container text-success flex items-center justify-center shrink-0 animate-pop-in';
           iconWrap.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>';
-          label.className = 'stage-label font-label text-label-lg text-on-surface';
-          badge.className = 'stage-badge font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container';
+          label.className = 'stage-label font-label text-label-lg text-on-surface transition-colors duration-200';
+          badge.className = 'stage-badge font-label text-label-sm text-on-success-container px-2 py-0.5 rounded-full bg-success-container transition-all duration-200';
           badge.textContent = 'Completed';
         } else if (s === currentStage) {
-          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-primary-container border border-primary';
-          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0';
-          iconWrap.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>';
-          label.className = 'stage-label font-title text-title-sm text-on-primary-container';
-          badge.className = 'stage-badge font-label text-label-sm text-on-primary-container px-2 py-0.5 rounded-full bg-card';
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-primary-container border border-primary transition-all duration-200 ease-out';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 animate-glow-pulse';
+          iconWrap.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">autorenew</span>';
+          label.className = 'stage-label font-title text-title-sm text-on-primary-container transition-colors duration-200';
+          badge.className = 'stage-badge font-label text-label-sm text-on-primary-container px-2 py-0.5 rounded-full bg-card transition-all duration-200 animate-glow-pulse';
           badge.textContent = 'In Progress';
         } else {
-          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle';
-          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0';
+          li.className = 'flex items-center justify-between gap-3 p-3 rounded bg-panel-secondary border border-border-subtle transition-all duration-200 ease-out';
+          iconWrap.className = 'stage-icon w-7 h-7 rounded-full bg-card text-on-surface-variant flex items-center justify-center shrink-0 transition-transform duration-200';
           iconWrap.innerHTML = `<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">${s}</span>`;
-          label.className = 'stage-label font-label text-label-lg text-on-surface-variant';
-          badge.className = 'stage-badge font-label text-label-sm text-on-surface-variant';
+          label.className = 'stage-label font-label text-label-lg text-on-surface-variant transition-colors duration-200';
+          badge.className = 'stage-badge font-label text-label-sm text-on-surface-variant transition-all duration-200';
           badge.textContent = 'Pending';
         }
       });

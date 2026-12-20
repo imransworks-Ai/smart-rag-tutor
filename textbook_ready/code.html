@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Textbook Ready — Smart RAG Tutor</title>
+  <title>Textbook Ready — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -115,6 +175,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -125,35 +186,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3">
-        <a href="../textbook-library/TextbookLibrary.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a href="../textbook-library/TextbookLibrary.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Back to Library</span>
         </a>
         <span class="text-border-strong" aria-hidden="true">/</span>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
         AS
       </div>
     </header>
 
     <!-- Main Centered Ready Card -->
     <main class="flex-1 flex flex-col items-center justify-center px-6 py-12">
-      <section class="w-full max-w-lg p-7 rounded-lg bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-6">
+      <section class="w-full max-w-lg p-7 rounded-lg bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-6 animate-scale-in [animation-delay:60ms] transition-colors duration-200 hover:border-border-strong">
 
-        <div class="w-12 h-12 rounded-full bg-success-container border border-success text-success flex items-center justify-center">
-          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">check_circle</span>
+        <div class="w-12 h-12 rounded-full bg-success-container border border-success text-success flex items-center justify-center animate-pop-in [animation-delay:140ms]">
+          <span class="material-symbols-outlined text-[26px] animate-glow-pulse" aria-hidden="true">check_circle</span>
         </div>
 
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-1.5 animate-fade-up-sm [animation-delay:180ms]">
           <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Your textbook is ready!</h1>
           <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
             All chapters have been indexed. You can now ask questions and generate topic-based MCQ quizzes.
@@ -161,14 +222,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Textbook Summary Card -->
-        <div class="w-full p-4 rounded-md bg-panel-secondary border border-border-subtle flex items-center gap-4 text-left">
-          <div class="w-14 h-18 py-3 rounded-sm bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0">
+        <div class="w-full p-4 rounded-md bg-panel-secondary border border-border-subtle flex items-center gap-4 text-left animate-fade-up-sm [animation-delay:220ms] transition-all duration-200 hover:border-border-strong hover:-translate-y-0.5">
+          <div class="w-14 h-18 py-3 rounded-sm bg-primary-container border border-border-subtle flex items-center justify-center text-primary shrink-0 animate-float-soft">
             <span class="material-symbols-outlined text-[26px]" aria-hidden="true">menu_book</span>
           </div>
           <div class="min-w-0 flex-1 flex flex-col gap-1">
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-success animate-glow-pulse" aria-hidden="true"></span>
                 <span data-design-text-token="label-sm">Ready</span>
               </span>
               <span id="ready-book-meta" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Indexed</span>
@@ -178,7 +239,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Optional OCR / Extraction Warnings -->
-        <div id="ready-warnings-box" hidden class="w-full p-3.5 rounded-md bg-panel-secondary border border-warning text-left flex items-start gap-2.5">
+        <div id="ready-warnings-box" hidden class="w-full p-3.5 rounded-md bg-panel-secondary border border-warning text-left flex items-start gap-2.5 animate-fade-up-sm">
           <span class="material-symbols-outlined text-[18px] text-warning shrink-0 mt-0.5" aria-hidden="true">warning</span>
           <div class="min-w-0 flex-1 flex flex-col gap-1">
             <p class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Extraction &amp; OCR notes</p>
@@ -187,14 +248,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Primary Action -->
-        <div class="w-full flex flex-col sm:flex-row items-center gap-3 pt-1">
-          <a href="../textbook-library/TextbookLibrary.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover transition-colors duration-state-change">
+        <div class="w-full flex flex-col sm:flex-row items-center gap-3 pt-1 animate-fade-up-sm [animation-delay:280ms]">
+          <a href="../textbook-library/TextbookLibrary.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover hover:border-border-strong transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
             <span data-design-text-token="label-lg">Return to Library</span>
           </a>
 
-          <a id="open-tutor-link" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <a id="open-tutor-link" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="group w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span data-design-text-token="label-lg">Open AI Tutor</span>
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
 

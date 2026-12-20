@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create a Quiz — Smart RAG Tutor</title>
+  <title>Create a Quiz — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -130,22 +191,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3">
-        <a id="back-to-workspace-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a id="back-to-workspace-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Back to Workspace</span>
         </a>
         <span class="text-border-strong" aria-hidden="true">/</span>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
         </div>
       </div>
 
-      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
         ST
       </div>
     </header>
@@ -155,26 +216,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-3xl flex flex-col gap-6">
 
         <!-- Page Heading & State Indicator -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-fade-up [animation-delay:60ms]">
           <div class="flex flex-col gap-1.5">
             <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Create a Quiz</h1>
-            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty animate-fade-up-sm [animation-delay:110ms]" data-design-text-token="body-lg">
               Generate a personalized MCQ quiz from your textbook.
             </p>
           </div>
 
-          <div id="quiz-state-switcher" class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit shrink-0" role="group" aria-label="Quiz generation workflow step">
-            <button type="button" data-step="config" class="quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">Configure</button>
-            <button type="button" data-step="loading" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Generating</button>
-            <button type="button" data-step="preview" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Preview</button>
-            <button type="button" data-step="error" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">Error</button>
+          <div id="quiz-state-switcher" class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit shrink-0 animate-fade-in [animation-delay:140ms]" role="group" aria-label="Quiz generation workflow step">
+            <button type="button" data-step="config" class="quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-200 ease-out active:scale-95">Configure</button>
+            <button type="button" data-step="loading" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-all duration-200 ease-out active:scale-95">Generating</button>
+            <button type="button" data-step="preview" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-all duration-200 ease-out active:scale-95">Preview</button>
+            <button type="button" data-step="error" class="quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-all duration-200 ease-out active:scale-95">Error</button>
           </div>
         </div>
 
         <!-- Selected Textbook Context Card -->
-        <section aria-label="Selected textbook" class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section aria-label="Selected textbook" class="p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up [animation-delay:140ms] transition-colors duration-200 hover:border-border-strong">
           <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-12 h-14 rounded-sm bg-primary-container border border-border-strong flex flex-col items-center justify-center text-primary shrink-0">
+            <div class="w-12 h-14 rounded-sm bg-primary-container border border-border-strong flex flex-col items-center justify-center text-primary shrink-0 animate-float-soft">
               <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
             </div>
             <div class="flex flex-col gap-0.5 min-w-0">
@@ -184,7 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
-            <select id="quiz-book-selector" hidden aria-label="Switch textbook" class="max-w-[200px] px-2.5 py-1.5 rounded bg-surface border border-border-subtle text-on-surface font-label text-label-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></select>
+            <select id="quiz-book-selector" hidden aria-label="Switch textbook" class="max-w-[200px] px-2.5 py-1.5 rounded bg-surface border border-border-subtle text-on-surface font-label text-label-sm transition-all duration-200 hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></select>
             <span id="selected-book-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-panel-secondary text-on-surface-variant font-label text-label-sm shrink-0">
               <span id="selected-book-status-dot" class="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true"></span>
               <span id="selected-book-status-text" data-design-text-token="label-sm">Loading</span>
@@ -193,22 +254,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- STATE 1: QUIZ CONFIGURATION FORM -->
-        <section id="quiz-state-config" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6">
+        <section id="quiz-state-config" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-6 animate-scale-in [animation-delay:190ms] transition-colors duration-200 hover:border-border-strong">
           <form id="quiz-config-form" class="flex flex-col gap-6">
 
             <!-- Quiz Topic Input -->
-            <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2 animate-fade-up-sm [animation-delay:220ms]">
               <label for="quiz-topic-input" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
                 Quiz Topic
               </label>
-              <input id="quiz-topic-input" type="text" maxlength="200" value="" placeholder="Enter a textbook topic, e.g. Database Normalization" class="w-full px-3.5 py-2.5 rounded bg-surface border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+              <input id="quiz-topic-input" type="text" maxlength="200" value="" placeholder="Enter a textbook topic, e.g. Database Normalization" class="w-full px-3.5 py-2.5 rounded bg-surface border border-border-subtle text-on-surface placeholder:text-on-surface-variant font-body text-body-md transition-all duration-200 ease-out hover:border-border-strong focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
               <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
                 Questions are generated strictly from chapters and concepts inside the selected textbook.
               </p>
             </div>
 
             <!-- Number of MCQs Selector -->
-            <div class="flex flex-col gap-2.5">
+            <div class="flex flex-col gap-2.5 animate-fade-up-sm [animation-delay:260ms]">
               <div class="flex items-center justify-between gap-2">
                 <label id="mcq-count-label" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
                   Number of MCQs
@@ -219,17 +280,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
 
               <div class="grid grid-cols-4 gap-2.5" role="radiogroup" aria-labelledby="mcq-count-label">
-                <button type="button" data-count="5" class="count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change">5</button>
-                <button type="button" data-count="10" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">10</button>
-                <button type="button" data-count="15" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">15</button>
-                <button type="button" data-count="20" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change">20</button>
+                <button type="button" data-count="5" class="count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95">5</button>
+                <button type="button" data-count="10" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95">10</button>
+                <button type="button" data-count="15" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95">15</button>
+                <button type="button" data-count="20" class="count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95">20</button>
               </div>
             </div>
 
             <!-- Primary Action -->
-            <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-3">
-              <button id="btn-generate-quiz" type="submit" disabled class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 opacity-50 cursor-not-allowed font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">quiz</span>
+            <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-3 animate-fade-in [animation-delay:300ms]">
+              <button id="btn-generate-quiz" type="submit" disabled class="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 opacity-50 cursor-not-allowed font-label text-label-lg transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:scale-110" aria-hidden="true">quiz</span>
                 <span id="btn-generate-label" data-design-text-token="label-lg">Generate Quiz</span>
               </button>
             </div>
@@ -237,8 +298,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- STATE 2: QUIZ GENERATION LOADING STATE -->
-        <section id="quiz-state-loading" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+        <section id="quiz-state-loading" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
             <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
@@ -248,18 +309,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
           <div class="w-full max-w-xs h-1.5 rounded-full bg-panel-secondary overflow-hidden mt-1" aria-hidden="true">
-            <div id="quiz-loading-bar" class="h-full w-1/3 rounded-full bg-primary transition-all duration-300"></div>
+            <div id="quiz-loading-bar" class="h-full w-1/3 rounded-full bg-primary transition-all duration-300 ease-out"></div>
           </div>
         </section>
 
         <!-- STATE 3: GENERATED QUIZ PREVIEW -->
-        <section id="quiz-state-preview" hidden class="flex flex-col gap-5">
+        <section id="quiz-state-preview" hidden class="flex flex-col gap-5 animate-fade-up">
 
           <!-- Quiz Summary & Primary Actions -->
-          <div class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-200 hover:border-border-strong">
             <div class="flex flex-col gap-1.5 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Generated Quiz</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm animate-pop-in" data-design-text-token="label-sm">Generated Quiz</span>
                 <span id="preview-question-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 Questions</span>
               </div>
               <h2 id="preview-quiz-topic" class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md"></h2>
@@ -269,12 +330,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div id="quiz-preview-actions" class="flex items-center gap-2.5 shrink-0">
-              <button id="btn-download-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-download-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
                 <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
                 <span data-design-text-token="label-md">Download Quiz PDF</span>
               </button>
-              <a id="btn-start-quiz" href="../quiz-taking/QuizTaking.html" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              <a id="btn-start-quiz" href="../quiz-taking/QuizTaking.html" class="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
+                <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">play_arrow</span>
                 <span data-design-text-token="label-md">Start Quiz</span>
               </a>
             </div>
@@ -285,8 +346,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- STATE 4: GENERATION ERROR STATE -->
-        <section id="quiz-state-error" hidden class="p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+        <section id="quiz-state-error" hidden class="p-8 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center animate-pop-in">
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">error</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
@@ -296,11 +357,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
           <div class="flex items-center gap-3 pt-2">
-            <button id="btn-edit-config" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <button id="btn-edit-config" type="button" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 ease-out active:scale-95">
               <span data-design-text-token="label-md">Edit Configuration</span>
             </button>
-            <button id="btn-retry-generate" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+            <button id="btn-retry-generate" type="button" class="group inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 ease-out active:scale-95">
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:rotate-180" aria-hidden="true">refresh</span>
               <span data-design-text-token="label-md">Try Again</span>
             </button>
           </div>
@@ -395,8 +456,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.querySelectorAll('.count-btn').forEach((btn) => {
         const isSelected = Number(btn.dataset.count) === count;
         btn.className = isSelected
-          ? 'count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-colors duration-state-change'
-          : 'count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover font-mono text-mono-sm tabular-nums transition-colors duration-state-change';
+          ? 'count-btn py-2.5 px-3 rounded bg-primary-container border border-primary text-on-primary-container font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95'
+          : 'count-btn py-2.5 px-3 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-mono text-mono-sm tabular-nums transition-all duration-200 ease-out active:scale-95';
       });
     }
 
@@ -404,8 +465,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.querySelectorAll('.quiz-state-pill').forEach((pill) => {
         const isActive = pill.dataset.step === state;
         pill.className = isActive
-          ? 'quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change'
-          : 'quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change';
+          ? 'quiz-state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-200 ease-out active:scale-95'
+          : 'quiz-state-pill px-3 py-1 rounded-full text-on-surface-variant font-label text-label-md transition-all duration-200 ease-out active:scale-95';
       });
       document.getElementById('quiz-state-config').hidden = state !== 'config';
       document.getElementById('quiz-state-loading').hidden = state !== 'loading';
@@ -434,7 +495,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (book.processingStatus === 'ready') {
         els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0';
-        els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-success';
+        els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-success animate-glow-pulse';
         els.statusText.textContent = 'Ready';
       } else {
         els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0';
@@ -452,7 +513,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       const cards = quiz.publicQuestions.map((q, idx) => {
         const article = document.createElement('article');
-        article.className = 'p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4';
+        article.className = 'p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4 animate-fade-up transition-all duration-200 hover:border-border-strong';
+        article.style.animationDelay = `${Math.min(idx * 45, 270)}ms`;
 
         const header = document.createElement('div');
         header.className = 'flex items-start justify-between gap-3';

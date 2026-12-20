@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart RAG Tutor — Workspace</title>
+  <title>BOOKORA — Workspace</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -127,28 +188,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex bg-surface text-on-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Mobile/Tablet Drawer Backdrop -->
-    <div id="drawer-backdrop" hidden onclick="closeDrawers()" class="fixed inset-0 z-30 bg-surface/80 lg:hidden" aria-hidden="true"></div>
+    <div id="drawer-backdrop" hidden onclick="closeDrawers()" class="fixed inset-0 z-30 bg-surface/80 lg:hidden animate-fade-in" aria-hidden="true"></div>
 
     <!-- LEFT SIDEBAR: Textbook and Chat Navigation (272px) -->
     <aside id="left-sidebar" class="hidden lg:flex fixed inset-y-0 left-0 z-40 lg:static w-[272px] shrink-0 bg-panel-primary border-r border-border-subtle flex-col justify-between overflow-y-auto">
-      <div class="p-panel-pad flex flex-col gap-5">
+      <div class="p-panel-pad flex flex-col gap-5 animate-fade-in">
 
         <!-- Brand & Selected Textbook Identity -->
-        <div class="flex flex-col gap-3 pb-4 border-b border-border-subtle">
+        <div class="flex flex-col gap-3 pb-4 border-b border-border-subtle animate-fade-up-sm">
           <div class="flex items-center justify-between gap-2">
-            <a href="../textbook-library/TextbookLibrary.html" class="flex items-center gap-2.5 w-fit rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+            <a href="../textbook-library/TextbookLibrary.html" class="group flex items-center gap-2.5 w-fit rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]">
+              <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 ease-out group-hover:scale-105">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
               </div>
-              <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">Smart RAG Tutor</span>
+              <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">BOOKORA</span>
             </a>
-            <button type="button" onclick="closeDrawers()" aria-label="Close textbook navigation" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center">
+            <button type="button" onclick="closeDrawers()" aria-label="Close textbook navigation" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center transition-all duration-150 active:scale-90">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
             </button>
           </div>
 
-          <div class="p-3 rounded-md bg-panel-secondary border border-border-subtle flex items-center gap-2.5">
-            <div class="w-8 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <div class="p-3 rounded-md bg-panel-secondary border border-border-subtle flex items-center gap-2.5 transition-all duration-200 ease-out hover:border-border-strong animate-fade-up-sm [animation-delay:60ms]">
+            <div class="w-8 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storage</span>
             </div>
             <div class="min-w-0 flex-1 flex flex-col">
@@ -159,10 +220,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- My Textbooks Navigation Area -->
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2 animate-fade-up-sm [animation-delay:100ms]">
           <div class="flex items-center justify-between px-1">
             <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">My Textbooks</h2>
-            <a href="../textbook-library/TextbookLibrary.html" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">All books</a>
+            <a href="../textbook-library/TextbookLibrary.html" class="font-label text-label-sm text-primary hover:underline transition-opacity duration-150 hover:opacity-80" data-design-text-token="label-sm">All books</a>
           </div>
 
           <nav id="sidebar-books-nav" aria-label="My Textbooks" class="flex flex-col gap-1.5">
@@ -170,29 +231,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Recent Conversations Section -->
-        <div class="flex flex-col gap-2 pt-2 border-t border-border-subtle">
+        <div class="flex flex-col gap-2 pt-2 border-t border-border-subtle animate-fade-up-sm [animation-delay:140ms]">
           <div class="flex items-center justify-between px-1">
             <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Recent Conversations</h2>
-            <button id="btn-new-chat" type="button" title="New conversation" aria-label="Start new conversation" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-colors duration-state-change">
+            <button id="btn-new-chat" type="button" title="New conversation" aria-label="Start new conversation" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-150 ease-out active:scale-90">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             </button>
           </div>
 
           <nav id="sidebar-convs-nav" aria-label="Recent Conversations" class="flex flex-col gap-1">
           </nav>
-          <button id="btn-load-more-convs" type="button" hidden class="w-full px-2.5 py-1.5 rounded bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-colors duration-state-change">
+          <button id="btn-load-more-convs" type="button" hidden class="w-full px-2.5 py-1.5 rounded bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-all duration-150 ease-out active:scale-[0.98]">
             Show older sessions
           </button>
         </div>
       </div>
 
       <!-- Minimal Student Account Footer -->
-      <div class="p-panel-pad border-t border-border-subtle flex items-center justify-between gap-2">
+      <div class="p-panel-pad border-t border-border-subtle flex items-center justify-between gap-2 animate-fade-up-sm [animation-delay:180ms]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0" aria-hidden="true">AS</div>
+          <div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0 transition-transform duration-200 hover:scale-105" aria-hidden="true">AS</div>
           <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Aarav Sharma</span>
         </div>
-        <a href="../textbook-library/TextbookLibrary.html" aria-label="Return to library" title="Return to library" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface">
+        <a href="../textbook-library/TextbookLibrary.html" aria-label="Return to library" title="Return to library" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-150 ease-out active:scale-90">
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">grid_view</span>
         </a>
       </div>
@@ -202,26 +263,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 min-w-0 bg-surface flex flex-col">
 
       <!-- Central Header -->
-      <header class="h-14 shrink-0 px-4 sm:px-6 border-b border-border-subtle bg-surface flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-20">
+      <header class="h-14 shrink-0 px-4 sm:px-6 border-b border-border-subtle bg-surface flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-20 animate-fade-down">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button type="button" onclick="toggleDrawer(&#39;left&#39;)" aria-label="Open textbook navigation" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0">
+          <button type="button" onclick="toggleDrawer(&#39;left&#39;)" aria-label="Open textbook navigation" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
           </button>
           <h1 id="center-book-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Loading textbook...</h1>
           <span id="center-book-pages" class="hidden sm:inline-block font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm"></span>
-          <span id="center-index-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span id="center-index-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0 transition-all duration-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-success animate-glow-pulse" aria-hidden="true"></span>
             <span id="center-index-status" data-design-text-token="label-sm">Loading Index</span>
           </span>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md shrink-0 transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
+          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="group inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md shrink-0 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
+            <span class="material-symbols-outlined text-[16px] text-primary transition-transform duration-150 group-hover:scale-110" aria-hidden="true">picture_as_pdf</span>
             <span class="hidden sm:inline" data-design-text-token="label-md">Download Conversation as PDF</span>
             <span class="sm:hidden" data-design-text-token="label-md">Export PDF</span>
           </button>
-          <button type="button" onclick="toggleDrawer(&#39;right&#39;)" aria-label="Open study tools" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0">
+          <button type="button" onclick="toggleDrawer(&#39;right&#39;)" aria-label="Open study tools" class="lg:hidden w-8 h-8 rounded-sm bg-panel-secondary border border-border-subtle text-on-surface hover:bg-card-hover flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90">
             <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">quiz</span>
           </button>
         </div>
@@ -232,46 +293,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="max-w-3xl mx-auto flex flex-col gap-6">
 
           <!-- Prototype Interaction State Previewer -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 animate-fade-in">
             <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">AI Textbook Conversation</span>
             <div class="flex flex-wrap items-center gap-1 p-0.5 rounded-full bg-panel-primary border border-border-subtle" role="group" aria-label="Chat interaction states">
-              <button type="button" onclick="setChatView(&#39;active&#39;, this)" class="view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Active Chat</button>
-              <button type="button" onclick="setChatView(&#39;empty&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Empty</button>
-              <button type="button" onclick="setChatView(&#39;thinking&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Thinking</button>
-              <button type="button" onclick="setChatView(&#39;insufficient&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">No Evidence</button>
+              <button type="button" onclick="setChatView(&#39;active&#39;, this)" class="view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm transition-all duration-150 active:scale-95">Active Chat</button>
+              <button type="button" onclick="setChatView(&#39;empty&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-all duration-150 active:scale-95">Empty</button>
+              <button type="button" onclick="setChatView(&#39;thinking&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-all duration-150 active:scale-95">Thinking</button>
+              <button type="button" onclick="setChatView(&#39;insufficient&#39;, this)" class="view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-all duration-150 active:scale-95">No Evidence</button>
             </div>
           </div>
 
           <!-- STATE 1: EMPTY CHAT STATE -->
-          <section id="chat-empty-state" hidden class="py-12 flex flex-col items-center text-center gap-6">
-            <div class="w-12 h-12 rounded-lg bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <section id="chat-empty-state" hidden class="py-12 flex flex-col items-center text-center gap-6 animate-fade-in">
+            <div class="w-12 h-12 rounded-lg bg-primary-container border border-border-subtle flex items-center justify-center text-primary animate-float-soft">
               <span class="material-symbols-outlined text-[26px]" aria-hidden="true">auto_stories</span>
             </div>
-            <div class="max-w-md flex flex-col gap-2">
+            <div class="max-w-md flex flex-col gap-2 animate-fade-up-sm [animation-delay:60ms]">
               <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Ask anything about your textbook.</h2>
               <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
                 Your AI tutor uses the content of this book to answer your questions.
               </p>
             </div>
             <div class="w-full max-w-lg flex flex-col gap-2.5">
-              <button type="button" onclick="useSuggestion(&#39;Explain the main concept of Chapter 1.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+              <button type="button" onclick="useSuggestion(&#39;Explain the main concept of Chapter 1.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:110ms]">
                 <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain the main concept of Chapter 1.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" onclick="useSuggestion(&#39;Give me a short answer about normalization.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+              <button type="button" onclick="useSuggestion(&#39;Give me a short answer about normalization.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:160ms]">
                 <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Give me a short answer about normalization.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" onclick="useSuggestion(&#39;Explain an exercise question from this book.&#39;)" class="w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-colors duration-state-change">
+              <button type="button" onclick="useSuggestion(&#39;Explain an exercise question from this book.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:210ms]">
                 <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain an exercise question from this book.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
               </button>
             </div>
           </section>
 
           <!-- Paginated Message History Controls -->
-          <div id="chat-history-pagination" hidden class="flex justify-center">
-            <button id="btn-load-earlier" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+          <div id="chat-history-pagination" hidden class="flex justify-center animate-fade-in">
+            <button id="btn-load-earlier" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-panel-secondary border border-border-subtle hover:border-primary text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">history</span>
               <span>Load earlier messages</span>
             </button>
@@ -281,8 +342,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="chat-active-stream" hidden class="flex flex-col gap-6">
 
             <!-- Student Message 1 -->
-            <div class="flex justify-end">
-              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
+            <div class="flex justify-end animate-fade-up-sm">
+              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface transition-colors duration-150 hover:border-border-strong">
                 <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
                   Can you explain Third Normal Form (3NF) with a simple SQL table example?
                 </p>
@@ -290,13 +351,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <!-- AI Response 1 (Supports Headings, Lists, Math Expression, Code Snippet, Multiple Citations) -->
-            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-5 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-4 animate-fade-up [animation-delay:60ms] transition-colors duration-200 hover:border-border-strong">
               <header class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smart_toy</span>
                   </span>
-                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
                   <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Long Answer</span>
                 </div>
                 <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">10:04 AM</span>
@@ -309,7 +370,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </p>
 
                 <!-- Mathematical Expression -->
-                <div class="px-3.5 py-2.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-primary-container">
+                <div class="px-3.5 py-2.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-primary-container transition-colors duration-150 hover:border-border-strong">
                   R(StudentID, DeptID, DeptName) : StudentID → DeptID, DeptID → DeptName
                 </div>
 
@@ -319,17 +380,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </ol>
 
                 <!-- Code Snippet -->
-                <pre class="p-3.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-surface overflow-x-auto"><code>CREATE TABLE Departments (DeptID INT PRIMARY KEY, DeptName TEXT);
+                <pre class="p-3.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-surface overflow-x-auto transition-colors duration-150 hover:border-border-strong"><code>CREATE TABLE Departments (DeptID INT PRIMARY KEY, DeptName TEXT);
 CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departments);</code></pre>
               </div>
 
               <!-- Multiple Source Reference Chips -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 3 · Page 85&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 3 · Page 85&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">
                   <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
                   <span data-design-text-token="mono-sm">Source: Chapter 3 · Page 85</span>
                 </button>
-                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Pages 112–114&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Pages 112–114&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">
                   <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
                   <span data-design-text-token="mono-sm">Source: Chapter 4 · Pages 112–114</span>
                 </button>
@@ -337,11 +398,11 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
               <footer class="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;What is Third Normal Form (3NF)?&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;What is Third Normal Form (3NF)?&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95">
                     <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
                     <span data-design-text-token="label-md">Download Answer as PDF</span>
                   </button>
-                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
                     <span data-design-text-token="label-md">Copy</span>
                   </button>
@@ -350,8 +411,8 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             </article>
 
             <!-- Follow-up Student Message -->
-            <div class="flex justify-end">
-              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
+            <div class="flex justify-end animate-fade-up-sm [animation-delay:120ms]">
+              <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface transition-colors duration-150 hover:border-border-strong">
                 <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
                   Give me a quick takeaway for when to use 3NF vs denormalization.
                 </p>
@@ -359,13 +420,13 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             </div>
 
             <!-- AI Follow-up Response (Short Answer) -->
-            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3 animate-fade-up [animation-delay:160ms] transition-colors duration-200 hover:border-border-strong">
               <header class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smart_toy</span>
                   </span>
-                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
                   <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Short Answer</span>
                 </div>
                 <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">10:06 AM</span>
@@ -374,18 +435,18 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
                 Use <strong>3NF</strong> by default to prevent duplicate data and update errors. Only denormalize specific read-heavy reporting tables when query speed matters more than write consistency.
               </p>
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Page 118&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change">
+                <button type="button" onclick="triggerToast(&#39;Viewing Chapter 4 · Page 118&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">
                   <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bookmark</span>
                   <span data-design-text-token="mono-sm">Source: Chapter 4 · Page 118</span>
                 </button>
               </div>
               <footer class="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;3NF vs Denormalization Takeaway&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <button type="button" onclick="openExportModal(&#39;answer&#39;, &#39;3NF vs Denormalization Takeaway&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95">
                     <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">picture_as_pdf</span>
                     <span data-design-text-token="label-md">Download Answer as PDF</span>
                   </button>
-                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <button type="button" onclick="triggerToast(&#39;Answer copied to clipboard.&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
                     <span data-design-text-token="label-md">Copy</span>
                   </button>
@@ -395,21 +456,21 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </div>
 
           <!-- STATE 3: AI THINKING / LOADING -->
-          <div id="chat-loading-state" hidden class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
+          <div id="chat-loading-state" hidden class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3 animate-scale-in">
             <div class="flex items-center gap-2.5">
-              <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
                 <span class="material-symbols-outlined text-[15px] animate-spin" aria-hidden="true">autorenew</span>
               </span>
               <span id="chat-loading-label" class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Searching textbook index...</span>
             </div>
             <div class="flex flex-col gap-2">
-              <div class="h-3 w-3/4 rounded bg-card"></div>
-              <div class="h-3 w-1/2 rounded bg-card"></div>
+              <div class="h-3 w-3/4 rounded bg-card animate-pulse"></div>
+              <div class="h-3 w-1/2 rounded bg-card animate-pulse [animation-delay:150ms]"></div>
             </div>
           </div>
 
           <!-- INLINE CHATBOT ERROR / RECOVERY NOTICE -->
-          <article id="chat-error-banner" hidden class="p-5 rounded-md bg-error-container/40 border border-error/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <article id="chat-error-banner" hidden class="p-5 rounded-md bg-error-container/40 border border-error/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3 animate-fade-up-sm">
             <div class="flex items-start gap-3 min-w-0">
               <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
               <div class="flex flex-col gap-1 min-w-0">
@@ -418,19 +479,19 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-chat-retry" type="button" hidden class="px-3 py-1.5 rounded bg-card border border-border-strong hover:border-primary text-on-surface font-label text-label-md transition-colors duration-state-change">Retry</button>
-              <a id="btn-chat-signin" href="../sign-in/SignIn.html" hidden class="px-3 py-1.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">Sign In Again</a>
+              <button id="btn-chat-retry" type="button" hidden class="px-3 py-1.5 rounded bg-card border border-border-strong hover:border-primary text-on-surface font-label text-label-md transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">Retry</button>
+              <a id="btn-chat-signin" href="../sign-in/SignIn.html" hidden class="px-3 py-1.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95">Sign In Again</a>
             </div>
           </article>
 
           <!-- STATE 4: INSUFFICIENT EVIDENCE -->
-          <div id="chat-insufficient-state" hidden class="flex flex-col gap-4">
+          <div id="chat-insufficient-state" hidden class="flex flex-col gap-4 animate-fade-up-sm">
             <div class="flex justify-end">
               <div class="max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface">
                 <p class="font-body text-body-md" data-design-text-token="body-md">What is the exact release date of PostgreSQL 18?</p>
               </div>
             </div>
-            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start gap-3">
+            <article class="p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start gap-3 animate-fade-up-sm [animation-delay:60ms]">
               <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
               <div class="flex flex-col gap-1">
                 <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Insufficient Textbook Evidence</span>
@@ -445,34 +506,34 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       </div>
 
       <!-- Fixed Bottom Chat Composer & Answer Length Selector -->
-      <div class="shrink-0 px-6 pb-5 pt-3 border-t border-border-subtle bg-surface">
+      <div class="shrink-0 px-6 pb-5 pt-3 border-t border-border-subtle bg-surface animate-fade-up-sm">
         <div class="max-w-3xl mx-auto flex flex-col gap-2.5">
 
           <!-- Answer Length Selector with Descriptions -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="inline-flex items-center p-0.5 rounded-full bg-panel-primary border border-border-subtle w-fit" role="group" aria-label="Answer length">
-              <button type="button" id="mode-short" onclick="setAnswerMode(&#39;short&#39;)" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+              <button type="button" id="mode-short" onclick="setAnswerMode(&#39;short&#39;)" aria-pressed="true" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-150 active:scale-95">
                 <span data-design-text-token="label-md">Short Answer</span>
               </button>
-              <button type="button" id="mode-long" onclick="setAnswerMode(&#39;long&#39;)" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+              <button type="button" id="mode-long" onclick="setAnswerMode(&#39;long&#39;)" aria-pressed="false" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95">
                 <span data-design-text-token="label-md">Long Answer</span>
               </button>
             </div>
-            <p id="mode-description" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            <p id="mode-description" class="font-body text-body-sm text-on-surface-variant transition-opacity duration-150" data-design-text-token="body-sm">
               Concise explanation in the easiest possible language.
             </p>
           </div>
 
           <!-- Composer Input Box -->
-          <form onsubmit="handleSend(event)" class="p-3 rounded-lg bg-panel-secondary border border-border-subtle focus-within:border-primary transition-colors duration-state-change flex flex-col gap-2">
+          <form onsubmit="handleSend(event)" class="p-3 rounded-lg bg-panel-secondary border border-border-subtle focus-within:border-primary transition-all duration-200 flex flex-col gap-2">
             <textarea id="chat-input" rows="2" oninput="syncSendButton()" onkeydown="handleComposerKey(event)" placeholder="Ask a question about this textbook..." class="w-full bg-transparent border-0 p-1 text-on-surface placeholder:text-on-surface-variant font-body text-body-md resize-none focus:ring-0 focus:outline-none"></textarea>
 
             <div class="flex items-center justify-between gap-3">
               <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Press Enter to send</span>
 
-              <button id="btn-send" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" disabled class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md opacity-50 cursor-not-allowed transition-colors duration-state-change">
+              <button id="btn-send" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" disabled class="group inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md opacity-50 cursor-not-allowed transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
                 <span data-design-text-token="label-md">Send</span>
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+                <span class="material-symbols-outlined text-[16px] transition-transform duration-150 group-hover:-translate-y-0.5" aria-hidden="true">arrow_upward</span>
               </button>
             </div>
           </form>
@@ -483,16 +544,16 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
     <!-- RIGHT SIDEBAR: Study Tools (288px, Strictly 2 Tools) -->
     <aside id="right-sidebar" class="hidden lg:flex fixed inset-y-0 right-0 z-40 lg:static w-[288px] shrink-0 bg-panel-primary border-l border-border-subtle p-panel-pad flex-col gap-5 overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 animate-fade-in">
         <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Study Tools</h2>
-        <button type="button" onclick="closeDrawers()" aria-label="Close study tools" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center">
+        <button type="button" onclick="closeDrawers()" aria-label="Close study tools" class="lg:hidden w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center transition-all duration-150 active:scale-90">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
 
       <!-- Tool 1: Generate Quiz Card -->
-      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
-        <div class="w-9 h-9 rounded-sm bg-secondary-container text-secondary flex items-center justify-center">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3 animate-fade-up-sm [animation-delay:60ms] transition-all duration-200 ease-out hover:border-border-strong">
+        <div class="w-9 h-9 rounded-sm bg-secondary-container text-secondary flex items-center justify-center transition-transform duration-200 hover:scale-105">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">quiz</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -501,14 +562,14 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             Test your understanding of any textbook topic.
           </p>
         </div>
-        <a id="create-quiz-link" href="../create-quiz/CreateQuiz.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+        <a id="create-quiz-link" href="../create-quiz/CreateQuiz.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
           <span data-design-text-token="label-md">Create Quiz</span>
         </a>
       </article>
 
       <!-- Tool 2: Export Learning Content PDF Card -->
-      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3">
-        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-3 animate-fade-up-sm [animation-delay:120ms] transition-all duration-200 ease-out hover:border-border-strong">
+        <div class="w-9 h-9 rounded-sm bg-primary-container text-primary flex items-center justify-center transition-transform duration-200 hover:scale-105">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -518,21 +579,21 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </p>
         </div>
         <div class="flex flex-col gap-2">
-          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+          <button type="button" onclick="openExportModal(&#39;conversation&#39;)" class="group w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover hover:border-border-strong transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
             <span data-design-text-token="label-md">Download Conversation as PDF</span>
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+            <span class="material-symbols-outlined text-[16px] text-primary transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true">download</span>
           </button>
-          <button type="button" onclick="openExportModal(&#39;answer&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+          <button type="button" onclick="openExportModal(&#39;answer&#39;)" class="group w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover hover:border-border-strong transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
             <span data-design-text-token="label-md">Download Answer as PDF</span>
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+            <span class="material-symbols-outlined text-[16px] text-primary transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true">download</span>
           </button>
-          <button type="button" onclick="openExportModal(&#39;quiz&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+          <button type="button" onclick="openExportModal(&#39;quiz&#39;)" class="group w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover hover:border-border-strong transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
             <span data-design-text-token="label-md">Download Quiz as PDF</span>
-            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">quiz</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary transition-transform duration-150 group-hover:scale-110" aria-hidden="true">quiz</span>
           </button>
-          <button type="button" onclick="openExportModal(&#39;results&#39;)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+          <button type="button" onclick="openExportModal(&#39;results&#39;)" class="group w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover hover:border-border-strong transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
             <span data-design-text-token="label-md">Download Results as PDF</span>
-            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">fact_check</span>
+            <span class="material-symbols-outlined text-[16px] text-success transition-transform duration-150 group-hover:scale-110" aria-hidden="true">fact_check</span>
           </button>
         </div>
       </article>
@@ -541,7 +602,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
   </div>
 
   <!-- PDF Export Confirmation Modal -->
-  <dialog id="export-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="export-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+  <dialog id="export-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="export-modal-title" class="m-auto w-full max-w-md rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80 open:animate-scale-in">
     <div class="p-5 flex flex-col gap-4">
       <!-- Modal Header -->
       <header class="flex items-start justify-between gap-3">
@@ -551,24 +612,24 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </span>
           <div class="min-w-0">
             <h2 id="export-modal-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Export Conversation</h2>
-            <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Smart RAG Tutor PDF Export</p>
+            <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">BOOKORA PDF Export</p>
           </div>
         </div>
-        <button type="button" onclick="closeExportModal()" aria-label="Close export modal" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-colors duration-state-change">
+        <button type="button" onclick="closeExportModal()" aria-label="Close export modal" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </header>
 
       <!-- Export Visual State Previewer -->
       <div class="flex items-center gap-1 p-1 rounded bg-surface border border-border-subtle" role="group" aria-label="Export modal states">
-        <button type="button" onclick="setExportState(&#39;confirm&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center">Confirm</button>
-        <button type="button" onclick="setExportState(&#39;loading&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Generating</button>
-        <button type="button" onclick="setExportState(&#39;complete&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Completed</button>
-        <button type="button" onclick="setExportState(&#39;error&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center">Error</button>
+        <button type="button" onclick="setExportState(&#39;confirm&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center transition-all duration-150 active:scale-95">Confirm</button>
+        <button type="button" onclick="setExportState(&#39;loading&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-all duration-150 active:scale-95">Generating</button>
+        <button type="button" onclick="setExportState(&#39;complete&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-all duration-150 active:scale-95">Completed</button>
+        <button type="button" onclick="setExportState(&#39;error&#39;, this)" class="export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-all duration-150 active:scale-95">Error</button>
       </div>
 
       <!-- STATE 1: EXPORT CONFIRMATION -->
-      <section id="export-state-confirm" class="flex flex-col gap-4">
+      <section id="export-state-confirm" class="flex flex-col gap-4 animate-fade-in">
         <dl class="p-3.5 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-3">
             <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Textbook</dt>
@@ -591,10 +652,10 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         <p id="export-meta-note" hidden class="px-3 py-2.5 rounded-sm bg-surface border border-border-subtle font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm"></p>
 
         <footer class="flex items-center justify-end gap-2.5 pt-1">
-          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-150 ease-out active:scale-95">
             <span data-design-text-token="label-md">Cancel</span>
           </button>
-          <button type="button" onclick="startPdfExport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <button type="button" onclick="startPdfExport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
             <span data-design-text-token="label-md">Download PDF</span>
           </button>
@@ -602,8 +663,8 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       </section>
 
       <!-- STATE 2: GENERATING PDF LOADING -->
-      <section id="export-state-loading" hidden class="py-6 flex flex-col items-center text-center gap-3">
-        <div class="w-11 h-11 rounded-full bg-primary-container text-primary flex items-center justify-center">
+      <section id="export-state-loading" hidden class="py-6 flex flex-col items-center text-center gap-3 animate-fade-in">
+        <div class="w-11 h-11 rounded-full bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
           <span class="material-symbols-outlined text-[22px] animate-spin" aria-hidden="true">progress_activity</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -615,8 +676,8 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       </section>
 
       <!-- STATE 3: DOWNLOAD COMPLETED -->
-      <section id="export-state-complete" hidden class="py-4 flex flex-col items-center text-center gap-3.5">
-        <div class="w-11 h-11 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+      <section id="export-state-complete" hidden class="py-4 flex flex-col items-center text-center gap-3.5 animate-fade-in">
+        <div class="w-11 h-11 rounded-full bg-success-container text-on-success-container flex items-center justify-center animate-pop-in">
           <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -624,15 +685,15 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           <p id="export-complete-filename" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DBMS_Normalization_3NF_Conversation.pdf</p>
         </div>
         <div class="w-full flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
             <span data-design-text-token="label-md">Done</span>
           </button>
         </div>
       </section>
 
       <!-- STATE 4: EXPORT ERROR -->
-      <section id="export-state-error" hidden class="py-4 flex flex-col items-center text-center gap-3.5">
-        <div class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+      <section id="export-state-error" hidden class="py-4 flex flex-col items-center text-center gap-3.5 animate-fade-in">
+        <div class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center animate-pop-in">
           <span class="material-symbols-outlined text-[22px]" aria-hidden="true">error</span>
         </div>
         <div class="flex flex-col gap-1">
@@ -642,10 +703,10 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </p>
         </div>
         <div class="w-full flex items-center justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-150 ease-out active:scale-95">
             <span data-design-text-token="label-md">Cancel</span>
           </button>
-          <button type="button" onclick="startPdfExport()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <button type="button" onclick="startPdfExport()" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
             <span data-design-text-token="label-md">Retry Export</span>
           </button>
         </div>
@@ -654,7 +715,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
   </dialog>
 
   <!-- Source Reference & Original PDF Page Verification Modal -->
-  <dialog id="source-preview-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="source-modal-title" class="m-auto w-full max-w-2xl rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80">
+  <dialog id="source-preview-modal" data-component-id="modal-dialog" data-component-type="modal" aria-labelledby="source-modal-title" class="m-auto w-full max-w-2xl rounded-lg bg-panel-primary border border-border-strong p-0 text-on-surface backdrop:bg-surface/80 open:animate-scale-in">
     <div class="p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
       <header class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -666,7 +727,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             <p id="source-modal-subtitle" class="font-mono text-mono-sm text-on-surface-variant truncate"></p>
           </div>
         </div>
-        <button id="btn-close-source-modal" type="button" aria-label="Close source reference" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-colors duration-state-change">
+        <button id="btn-close-source-modal" type="button" aria-label="Close source reference" class="w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </header>
@@ -699,13 +760,13 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         <div class="flex items-center justify-between gap-2">
           <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Original PDF Page Verification</span>
           <div id="source-pdf-nav" hidden class="flex items-center gap-1.5">
-            <button id="btn-pdf-prev" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface">Prev</button>
+            <button id="btn-pdf-prev" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface transition-all duration-150 active:scale-95">Prev</button>
             <span id="source-pdf-page-indicator" class="font-mono text-mono-sm text-on-surface-variant px-1"></span>
-            <button id="btn-pdf-next" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface">Next</button>
+            <button id="btn-pdf-next" type="button" class="px-2.5 py-1 rounded bg-card border border-border-subtle hover:border-primary font-label text-label-sm text-on-surface transition-all duration-150 active:scale-95">Next</button>
           </div>
         </div>
         <p id="source-pdf-status" class="font-body text-body-sm text-on-surface-variant"></p>
-        <div id="source-pdf-canvas-wrap" hidden class="rounded-md bg-surface border border-border-subtle p-2 flex justify-center overflow-auto max-h-96">
+        <div id="source-pdf-canvas-wrap" hidden class="rounded-md bg-surface border border-border-subtle p-2 flex justify-center overflow-auto max-h-96 animate-fade-in">
           <canvas id="source-pdf-canvas" class="max-w-full h-auto rounded-sm"></canvas>
         </div>
       </div>
@@ -713,7 +774,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
   </dialog>
 
   <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg">
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg animate-fade-up-sm">
     <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
     <span id="toast-message" data-design-text-token="label-md"></span>
   </div>
@@ -767,7 +828,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         metaCountLabel.textContent = 'Mode';
         const modeVal = (targetMsg?.answerMode || live.lastAnswerMode || 'short') === 'long' ? 'Long Answer' : 'Short Answer';
         metaCount.textContent = modeVal;
-        completeFilename.textContent = 'SmartRAG_Answer_Export.pdf';
+        completeFilename.textContent = 'BOOKORA_Answer_Export.pdf';
       } else if (kind === 'quiz') {
         titleEl.textContent = 'Export Quiz';
         metaTitleLabel.textContent = 'Quiz topic';
@@ -776,7 +837,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         metaCount.textContent = live.latestQuizCount ? `${live.latestQuizCount} MCQs` : 'Latest quiz questions';
         metaNote.textContent = 'Student copy: includes quiz topic, questions, and four options per question. Correct answer key is hidden before submission.';
         metaNote.hidden = false;
-        completeFilename.textContent = 'SmartRAG_Quiz.pdf';
+        completeFilename.textContent = 'BOOKORA_Quiz.pdf';
       } else if (kind === 'results') {
         titleEl.textContent = 'Export Quiz Results';
         metaTitleLabel.textContent = 'Quiz topic';
@@ -785,7 +846,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         metaCount.textContent = live.latestResultScore || 'Server-verified attempt';
         metaNote.textContent = 'Includes verified score breakdown, your answers, correct answers, and textbook explanations.';
         metaNote.hidden = false;
-        completeFilename.textContent = 'SmartRAG_Quiz_Results.pdf';
+        completeFilename.textContent = 'BOOKORA_Quiz_Results.pdf';
       } else {
         titleEl.textContent = 'Export Conversation';
         metaTitleLabel.textContent = 'Conversation';
@@ -793,7 +854,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         metaCountLabel.textContent = 'Messages';
         const cnt = Number(live.messageCount || 0);
         metaCount.textContent = `${cnt} message${cnt === 1 ? '' : 's'}`;
-        completeFilename.textContent = 'SmartRAG_Conversation_Export.pdf';
+        completeFilename.textContent = 'BOOKORA_Conversation_Export.pdf';
       }
 
       setExportState('confirm', document.querySelector('.export-state-pill'));
@@ -815,8 +876,8 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       pills.forEach((p, idx) => {
         const isActive = pillBtn ? (p === pillBtn) : (stateOrder[idx] === state);
         p.className = isActive
-          ? 'export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center'
-          : 'export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center';
+          ? 'export-state-pill flex-1 px-2 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm text-center transition-all duration-150 active:scale-95'
+          : 'export-state-pill flex-1 px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm text-center transition-all duration-150 active:scale-95';
       });
       document.getElementById('export-state-confirm').hidden = (state !== 'confirm');
       document.getElementById('export-state-loading').hidden = (state !== 'loading');
@@ -832,9 +893,9 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
     function selectBook(btn, title, pages) {
       document.querySelectorAll('.book-nav-btn').forEach(b => {
-        b.className = 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change';
+        b.className = 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98]';
       });
-      btn.className = 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change';
+      btn.className = 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98]';
       document.getElementById('sidebar-active-book').textContent = title;
       document.getElementById('center-book-title').textContent = title;
       document.getElementById('center-book-pages').textContent = pages;
@@ -843,18 +904,18 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
     function selectConversation(btn, view) {
       document.querySelectorAll('.conv-btn').forEach(b => {
-        b.className = 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change';
+        b.className = 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-all duration-150 ease-out active:scale-[0.98]';
       });
-      btn.className = 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change';
+      btn.className = 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-all duration-150 ease-out active:scale-[0.98]';
       setChatView(view);
     }
 
     function setChatView(view, pillBtn) {
       if (pillBtn) {
         document.querySelectorAll('.view-pill').forEach(p => {
-          p.className = 'view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+          p.className = 'view-pill px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-all duration-150 active:scale-95';
         });
-        pillBtn.className = 'view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+        pillBtn.className = 'view-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm transition-all duration-150 active:scale-95';
       }
       document.getElementById('chat-empty-state').hidden = (view !== 'empty');
       document.getElementById('chat-active-stream').hidden = (view !== 'active' && view !== 'thinking');
@@ -869,14 +930,14 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       if (mode === 'short') {
         shortBtn.setAttribute('aria-pressed', 'true');
         longBtn.setAttribute('aria-pressed', 'false');
-        shortBtn.className = 'px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change';
-        longBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+        shortBtn.className = 'px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-150 active:scale-95';
+        longBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95';
         desc.textContent = 'Concise explanation in the easiest possible language.';
       } else {
         longBtn.setAttribute('aria-pressed', 'true');
         shortBtn.setAttribute('aria-pressed', 'false');
-        longBtn.className = 'px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md transition-colors duration-state-change';
-        shortBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+        longBtn.className = 'px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md transition-all duration-150 active:scale-95';
+        shortBtn.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95';
         desc.textContent = 'Detailed explanation covering the important textbook information in simple language.';
       }
     }
@@ -1301,8 +1362,8 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
     function renderMessageNode(msg) {
       if (msg.role === 'user') {
-        const wrap = el('div', 'flex justify-end');
-        const bubble = el('div', 'max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface flex flex-col gap-1.5');
+        const wrap = el('div', 'flex justify-end animate-fade-up-sm');
+        const bubble = el('div', 'max-w-xl px-4 py-3 rounded-lg bg-card border border-border-subtle text-on-surface flex flex-col gap-1.5 transition-colors duration-150 hover:border-border-strong');
         bubble.appendChild(el('p', 'font-body text-body-md text-pretty whitespace-pre-wrap', msg.content));
         bubble.appendChild(el('span', 'font-mono text-mono-sm text-on-surface-variant text-right', formatMessageTimestamp(msg.createdAt)));
         wrap.appendChild(bubble);
@@ -1310,7 +1371,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       }
 
       if (msg.evidenceStatus === 'insufficient') {
-        const card = el('article', 'p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start justify-between gap-3');
+        const card = el('article', 'p-5 rounded-md bg-panel-secondary border border-border-subtle flex items-start justify-between gap-3 animate-fade-up-sm');
         const left = el('div', 'flex items-start gap-3');
         const ic = el('span', 'material-symbols-outlined text-[20px] text-on-surface-variant shrink-0 mt-0.5', 'info');
         ic.setAttribute('aria-hidden', 'true');
@@ -1325,7 +1386,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       }
 
       const isLong = msg.answerMode === 'long';
-      const card = el('article', `p-5 rounded-md ${isLong ? 'bg-panel-primary' : 'bg-panel-secondary'} border border-border-subtle flex flex-col gap-4`);
+      const card = el('article', `p-5 rounded-md ${isLong ? 'bg-panel-primary' : 'bg-panel-secondary'} border border-border-subtle flex flex-col gap-4 animate-fade-up transition-colors duration-200 hover:border-border-strong`);
       const header = el('header', 'flex items-center justify-between gap-2');
       const left = el('div', 'flex items-center gap-2');
       const iconWrap = el('span', 'w-6 h-6 rounded-sm bg-primary-container text-primary flex items-center justify-center');
@@ -1333,7 +1394,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       botIc.setAttribute('aria-hidden', 'true');
       iconWrap.appendChild(botIc);
       left.appendChild(iconWrap);
-      left.appendChild(el('span', 'font-title text-title-sm text-on-surface', 'Smart RAG Tutor'));
+      left.appendChild(el('span', 'font-title text-title-sm text-on-surface', 'BOOKORA'));
       left.appendChild(el('span', `px-2 py-0.5 rounded-full ${isLong ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary-container text-on-primary-container'} font-label text-label-sm`, isLong ? 'Long Answer' : 'Short Answer'));
       header.appendChild(left);
       header.appendChild(el('span', 'font-mono text-mono-sm text-on-surface-variant', formatMessageTimestamp(msg.createdAt)));
@@ -1346,7 +1407,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       if (Array.isArray(msg.citations) && msg.citations.length > 0) {
         const chips = el('div', 'flex flex-wrap items-center gap-2 pt-1');
         for (const cit of msg.citations) {
-          const btn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-colors duration-state-change text-left');
+          const btn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-card border border-border-subtle text-on-primary-container font-mono text-mono-sm hover:border-primary transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-95 text-left');
           btn.type = 'button';
           btn.title = 'Inspect exact passage and original textbook PDF page';
           const bIc = el('span', 'material-symbols-outlined text-[14px] text-primary shrink-0', 'bookmark');
@@ -1365,7 +1426,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       const footer = el('footer', 'flex items-center justify-between gap-2 pt-3 border-t border-border-subtle');
       const actions = el('div', 'flex items-center gap-2');
 
-      const exportBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change');
+      const exportBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95');
       exportBtn.type = 'button';
       const eIc = el('span', 'material-symbols-outlined text-[16px] text-primary', 'picture_as_pdf');
       eIc.setAttribute('aria-hidden', 'true');
@@ -1380,7 +1441,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       });
       actions.appendChild(exportBtn);
 
-      const copyBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change');
+      const copyBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-150 active:scale-95');
       copyBtn.type = 'button';
       const cIc = el('span', 'material-symbols-outlined text-[16px]', 'content_copy');
       cIc.setAttribute('aria-hidden', 'true');
@@ -1434,20 +1495,21 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       const nav = document.getElementById('sidebar-books-nav');
       nav.innerHTML = '';
       if (state.books.length === 0) {
-        const emptyNote = el('a', 'p-2.5 rounded-md bg-panel-secondary border border-dashed border-border-strong text-on-surface-variant hover:border-primary font-label text-label-md text-center', 'Upload a textbook PDF');
+        const emptyNote = el('a', 'p-2.5 rounded-md bg-panel-secondary border border-dashed border-border-strong text-on-surface-variant hover:border-primary font-label text-label-md text-center transition-all duration-150 ease-out active:scale-[0.98]', 'Upload a textbook PDF');
         emptyNote.href = '/upload-textbook/UploadTextbook.html';
         nav.appendChild(emptyNote);
         return;
       }
 
-      for (const b of state.books) {
+      for (const [idx, b] of state.books.entries()) {
         const isActive = state.activeBook && state.activeBook.id === b.id;
         const btn = el(
           'button',
           isActive
-            ? 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-colors duration-state-change'
-            : 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover flex items-center gap-2.5 text-left transition-colors duration-state-change'
+            ? 'book-nav-btn w-full p-2.5 rounded-md bg-card border border-primary flex items-center gap-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98] animate-fade-up-sm'
+            : 'book-nav-btn w-full p-2.5 rounded-md bg-panel-secondary border border-border-subtle hover:bg-card-hover hover:border-border-strong flex items-center gap-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98] animate-fade-up-sm'
         );
+        btn.style.animationDelay = `${Math.min(idx * 35, 240)}ms`;
         btn.type = 'button';
         const ic = el('span', `material-symbols-outlined text-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-variant'}`, 'menu_book');
         ic.setAttribute('aria-hidden', 'true');
@@ -1468,14 +1530,15 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
         nav.appendChild(el('p', 'px-2 py-1.5 font-body text-body-sm text-on-surface-variant', 'No study sessions yet.'));
         return;
       }
-      for (const c of state.conversations) {
+      for (const [idx, c] of state.conversations.entries()) {
         const isActive = state.activeChatId === c.id;
         const btn = el(
           'button',
           isActive
-            ? 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-colors duration-state-change'
-            : 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-colors duration-state-change'
+            ? 'conv-btn w-full px-3 py-2 rounded bg-primary-container text-on-primary-container flex items-center gap-2 text-left transition-all duration-150 ease-out active:scale-[0.98] animate-fade-up-sm'
+            : 'conv-btn w-full px-3 py-2 rounded text-on-surface-variant hover:bg-card hover:text-on-surface flex items-center gap-2 text-left transition-all duration-150 ease-out active:scale-[0.98] animate-fade-up-sm'
         );
+        btn.style.animationDelay = `${Math.min(idx * 30, 210)}ms`;
         btn.type = 'button';
         const ic = el('span', 'material-symbols-outlined text-[16px] shrink-0', 'chat_bubble_outline');
         ic.setAttribute('aria-hidden', 'true');

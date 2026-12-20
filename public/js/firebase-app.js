@@ -482,7 +482,7 @@ export async function logoutStudent() {
     const { auth } = await getFirebase();
     await signOut(auth);
   } catch (e) {}
-  window.location.href = '/sign-in/SignIn.html';
+  window.location.replace('/');
 }
 
 export function mapAuthError(error) {
@@ -612,6 +612,11 @@ export async function redirectIfAuthenticated() {
       resolve(user);
     });
   });
+}
+
+export async function observeAuthState(callback) {
+  const { auth } = await getFirebase();
+  return onAuthStateChanged(auth, callback);
 }
 
 export async function authorizedFetch(url, options = {}) {

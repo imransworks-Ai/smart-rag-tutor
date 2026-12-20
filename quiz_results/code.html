@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Results — Smart RAG Tutor</title>
+  <title>Quiz Results — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -130,22 +191,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3">
-        <a id="return-to-book-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a id="return-to-book-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Return to Textbook</span>
         </a>
         <span class="text-border-strong" aria-hidden="true">/</span>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
         </div>
       </div>
 
-      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+      <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
         ST
       </div>
     </header>
@@ -155,8 +216,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-3xl flex flex-col gap-6">
 
         <!-- Verification Loading State -->
-        <section id="results-loading" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+        <section id="results-loading" class="p-12 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center animate-glow-pulse">
             <span class="material-symbols-outlined text-[24px] animate-spin" aria-hidden="true">progress_activity</span>
           </div>
           <div class="flex flex-col gap-1.5">
@@ -168,8 +229,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Integrity / Error State (Shown if tampered or missing) -->
-        <section id="results-error" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+        <section id="results-error" hidden class="p-10 rounded-md bg-panel-primary border border-border-subtle flex flex-col items-center text-center gap-4 animate-scale-in">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center animate-pop-in">
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
           </div>
           <div class="max-w-md flex flex-col gap-1.5">
@@ -179,7 +240,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
           <div class="flex items-center gap-3 pt-2">
-            <a id="results-error-back" href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+            <a id="results-error-back" href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 active:scale-95">
               <span data-design-text-token="label-md">Return to Library</span>
             </a>
           </div>
@@ -189,9 +250,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="results-content" hidden class="flex flex-col gap-6">
 
           <!-- Results Header -->
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-1.5 animate-fade-up [animation-delay:60ms]">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Verified Assessment Summary</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm animate-pop-in" data-design-text-token="label-sm">Verified Assessment Summary</span>
               <span id="results-book-title" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm"></span>
             </div>
             <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Quiz Completed!</h1>
@@ -201,13 +262,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Main Score Card -->
-          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6">
+          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 rounded-md bg-panel-primary border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6 animate-scale-in [animation-delay:120ms] transition-colors duration-200 hover:border-border-strong">
             <div class="flex items-center gap-6">
               <!-- Circular Score Visualization -->
-              <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <div class="relative w-28 h-28 shrink-0 flex items-center justify-center animate-pop-in [animation-delay:180ms]">
                 <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                   <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-panel-secondary"></circle>
-                  <circle id="results-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="text-primary"></circle>
+                  <circle id="results-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="text-primary transition-[stroke-dashoffset] duration-700 ease-out"></circle>
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
                   <span id="results-percentage" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0%</span>
@@ -225,15 +286,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Compact Metric Breakdown -->
             <dl class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
-              <div class="px-2.5 sm:px-4 py-3 rounded bg-panel-secondary border border-border-subtle flex flex-col gap-0.5 text-center">
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-panel-secondary border border-border-subtle flex flex-col gap-0.5 text-center animate-fade-up-sm [animation-delay:200ms] transition-transform duration-200 hover:-translate-y-0.5">
                 <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Total</dt>
                 <dd id="results-total" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">0</dd>
               </div>
-              <div class="px-2.5 sm:px-4 py-3 rounded bg-success-container border border-border-subtle flex flex-col gap-0.5 text-center">
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-success-container border border-border-subtle flex flex-col gap-0.5 text-center animate-fade-up-sm [animation-delay:240ms] transition-transform duration-200 hover:-translate-y-0.5">
                 <dt class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Correct</dt>
                 <dd id="results-correct" class="font-headline text-headline-md text-on-success-container tabular-nums" data-design-text-token="headline-md">0</dd>
               </div>
-              <div class="px-2.5 sm:px-4 py-3 rounded bg-error-container border border-border-subtle flex flex-col gap-0.5 text-center">
+              <div class="px-2.5 sm:px-4 py-3 rounded bg-error-container border border-border-subtle flex flex-col gap-0.5 text-center animate-fade-up-sm [animation-delay:280ms] transition-transform duration-200 hover:-translate-y-0.5">
                 <dt class="font-label text-label-sm text-on-error-container" data-design-text-token="label-sm">Incorrect</dt>
                 <dd id="results-incorrect" class="font-headline text-headline-md text-on-error-container tabular-nums" data-design-text-token="headline-md">0</dd>
               </div>
@@ -241,20 +302,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
 
           <!-- Question Result Summary -->
-          <section class="flex flex-col gap-3.5">
+          <section class="flex flex-col gap-3.5 animate-fade-up [animation-delay:220ms]">
             <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Question Result Summary</h2>
             <div id="question-results-list" class="flex flex-col gap-3.5"></div>
           </section>
 
           <!-- Bottom Actions -->
-          <div id="results-bottom-actions" class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <a id="bottom-return-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <div id="results-bottom-actions" class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in [animation-delay:280ms]">
+            <a id="bottom-return-link" href="../smart-rag-tutor-workspace/SmartRagTutorWorkspace.html" class="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-card border border-border-subtle text-on-surface hover:bg-card-hover hover:border-border-strong font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
               <span data-design-text-token="label-md">Return to Textbook</span>
             </a>
 
-            <button id="btn-download-results" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
+            <button id="btn-download-results" type="button" class="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:opacity-95 font-label text-label-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:scale-110" aria-hidden="true">picture_as_pdf</span>
               <span data-design-text-token="label-md">Download Results as PDF</span>
             </button>
           </div>
@@ -265,7 +326,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg">
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-card border border-border-strong text-on-surface font-label text-label-md flex items-center gap-2 shadow-lg animate-fade-up-sm">
     <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
     <span id="toast-message" data-design-text-token="label-md"></span>
   </div>
@@ -361,7 +422,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function renderBreakdownCards(answerBreakdown) {
       const cards = answerBreakdown.map((item, idx) => {
         const article = document.createElement('article');
-        article.className = 'p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3';
+        article.className = 'p-4 rounded-md bg-panel-primary border border-border-subtle flex flex-col gap-3 animate-fade-up transition-all duration-200 hover:border-border-strong';
+        article.style.animationDelay = `${Math.min(idx * 45, 270)}ms`;
 
         // Top Row: Q# + Question + Status Pill
         const topRow = document.createElement('div');

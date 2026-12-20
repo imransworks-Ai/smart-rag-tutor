@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upload Textbook — Smart RAG Tutor</title>
+  <title>Upload Textbook — BOOKORA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,6 +92,66 @@ globalThis.tailwind.config = {
         'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
       },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-left': {
+          '0%': { opacity: '0', transform: 'translate3d(-12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'slide-right': {
+          '0%': { opacity: '0', transform: 'translate3d(12px, 0, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -4px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.82' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-100%, 0, 0)' },
+          '100%': { transform: 'translate3d(100%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 340ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 280ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-left': 'slide-left 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'slide-right': 'slide-right 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 320ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.4s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
     },
   },
 };
@@ -116,6 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -126,22 +187,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Task Flow Header -->
-    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="h-14 shrink-0 bg-panel-primary border-b border-border-subtle px-6 flex items-center justify-between gap-4 sticky top-0 z-30 animate-fade-down">
       <div class="flex items-center gap-3">
-        <a href="../textbook-library/TextbookLibrary.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <a href="../textbook-library/TextbookLibrary.html" class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span>
           <span data-design-text-token="label-md">Back to Library</span>
         </a>
         <span class="text-border-strong" aria-hidden="true">/</span>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <div class="w-7 h-7 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary transition-transform duration-200 hover:scale-105">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
           </div>
-          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Smart RAG Tutor</span>
+          <span class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">BOOKORA</span>
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md" aria-hidden="true">
+      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
         AS
       </div>
     </header>
@@ -151,28 +212,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-2xl flex flex-col gap-6">
 
         <!-- Title & Description -->
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2 animate-fade-up [animation-delay:60ms]">
           <h1 class="font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">Upload your textbook</h1>
-          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty animate-fade-up-sm [animation-delay:110ms]" data-design-text-token="body-lg">
             Your textbook PDF will be indexed for AI-powered question answering and topic-based MCQ quizzes. Original PDF files remain stored locally in your browser (IndexedDB), while extracted content, embeddings, and chat history are saved in Cloud Firestore.
           </p>
         </div>
 
         <!-- Prototype State Switcher -->
-        <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit" role="group" aria-label="Upload state preview">
-          <button type="button" onclick="setUploadState(&#39;empty&#39;, this)" class="state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">No file</button>
-          <button type="button" onclick="setUploadState(&#39;selected&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">File selected</button>
-          <button type="button" onclick="setUploadState(&#39;uploading&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Uploading</button>
-          <button type="button" onclick="setUploadState(&#39;completed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Completed</button>
-          <button type="button" onclick="setUploadState(&#39;failed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">Failed</button>
+        <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-panel-primary border border-border-subtle w-fit animate-fade-up-sm [animation-delay:140ms]" role="group" aria-label="Upload state preview">
+          <button type="button" onclick="setUploadState(&#39;empty&#39;, this)" class="state-pill px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-all duration-200 ease-out active:scale-95">No file</button>
+          <button type="button" onclick="setUploadState(&#39;selected&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95">File selected</button>
+          <button type="button" onclick="setUploadState(&#39;uploading&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95">Uploading</button>
+          <button type="button" onclick="setUploadState(&#39;completed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95">Completed</button>
+          <button type="button" onclick="setUploadState(&#39;failed&#39;, this)" class="state-pill px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-all duration-200 ease-out active:scale-95">Failed</button>
         </div>
 
         <!-- Upload Card -->
-        <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5">
+        <section class="p-6 rounded-lg bg-panel-primary border border-border-subtle flex flex-col gap-5 animate-scale-in [animation-delay:180ms] transition-colors duration-200 hover:border-border-strong">
 
           <!-- Drag & Drop Zone -->
-          <div id="dropzone" class="p-10 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center justify-center gap-3 transition-colors duration-state-change hover:border-primary">
-            <div class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center">
+          <div id="dropzone" class="group p-10 rounded-md border border-dashed border-border-strong bg-panel-secondary text-center flex flex-col items-center justify-center gap-3 transition-all duration-200 ease-out hover:border-primary hover:bg-card-hover/60">
+            <div class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center animate-float-soft transition-transform duration-200 group-hover:scale-105">
               <span class="material-symbols-outlined text-[26px]" aria-hidden="true">cloud_upload</span>
             </div>
             <div class="flex flex-col gap-1">
@@ -180,7 +241,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Or browse files from your computer.</p>
             </div>
             <div class="flex items-center gap-3 mt-1">
-              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-colors duration-state-change">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover hover:border-primary/60 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97]">
                 <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">folder_open</span>
                 <span data-design-text-token="label-md">Browse PDF</span>
                 <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" class="sr-only">
@@ -190,10 +251,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- STATE: FILE SELECTED -->
-          <div id="state-selected" hidden class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-4">
+          <div id="state-selected" hidden class="p-4 rounded-md bg-panel-secondary border border-border-subtle flex flex-col gap-4 animate-fade-up-sm">
             <div class="flex items-center justify-between gap-4">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-sm bg-primary-container text-primary flex items-center justify-center shrink-0 animate-pop-in">
                   <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
                 </div>
                 <div class="min-w-0 flex flex-col gap-0.5">
@@ -202,7 +263,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
 
-              <button id="btn-remove-file" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-card-hover font-label text-label-md transition-colors duration-state-change">
+              <button id="btn-remove-file" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-card-hover font-label text-label-md transition-all duration-200 ease-out active:scale-95">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                 <span data-design-text-token="label-md">Remove</span>
               </button>
@@ -210,24 +271,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- STATE: UPLOADING -->
-          <div id="state-uploading" hidden class="p-4 rounded-md bg-panel-secondary border border-primary flex flex-col gap-3">
+          <div id="state-uploading" hidden class="p-4 rounded-md bg-panel-secondary border border-primary flex flex-col gap-3 animate-fade-up-sm">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">upload</span>
+                <span class="material-symbols-outlined text-[20px] text-primary animate-glow-pulse" aria-hidden="true">upload</span>
                 <span id="uploading-filename" class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Uploading textbook PDF...</span>
               </div>
               <span id="uploading-percent" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">0%</span>
             </div>
             <div class="w-full h-2 rounded-full bg-card overflow-hidden">
-              <div id="uploading-bar" class="h-full bg-primary rounded-full" style="width: 0%;"></div>
+              <div id="uploading-bar" class="h-full bg-primary rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
             </div>
             <p id="uploading-detail" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preparing local IndexedDB storage...</p>
           </div>
 
           <!-- STATE: UPLOAD COMPLETED -->
-          <div id="state-completed" hidden class="p-4 rounded-md bg-success-container border border-success flex items-center justify-between gap-4">
+          <div id="state-completed" hidden class="p-4 rounded-md bg-success-container border border-success flex items-center justify-between gap-4 animate-scale-in">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="material-symbols-outlined text-[22px] text-success shrink-0" aria-hidden="true">check_circle</span>
+              <span class="material-symbols-outlined text-[22px] text-success shrink-0 animate-pop-in" aria-hidden="true">check_circle</span>
               <div class="min-w-0 flex flex-col gap-0.5">
                 <p class="font-title text-title-sm text-on-success-container truncate" data-design-text-token="title-sm">Local storage ready</p>
                 <p id="completed-detail" class="font-body text-body-sm text-on-success-container" data-design-text-token="body-sm">PDF saved locally in IndexedDB and queued for RAG extraction.</p>
@@ -236,27 +297,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- STATE: UPLOAD FAILED -->
-          <div id="state-failed" hidden class="p-4 rounded-md bg-error-container border border-error flex items-center justify-between gap-4">
+          <div id="state-failed" hidden class="p-4 rounded-md bg-error-container border border-error flex items-center justify-between gap-4 animate-fade-up-sm">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="material-symbols-outlined text-[22px] text-error shrink-0" aria-hidden="true">error</span>
+              <span class="material-symbols-outlined text-[22px] text-error shrink-0 animate-pop-in" aria-hidden="true">error</span>
               <div class="min-w-0 flex flex-col gap-0.5">
                 <p class="font-title text-title-sm text-on-error-container" data-design-text-token="title-sm">Upload failed</p>
                 <p id="failed-detail" class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">Please select a valid, unlocked PDF within the size and page limits.</p>
               </div>
             </div>
-            <button id="btn-retry-upload" type="button" class="shrink-0 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover">
+            <button id="btn-retry-upload" type="button" class="shrink-0 px-3 py-1.5 rounded-sm bg-card border border-border-subtle text-on-surface font-label text-label-md hover:bg-card-hover transition-all duration-200 active:scale-95">
               <span data-design-text-token="label-md">Retry</span>
             </button>
           </div>
 
           <!-- Footer Actions -->
-          <footer class="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle">
-            <a href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover transition-colors duration-state-change">
+          <footer class="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle animate-fade-in [animation-delay:240ms]">
+            <a href="../textbook-library/TextbookLibrary.html" class="px-4 py-2 rounded bg-panel-secondary border border-border-subtle text-on-surface font-label text-label-lg hover:bg-card-hover hover:border-border-strong transition-all duration-200 ease-out active:scale-[0.98]">
               <span data-design-text-token="label-lg">Cancel</span>
             </a>
 
-            <button id="btn-confirm-upload" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-50 pointer-events-none">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+            <button id="btn-confirm-upload" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-50 pointer-events-none">
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true">upload</span>
               <span data-design-text-token="label-lg">Confirm &amp; Upload</span>
             </button>
           </footer>

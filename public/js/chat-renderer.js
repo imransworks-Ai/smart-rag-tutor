@@ -1,6 +1,6 @@
 /**
  * Safe DOM-based Markdown renderer, citation label formatter, follow-up retrieval query builder,
- * and structured chatbot error mapper for Smart RAG Tutor.
+ * and structured chatbot error mapper for BOOKORA.
  * Zero innerHTML / raw HTML injection.
  */
 
@@ -159,7 +159,7 @@ export function renderRichAnswerContent(text) {
       container.appendChild(h);
     } else if (block.type === 'code') {
       const pre = document.createElement('pre');
-      pre.className = 'p-3.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-primary-container overflow-x-auto';
+      pre.className = 'p-3.5 rounded bg-surface border border-border-subtle font-mono text-mono-sm text-on-primary-container overflow-x-auto transition-colors duration-150 ease-out hover:border-border-strong';
       const code = document.createElement('code');
       code.textContent = block.code;
       pre.appendChild(code);

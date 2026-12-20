@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to BOOKORA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-up-sm': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'fade-down': {
+          '0%': { opacity: '0', transform: 'translate3d(0, -10px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        'scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '70%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'emblem-in': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 16px, 0) scale(0.9)' },
+          '72%': { opacity: '1', transform: 'translate3d(0, -3px, 0) scale(1.02)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
+        },
+        'badge-3d': {
+          '0%': { opacity: '0', transform: 'perspective(600px) rotateX(-35deg) translate3d(0, 10px, 0) scale(0.92)' },
+          '70%': { opacity: '1', transform: 'perspective(600px) rotateX(6deg) translate3d(0, -2px, 0) scale(1.02)' },
+          '100%': { opacity: '1', transform: 'perspective(600px) rotateX(0deg) translate3d(0, 0, 0) scale(1)' },
+        },
+        'title-3d-in': {
+          '0%': { opacity: '0', transform: 'perspective(900px) rotateX(32deg) rotateY(-8deg) translate3d(0, 20px, 0) scale(0.9)' },
+          '68%': { opacity: '1', transform: 'perspective(900px) rotateX(-5deg) rotateY(3deg) translate3d(0, -3px, 0) scale(1.02)' },
+          '100%': { opacity: '1', transform: 'perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1)' },
+        },
+        'title-3d-float': {
+          '0%, 100%': { transform: 'perspective(900px) rotateX(3deg) rotateY(-3deg) translate3d(0, 0, 0)' },
+          '50%': { transform: 'perspective(900px) rotateX(-3deg) rotateY(3deg) translate3d(0, -4px, 0)' },
+        },
+        'brand-pulse': {
+          '0%, 100%': { transform: 'translateZ(8px) scale(1)' },
+          '50%': { transform: 'translateZ(18px) scale(1.03)' },
+        },
+        'fade-up-3d': {
+          '0%': { opacity: '0', transform: 'perspective(700px) rotateX(12deg) translate3d(0, 12px, 0)' },
+          '100%': { opacity: '1', transform: 'perspective(700px) rotateX(0deg) translate3d(0, 0, 0)' },
+        },
+        'float-soft': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -6px, 0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.68' },
+          '50%': { opacity: '1' },
+        },
+        'shimmer': {
+          '0%': { transform: 'translate3d(-120%, 0, 0)' },
+          '100%': { transform: 'translate3d(120%, 0, 0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 260ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up': 'fade-up 360ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-up-sm': 'fade-up-sm 260ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'fade-down': 'fade-down 300ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'scale-in': 'scale-in 260ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'pop-in': 'pop-in 360ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'emblem-in': 'emblem-in 620ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'badge-3d': 'badge-3d 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
+        'title-3d-in': 'title-3d-in 760ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
+        'title-3d-float': 'title-3d-float 5.5s ease-in-out infinite',
+        'brand-pulse': 'brand-pulse 4s ease-in-out infinite',
+        'fade-up-3d': 'fade-up-3d 560ms cubic-bezier(0.2, 0, 0, 1) backwards',
+        'float-soft': 'float-soft 4.5s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2.8s ease-in-out infinite',
+        'shimmer': 'shimmer 1.8s ease-in-out infinite',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+
+  <div class="relative min-h-screen flex flex-col bg-surface text-on-surface overflow-hidden">
+
+    <!-- Subtle Ambient Aura Behind Stage (GPU opacity only) -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden">
+      <div class="w-[520px] h-[520px] rounded-full bg-primary/10 blur-[110px] animate-glow-pulse"></div>
+      <div class="absolute translate-x-28 -translate-y-16 w-[320px] h-[320px] rounded-full bg-secondary/10 blur-[96px] animate-glow-pulse [animation-delay:900ms]"></div>
+    </div>
+
+    <!-- Minimal Top Header -->
+    <header class="relative z-10 h-14 shrink-0 px-6 border-b border-border-subtle bg-panel-primary/95 backdrop-blur-sm flex items-center justify-between gap-4 animate-fade-down">
+      <a href="/" onclick="handleLogoClick(event)" class="group flex items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-150 hover:opacity-95 active:scale-[0.98]" aria-label="BOOKORA home">
+        <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary animate-pop-in transition-all duration-200 ease-out group-hover:scale-105 group-hover:-rotate-3 group-hover:border-primary/60">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface tracking-tight animate-fade-up-sm [animation-delay:50ms] transition-colors duration-200 group-hover:text-primary" data-design-text-token="title-md">BOOKORA</span>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <a id="header-signin-btn" href="/sign-in/SignIn.html" class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-card font-label text-label-md animate-fade-down [animation-delay:90ms] transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-md">Sign In</span>
+        </a>
+        <a id="header-getstarted-btn" href="/create-account/CreateAccount.html" class="group relative overflow-hidden px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md animate-pop-in [animation-delay:140ms] transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(98,139,255,0.28)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span aria-hidden="true" class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
+          <span class="relative" data-design-text-token="label-md">Get Started</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centered Welcome Animation Stage -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-12 sm:py-16">
+      <div id="welcome-stage" class="w-full max-w-2xl flex flex-col items-center text-center gap-8 sm:gap-10">
+
+        <!-- Emblem with Pure Tailwind Entrance, Float & Fallback SVG -->
+        <div data-welcome-anim="animate-emblem-in" class="animate-emblem-in">
+          <div class="animate-float-soft [animation-delay:700ms]">
+            <div class="group relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-xl bg-panel-primary border border-border-strong p-3 flex items-center justify-center overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out hover:scale-[1.03] hover:border-primary/70 hover:shadow-[0_22px_60px_rgba(98,139,255,0.22)]">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-70 transition-opacity duration-300 group-hover:opacity-100"></div>
+
+              <img
+                id="welcome-emblem-img"
+                src="https://lh3.googleusercontent.com/aida/ALJJyrAmJq1gInSt3wKia5fLBrgx_U7c67LQ4yAZOkElJhgmOEYTpNDYRAOumVAhU6QWXWnY05jPFQAlLRh_VUlc07JaSOfnZf9Og8zw3kNJb0rO40sPNL3Hr31_c3iKJLnD4K-Fyk42x8Qi6RhPRmCP-O1tLwNCW24xS7AnpADXUAcm3KHb-SQJl2b1nAFCFwDf-IiswCMhvEU3nI3bGRWcimgTJqCjuflExHBSg_S-U0XREASGK0zxT5dVlQ"
+                alt="BOOKORA student with textbook and AI knowledge emblem"
+                class="relative w-full h-full object-cover rounded-lg transition-transform duration-500 ease-out group-hover:scale-105"
+                onerror="showEmblemFallback()"
+              >
+
+              <!-- Graceful Local Vector Fallback if External Session Image Is Unavailable -->
+              <div id="welcome-emblem-fallback" hidden class="relative w-full h-full rounded-lg bg-gradient-to-br from-primary-container via-panel-secondary to-secondary-container border border-border-subtle flex items-center justify-center overflow-hidden">
+                <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(98,139,255,0.22),transparent_60%),radial-gradient(circle_at_75%_75%,rgba(161,139,250,0.22),transparent_58%)] animate-glow-pulse"></div>
+                <svg viewBox="0 0 180 180" class="relative w-4/5 h-4/5 transition-transform duration-500 ease-out group-hover:scale-105" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BOOKORA open textbook and AI spark emblem">
+                  <defs>
+                    <linearGradient id="bkGrad" x1="20" y1="30" x2="160" y2="150" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#628BFF"/>
+                      <stop offset="1" stop-color="#A18BFA"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Orbit rings -->
+                  <circle cx="90" cy="90" r="68" stroke="#628BFF" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="4 6"/>
+                  <circle cx="90" cy="90" r="52" stroke="#A18BFA" stroke-opacity="0.24" stroke-width="1"/>
+                  <!-- AI spark nodes -->
+                  <circle cx="145" cy="52" r="4" fill="#628BFF" class="animate-glow-pulse"/>
+                  <circle cx="36" cy="56" r="3" fill="#A18BFA" class="animate-glow-pulse [animation-delay:600ms]"/>
+                  <circle cx="90" cy="24" r="3.5" fill="#DBE1FF" class="animate-glow-pulse [animation-delay:1200ms]"/>
+                  <!-- Open Textbook -->
+                  <path d="M90 126C74 116 54 114 38 118V62C54 58 74 60 90 70V126Z" fill="#1D2742" stroke="url(#bkGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M90 126C106 116 126 114 142 118V62C126 58 106 60 90 70V126Z" fill="#292340" stroke="url(#bkGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- Page lines -->
+                  <path d="M50 78H78M50 90H76M50 102H70" stroke="#DBE1FF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M102 78H130M104 90H130M104 102H122" stroke="#E7DEFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Glowing AI Star above spine -->
+                  <path d="M90 36L94.2 47.8L106 52L94.2 56.2L90 68L85.8 56.2L74 52L85.8 47.8L90 36Z" fill="url(#bkGrad)" class="animate-glow-pulse"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brand Name & Welcome Message -->
+        <div class="[perspective:900px] [transform-style:preserve-3d] flex flex-col items-center gap-4 sm:gap-5">
+          <div data-welcome-anim="animate-badge-3d" class="animate-badge-3d [animation-delay:120ms]">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm border border-border-subtle animate-float-soft [animation-delay:850ms] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/60" data-design-text-token="mono-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-glow-pulse" aria-hidden="true"></span>
+              <span>AI Textbook Tutor</span>
+            </span>
+          </div>
+
+          <div data-welcome-anim="animate-title-3d-in" class="animate-title-3d-in [animation-delay:220ms] [transform-style:preserve-3d]">
+            <h1 class="animate-title-3d-float [animation-delay:1050ms] [transform-style:preserve-3d] font-headline font-extrabold tracking-[-0.025em] text-[clamp(2.125rem,4.8vw,3.5rem)] leading-[1.12] text-on-surface text-balance [text-shadow:0_1px_0_#303136,0_2px_0_#25262A,0_3px_0_#1D2742,0_4px_0_#191A1D,0_5px_0_#101113,0_12px_26px_rgba(98,139,255,0.24)]" data-design-text-token="display-md">
+              Welcome to <span class="inline-block [transform-style:preserve-3d] text-primary animate-brand-pulse [animation-delay:1050ms] [text-shadow:0_1px_0_#4768C9,0_2px_0_#334C99,0_3px_0_#1D2742,0_4px_0_#141B2E,0_5px_0_#0B0F1A,0_12px_28px_rgba(161,139,250,0.35)] transition-transform duration-300 hover:scale-105">BOOKORA</span>
+            </h1>
+          </div>
+
+          <p data-welcome-anim="animate-fade-up-3d" class="animate-fade-up-3d [animation-delay:340ms] max-w-xl font-body text-body-lg sm:text-[1.125rem] sm:leading-[1.65] text-on-surface-variant text-pretty">
+            Upload your textbooks in PDF format, ask questions in plain language, and test your knowledge with topic-based MCQ quizzes.
+          </p>
+        </div>
+
+        <!-- Primary Entry Actions -->
+        <div data-welcome-anim="animate-fade-up-3d" class="animate-fade-up-3d [animation-delay:460ms] flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto pt-2">
+          <a id="enter-bookora-btn" href="/sign-in/SignIn.html" class="group relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-md bg-primary text-on-primary font-label text-label-lg transition-all duration-200 ease-out hover:opacity-95 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(98,139,255,0.32)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
+            <span class="relative" data-design-text-token="label-lg">Enter BOOKORA</span>
+            <span class="relative material-symbols-outlined text-[20px] transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <a id="create-account-btn" href="/create-account/CreateAccount.html" class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-md bg-card border border-border-subtle text-on-surface hover:bg-card-hover hover:border-primary/60 font-label text-label-lg transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <span data-design-text-token="label-lg">Create Account</span>
+          </a>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    function showEmblemFallback() {
+      const img = document.getElementById('welcome-emblem-img');
+      const fallback = document.getElementById('welcome-emblem-fallback');
+      if (img) img.hidden = true;
+      if (fallback) fallback.hidden = false;
+    }
+
+    function replayWelcome() {
+      const stage = document.getElementById('welcome-stage');
+      if (!stage) return;
+      stage.querySelectorAll('[data-welcome-anim]').forEach((el) => {
+        const cls = el.getAttribute('data-welcome-anim');
+        if (!cls) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      });
+    }
+
+    function handleLogoClick(event) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      replayWelcome();
+    }
+
+    // Check if the external emblem URL silently loaded a broken image
+    (function checkEmblem() {
+      const img = document.getElementById('welcome-emblem-img');
+      if (img && img.complete && img.naturalWidth === 0) {
+        showEmblemFallback();
+      }
+    })();
+
+    // Smart entry routing: if a demo session is already active, Enter BOOKORA opens the library directly
+    (function syncSignedInTarget() {
+      function checkDemo() {
+        const enterBtn = document.getElementById('enter-bookora-btn');
+        if (!enterBtn) return;
+        try {
+          const rawDemo = localStorage.getItem('smartrag_demo_user');
+          if (rawDemo) {
+            const parsed = JSON.parse(rawDemo);
+            if (parsed && parsed.uid) {
+              enterBtn.href = '/textbook-library/TextbookLibrary.html';
+              return;
+            }
+          }
+        } catch {
+          // Leave default /sign-in/SignIn.html href
+        }
+        enterBtn.href = '/sign-in/SignIn.html';
+      }
+      checkDemo();
+      window.addEventListener('pageshow', checkDemo);
+    })();
+  </script>
+  <script type="module">
+    import { observeAuthState } from '/js/firebase-app.js';
+
+    observeAuthState((user) => {
+      const enterBtn = document.getElementById('enter-bookora-btn');
+      if (!enterBtn) return;
+      if (user) {
+        enterBtn.href = '/textbook-library/TextbookLibrary.html';
+      } else if (!localStorage.getItem('smartrag_demo_user')) {
+        enterBtn.href = '/sign-in/SignIn.html';
+      }
+    }).catch(() => {
+      // If Firebase is unavailable locally, links still work cleanly to Sign In / Create Account
+    });
+  </script>
+
+</body></html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Bookora</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101113',
+        'on-surface': '#F5F5F6',
+        'on-surface-variant': '#A3A3AA',
+        'muted': '#737780',
+        'panel-primary': '#191A1D',
+        'panel-secondary': '#202125',
+        'card': '#25262A',
+        'card-hover': '#2C2D33',
+        'border-subtle': '#303136',
+        'border-strong': '#45464E',
+        'primary': '#628BFF',
+        'on-primary': '#00174B',
+        'primary-container': '#1D2742',
+        'on-primary-container': '#DBE1FF',
+        'secondary': '#A18BFA',
+        'on-secondary': '#1E0061',
+        'secondary-container': '#292340',
+        'on-secondary-container': '#E7DEFF',
+        'success': '#36C98F',
+        'on-success': '#002919',
+        'success-container': '#142B22',
+        'on-success-container': '#8CF0C5',
+        'error': '#F16C76',
+        'on-error': '#410002',
+        'error-container': '#381B1F',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F19626',
+        'on-warning': '#2C1600',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '180ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .stage-3d {
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+
+    .headline-3d {
+      font-size: clamp(2.125rem, 4.8vw, 3.5rem) !important;
+      line-height: 1.12 !important;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      transform-style: preserve-3d;
+      text-shadow:
+        0 1px 0 #303136,
+        0 2px 0 #25262A,
+        0 3px 0 #1D2742,
+        0 4px 0 #191A1D,
+        0 5px 0 #101113,
+        0 12px 26px rgba(98, 139, 255, 0.24);
+    }
+
+    @media (min-width: 640px) {
+      .subtitle-scaled {
+        font-size: 1.125rem;
+        line-height: 1.65;
+      }
+    }
+
+    .brand-3d {
+      display: inline-block;
+      transform-style: preserve-3d;
+      text-shadow:
+        0 1px 0 #4768C9,
+        0 2px 0 #334C99,
+        0 3px 0 #1D2742,
+        0 4px 0 #141B2E,
+        0 5px 0 #0B0F1A,
+        0 12px 28px rgba(161, 139, 250, 0.35);
+    }
+
+    @keyframes bookora-emblem-in {
+      0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes bookora-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes bookora-badge-3d {
+      0% { opacity: 0; transform: perspective(600px) rotateX(-35deg) translateY(10px) scale(0.92); }
+      70% { opacity: 1; transform: perspective(600px) rotateX(6deg) translateY(-2px) scale(1.02); }
+      100% { opacity: 1; transform: perspective(600px) rotateX(0deg) translateY(0) scale(1); }
+    }
+    @keyframes bookora-title-3d-in {
+      0% { opacity: 0; transform: perspective(900px) rotateX(32deg) rotateY(-8deg) translateY(20px) scale(0.9); }
+      68% { opacity: 1; transform: perspective(900px) rotateX(-5deg) rotateY(3deg) translateY(-3px) scale(1.02); }
+      100% { opacity: 1; transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1); }
+    }
+    @keyframes bookora-title-3d-float {
+      0%, 100% { transform: perspective(900px) rotateX(3deg) rotateY(-3deg) translateY(0); }
+      50% { transform: perspective(900px) rotateX(-3deg) rotateY(3deg) translateY(-4px); }
+    }
+    @keyframes bookora-brand-pulse {
+      0%, 100% { transform: translateZ(8px) scale(1); }
+      50% { transform: translateZ(18px) scale(1.03); }
+    }
+    @keyframes bookora-fade-up {
+      0% { opacity: 0; transform: perspective(700px) rotateX(12deg) translateY(12px); }
+      100% { opacity: 1; transform: perspective(700px) rotateX(0deg) translateY(0); }
+    }
+
+    .anim-emblem {
+      animation:
+        bookora-emblem-in 600ms cubic-bezier(0.2, 0, 0, 1) both,
+        bookora-float 4.5s ease-in-out 700ms infinite;
+    }
+    .anim-badge-3d {
+      animation:
+        bookora-badge-3d 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both,
+        bookora-float 5s ease-in-out 850ms infinite;
+    }
+    .anim-title-3d {
+      animation:
+        bookora-title-3d-in 760ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both,
+        bookora-title-3d-float 5.5s ease-in-out 1050ms infinite;
+    }
+    .anim-brand-3d {
+      animation: bookora-brand-pulse 4s ease-in-out 1050ms infinite;
+    }
+    .anim-step-2 {
+      animation: bookora-fade-up 580ms cubic-bezier(0.2, 0, 0, 1) 360ms both;
+    }
+    .anim-step-3 {
+      animation: bookora-fade-up 580ms cubic-bezier(0.2, 0, 0, 1) 480ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Top Header -->
+    <header class="h-14 shrink-0 px-6 border-b border-border-subtle bg-panel-primary flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded bg-primary-container border border-border-subtle flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface tracking-tight" data-design-text-token="title-md">Bookora</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a href="../sign-in/SignIn.html" class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-card font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Sign In</span>
+        </a>
+        <a href="../create-account/CreateAccount.html" class="px-3.5 py-1.5 rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Get Started</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centered Welcome Animation Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-12 sm:py-16">
+      <div id="welcome-stage" class="w-full max-w-2xl flex flex-col items-center text-center gap-8 sm:gap-10">
+
+        <!-- Uploaded Illustration Emblem with Entrance & Float Animation -->
+        <div class="anim-emblem w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-xl bg-panel-primary border border-border-strong p-3 flex items-center justify-center overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmJq1gInSt3wKia5fLBrgx_U7c67LQ4yAZOkElJhgmOEYTpNDYRAOumVAhU6QWXWnY05jPFQAlLRh_VUlc07JaSOfnZf9Og8zw3kNJb0rO40sPNL3Hr31_c3iKJLnD4K-Fyk42x8Qi6RhPRmCP-O1tLwNCW24xS7AnpADXUAcm3KHb-SQJl2b1nAFCFwDf-IiswCMhvEU3nI3bGRWcimgTJqCjuflExHBSg_S-U0XREASGK0zxT5dVlQ" alt="Bookora student with textbook and AI knowledge emblem" class="w-full h-full object-cover rounded-lg">
+        </div>
+
+        <!-- Brand Name & Welcome Message -->
+        <div class="stage-3d flex flex-col items-center gap-4 sm:gap-5">
+          <span class="anim-badge-3d px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm border border-border-subtle" data-design-text-token="mono-sm">
+            AI Textbook Tutor
+          </span>
+          <h1 class="anim-title-3d headline-3d font-headline text-display-md text-on-surface text-balance" data-design-text-token="display-md">
+            Welcome to <span class="brand-3d anim-brand-3d text-primary">Bookora</span>
+          </h1>
+          <p class="anim-step-2 subtitle-scaled max-w-xl font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Upload your textbooks in PDF format, ask questions in plain language, and test your knowledge with topic-based MCQ quizzes.
+          </p>
+        </div>
+
+        <!-- Primary Entry Actions -->
+        <div class="anim-step-3 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto pt-2">
+          <a href="../sign-in/SignIn.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-md bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Enter Bookora</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <a href="../create-account/CreateAccount.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-md bg-card border border-border-subtle text-on-surface hover:bg-card-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Create Account</span>
+          </a>
+        </div>
+
+        <!-- Replay Welcome Animation Control -->
+        
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    function replayWelcome() {
+      const stage = document.getElementById('welcome-stage');
+      const animated = stage.querySelectorAll('.anim-emblem, .anim-step-1, .anim-step-2, .anim-step-3');
+      animated.forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+  </script>
+
+
+</body></html>
