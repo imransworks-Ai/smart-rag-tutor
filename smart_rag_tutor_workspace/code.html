@@ -250,12 +250,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Minimal Student Account Footer -->
       <div class="p-panel-pad border-t border-border-subtle flex items-center justify-between gap-2 animate-fade-up-sm [animation-delay:180ms]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0 transition-transform duration-200 hover:scale-105" aria-hidden="true">AS</div>
-          <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Aarav Sharma</span>
+          <div data-student-initials class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0 transition-transform duration-200 hover:scale-105 animate-pulse" aria-hidden="true"></div>
+          <span data-student-name class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md"></span>
         </div>
         <a href="../textbook-library/TextbookLibrary.html" aria-label="Return to library" title="Return to library" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-150 ease-out active:scale-90">
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">grid_view</span>
         </a>
+        <script>(function(){try{var c=JSON.parse(localStorage.getItem('bookora_student_chrome')||'null');if(!c)return;if(c.initials){document.querySelectorAll('[data-student-initials]').forEach(function(e){e.textContent=c.initials;e.classList.remove('animate-pulse');});}if(c.name){document.querySelectorAll('[data-student-name]').forEach(function(e){e.textContent=c.name;});}}catch(e){}})();</script>
       </div>
     </aside>
 
@@ -470,12 +471,12 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           </div>
 
           <!-- INLINE CHATBOT ERROR / RECOVERY NOTICE -->
-          <article id="chat-error-banner" hidden class="p-5 rounded-md bg-error-container/40 border border-error/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3 animate-fade-up-sm">
-            <div class="flex items-start gap-3 min-w-0">
+          <article id="chat-error-banner" hidden class="p-5 rounded-md bg-error-container/40 border border-error/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3 overflow-hidden animate-fade-up-sm">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
               <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
-              <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex flex-col gap-1 min-w-0 flex-1">
                 <span id="chat-error-title" class="font-title text-title-sm text-on-surface">Unable to Answer Question</span>
-                <p id="chat-error-message" class="font-body text-body-md text-on-surface-variant text-pretty"></p>
+                <p id="chat-error-message" class="font-body text-body-md text-on-surface-variant text-pretty break-words [overflow-wrap:anywhere]"></p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">

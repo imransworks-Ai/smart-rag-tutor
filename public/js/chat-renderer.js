@@ -335,6 +335,16 @@ export function mapChatbotError(err) {
     };
   }
 
+  if (/Missing or insufficient permissions|permission-denied/i.test(rawMsg)) {
+    return {
+      code: 'PERMISSION_DENIED',
+      title: 'Session Needs Refresh',
+      message: 'We could not save this message to cloud storage with your current session. Please retry or sign in again to continue.',
+      recoverable: true,
+      requiresSignIn: true,
+    };
+  }
+
   return {
     code: code || 'CHAT_ERROR',
     title: 'Unable to Answer Question',

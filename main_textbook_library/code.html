@@ -201,14 +201,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Minimal Student Profile Area -->
       <div class="flex items-center gap-3 shrink-0 animate-fade-in [animation-delay:80ms]">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md transition-transform duration-200 hover:scale-105" aria-hidden="true">
-            AS
-          </div>
-          <span class="hidden sm:inline-block font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Aarav Sharma</span>
+          <div data-student-initials class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md transition-transform duration-200 hover:scale-105 animate-pulse" aria-hidden="true"></div>
+          <span data-student-name class="hidden sm:inline-block font-label text-label-lg text-on-surface" data-design-text-token="label-lg"></span>
         </div>
         <a href="/" aria-label="Sign out" title="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-card hover:text-on-surface transition-all duration-200 ease-out active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
         </a>
+        <script>(function(){try{var c=JSON.parse(localStorage.getItem('bookora_student_chrome')||'null');if(!c)return;if(c.initials){document.querySelectorAll('[data-student-initials]').forEach(function(e){e.textContent=c.initials;e.classList.remove('animate-pulse');});}if(c.name){document.querySelectorAll('[data-student-name]').forEach(function(e){e.textContent=c.name;});}}catch(e){}})();</script>
       </div>
     </header>
 

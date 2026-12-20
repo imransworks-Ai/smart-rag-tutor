@@ -215,6 +215,7 @@ function buildLocalUserObject(record) {
     isLocalAccount: true,
   };
   localStorage.setItem('smartrag_demo_user', JSON.stringify(userObj));
+  cacheStudentChrome(userObj.displayName, userObj.email);
   const profiles = readDemoStore('smartrag_demo_profiles', {});
   profiles[uid] = {
     uid,
@@ -407,6 +408,7 @@ export async function loginAsDemoStudent() {
     isLocalAccount: true,
   };
   localStorage.setItem('smartrag_demo_user', JSON.stringify(demoUser));
+  cacheStudentChrome(demoUser.displayName, demoUser.email);
   return Object.assign({}, demoUser, {
     getIdToken: async () => `mock_demo_token:${stableUid}`,
   });
@@ -426,6 +428,7 @@ export async function registerWithEmail(name, email, password) {
     await ensureUserProfile(cred.user, cleanName).catch((profileErr) => {
       console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
     });
+    cacheStudentChrome(cleanName || cred.user.displayName || cleanEmail.split('@')[0], cleanEmail);
     return cred.user;
   } catch (err) {
     if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
@@ -444,6 +447,7 @@ export async function loginWithEmail(email, password) {
     await ensureUserProfile(cred.user).catch((profileErr) => {
       console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
     });
+    cacheStudentChrome(cred.user.displayName || cleanEmail.split('@')[0], cred.user.email || cleanEmail);
     return cred.user;
   } catch (err) {
     if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
@@ -467,6 +471,7 @@ export async function loginWithGoogle() {
     await ensureUserProfile(cred.user).catch((profileErr) => {
       console.warn('Could not sync user profile right away:', profileErr?.message || profileErr);
     });
+    cacheStudentChrome(cred.user.displayName || cred.user.email?.split('@')[0], cred.user.email || '');
     return cred.user;
   } catch (err) {
     if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found' || err?.code === 'auth/popup-closed-by-user') {
@@ -478,6 +483,7 @@ export async function loginWithGoogle() {
 
 export async function logoutStudent() {
   localStorage.removeItem('smartrag_demo_user');
+  localStorage.removeItem('bookora_student_chrome');
   try {
     const { auth } = await getFirebase();
     await signOut(auth);
@@ -513,9 +519,28 @@ export function mapAuthError(error) {
   }
 }
 
+function cacheStudentChrome(name, email = '') {
+  const displayName = String(name || email?.split('@')[0] || 'Student').trim() || 'Student';
+  const initials = computeInitials(displayName, email || '');
+  try {
+    localStorage.setItem('bookora_student_chrome', JSON.stringify({ name: displayName, initials }));
+  } catch {}
+  return { displayName, initials };
+}
+
 export function hydrateStudentChrome(user, profile = null) {
-  const displayName = profile?.name || profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Student';
-  const initials = computeInitials(displayName, user.email || '');
+  const rawName = profile?.name || profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Student';
+  const { displayName, initials } = cacheStudentChrome(rawName, user.email || '');
+
+  document.querySelectorAll('[data-student-initials]').forEach((el) => {
+    el.textContent = initials;
+    el.classList.remove('animate-pulse');
+  });
+
+  document.querySelectorAll('[data-student-name]').forEach((el) => {
+    el.textContent = displayName;
+    el.classList.remove('animate-pulse');
+  });
 
   document.querySelectorAll('div, span').forEach((el) => {
     if (el.children.length === 0) {
@@ -562,6 +587,7 @@ export async function requireAuth(onAuthenticated) {
     const unsub = onAuthStateChanged(auth, async (user) => {
       unsub();
       if (!user) {
+        localStorage.removeItem('bookora_student_chrome');
         const next = encodeURIComponent(window.location.pathname + window.location.search);
         window.location.replace(`/sign-in/SignIn.html?next=${next}`);
         resolve(null);
@@ -707,11 +733,15 @@ export async function createBook(uid, payload, explicitBookId = null) {
     updatedAt: serverTimestamp(),
   };
 
+  if (isLocalSessionActive(auth)) {
+    return { id: bookId, ...docData };
+  }
+
   try {
     await setDoc(doc(db, 'books', bookId), docData);
     return { id: bookId, ...docData };
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       console.warn('Firestore write permission restricted; storing book locally in demo mode.');
       return { id: bookId, ...docData };
     }
@@ -723,26 +753,34 @@ export async function getBook(bookId) {
   const { auth, db } = await getFirebase();
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}`;
+  const loadLocalBook = async () => {
+    const { getLocalPdf } = await import('/js/local-storage.js');
+    const p = await getLocalPdf(bookId);
+    if (!p) return null;
+    return {
+      id: p.bookId,
+      ownerUid: p.ownerUid || 'demo_user',
+      title: p.fileName ? p.fileName.replace(/\.[^/.]+$/, '') : 'Demo Textbook',
+      originalFileName: p.fileName || 'textbook.pdf',
+      fileSize: p.fileSize || 1024,
+      totalPages: p.pageCount || 1,
+      processingStatus: 'ready',
+      processingProgress: 100,
+      createdAt: { toDate: () => new Date(p.createdAt || Date.now()) },
+    };
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return await loadLocalBook();
+  }
+
   try {
     const snap = await getDoc(doc(db, 'books', bookId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
-      const { getLocalPdf } = await import('/js/local-storage.js');
-      const p = await getLocalPdf(bookId);
-      if (p) {
-        return {
-          id: p.bookId,
-          ownerUid: p.ownerUid || 'demo_user',
-          title: p.fileName ? p.fileName.replace(/\.[^/.]+$/, '') : 'Demo Textbook',
-          originalFileName: p.fileName || 'textbook.pdf',
-          fileSize: p.fileSize || 1024,
-          totalPages: p.pageCount || 1,
-          processingStatus: 'ready',
-          processingProgress: 100,
-          createdAt: { toDate: () => new Date(p.createdAt || Date.now()) },
-        };
-      }
+    if (isDemoOrPermissionError(err)) {
+      const localBook = await loadLocalBook();
+      if (localBook) return localBook;
     }
     handleFirestoreError(err, OperationType.GET, path, auth);
   }
@@ -770,10 +808,14 @@ export async function updateBook(bookId, patch) {
   }
   allowed.updatedAt = serverTimestamp();
 
+  if (isLocalSessionActive(auth)) {
+    return;
+  }
+
   try {
     await updateDoc(doc(db, 'books', bookId), allowed);
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return; // ignore in demo mode
     }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
@@ -784,10 +826,13 @@ export async function deleteBook(bookId) {
   const { auth, db } = await getFirebase();
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}`;
+  if (isLocalSessionActive(auth)) {
+    return;
+  }
   try {
     await deleteDoc(doc(db, 'books', bookId));
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return; // ignore in demo mode
     }
     handleFirestoreError(err, OperationType.DELETE, path, auth);
@@ -799,6 +844,29 @@ export async function listUserBooks({ uid, pageSize = 20, cursor = null }) {
   assertValidId(uid, 'uid');
   const path = 'books';
   const safeLimit = clampInt(pageSize, 1, 50, 20);
+  const listLocalBooks = async () => {
+    const { listLocalPdfs } = await import('/js/local-storage.js');
+    const localPdfs = await listLocalPdfs();
+    return {
+      items: localPdfs.map((p) => ({
+        id: p.bookId,
+        ownerUid: uid,
+        title: p.fileName ? p.fileName.replace(/\.[^/.]+$/, '') : 'Demo Textbook',
+        originalFileName: p.fileName || 'textbook.pdf',
+        fileSize: p.fileSize || 1024,
+        totalPages: p.pageCount || 1,
+        processingStatus: 'ready',
+        processingProgress: 100,
+        createdAt: { toDate: () => new Date(p.createdAt || Date.now()) },
+      })),
+      nextCursor: null,
+    };
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return await listLocalBooks();
+  }
+
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -814,23 +882,8 @@ export async function listUserBooks({ uid, pageSize = 20, cursor = null }) {
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
-      const { listLocalPdfs } = await import('/js/local-storage.js');
-      const localPdfs = await listLocalPdfs();
-      return {
-        items: localPdfs.map((p) => ({
-          id: p.bookId,
-          ownerUid: uid,
-          title: p.fileName ? p.fileName.replace(/\.[^/.]+$/, '') : 'Demo Textbook',
-          originalFileName: p.fileName || 'textbook.pdf',
-          fileSize: p.fileSize || 1024,
-          totalPages: p.pageCount || 1,
-          processingStatus: 'ready',
-          processingProgress: 100,
-          createdAt: { toDate: () => new Date(p.createdAt || Date.now()) },
-        })),
-        nextCursor: null,
-      };
+    if (isDemoOrPermissionError(err)) {
+      return await listLocalBooks();
     }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
@@ -914,10 +967,17 @@ export async function createBookChunk(uid, bookId, payload, explicitChunkId = nu
   const { chunkId, docData } = prepareValidatedChunk(uid, bookId, payload, explicitChunkId);
   const path = `books/${bookId}/chunks/${chunkId}`;
 
+  if (isLocalSessionActive(auth)) {
+    return { id: chunkId, ...docData };
+  }
+
   try {
     await setDoc(doc(db, 'books', bookId, 'chunks', chunkId), docData);
     return { id: chunkId, ...docData };
   } catch (err) {
+    if (isDemoOrPermissionError(err)) {
+      return { id: chunkId, ...docData };
+    }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
 }
@@ -941,6 +1001,10 @@ export async function createBookChunksBatch(uid, bookId, chunkEntries) {
     prepared.push({ ref, chunkId: validated.chunkId, docData: validated.docData });
   }
 
+  if (isLocalSessionActive(auth)) {
+    return prepared.map((p) => ({ id: p.chunkId, ...p.docData }));
+  }
+
   try {
     await batch.commit();
     // Verify saved documents after each batch commit
@@ -952,7 +1016,7 @@ export async function createBookChunksBatch(uid, bookId, chunkEntries) {
     }
     return prepared.map((p) => ({ id: p.chunkId, ...p.docData }));
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       console.warn('Firestore chunk batch write skipped (demo / permission fallback); relying on IndexedDB vector index.');
       return prepared.map((p) => ({ id: p.chunkId, ...p.docData }));
     }
@@ -966,6 +1030,19 @@ export async function listBookChunks({ uid, bookId, pageSize = 50, cursor = null
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}/chunks`;
   const safeLimit = clampInt(pageSize, 1, 100, 50);
+  const listLocalChunks = async () => {
+    const { getBookVectorIndex } = await import('/js/local-storage.js');
+    const idx = await getBookVectorIndex(bookId);
+    return {
+      items: idx?.chunks || [],
+      nextCursor: null,
+    };
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return await listLocalChunks();
+  }
+
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -982,13 +1059,8 @@ export async function listBookChunks({ uid, bookId, pageSize = 50, cursor = null
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
-      const { getBookVectorIndex } = await import('/js/local-storage.js');
-      const idx = await getBookVectorIndex(bookId);
-      return {
-        items: idx?.chunks || [],
-        nextCursor: null,
-      };
+    if (isDemoOrPermissionError(err)) {
+      return await listLocalChunks();
     }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
@@ -1280,22 +1352,30 @@ export async function createQuiz(uid, bookId, payload, explicitQuizId = null) {
     updatedAt: serverTimestamp(),
   };
 
+  const saveLocalQuiz = () => {
+    const localDoc = {
+      ...docData,
+      id: quizId,
+      bookId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const store = readDemoStore('smartrag_demo_quizzes', {});
+    store[`${bookId}:${quizId}`] = localDoc;
+    writeDemoStore('smartrag_demo_quizzes', store);
+    return localDoc;
+  };
+
+  if (isLocalSessionActive(auth)) {
+    return saveLocalQuiz();
+  }
+
   try {
     await setDoc(doc(db, 'books', bookId, 'quizzes', quizId), docData);
     return { id: quizId, ...docData };
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const localDoc = {
-        ...docData,
-        id: quizId,
-        bookId,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      const store = readDemoStore('smartrag_demo_quizzes', {});
-      store[`${bookId}:${quizId}`] = localDoc;
-      writeDemoStore('smartrag_demo_quizzes', store);
-      return localDoc;
+      return saveLocalQuiz();
     }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
@@ -1306,6 +1386,19 @@ export async function markQuizSubmitted(bookId, quizId) {
   assertValidId(bookId, 'bookId');
   assertValidId(quizId, 'quizId');
   const path = `books/${bookId}/quizzes/${quizId}`;
+  const updateLocalQuiz = () => {
+    const store = readDemoStore('smartrag_demo_quizzes', {});
+    const key = `${bookId}:${quizId}`;
+    if (store[key]) {
+      store[key].status = 'submitted';
+      store[key].updatedAt = new Date().toISOString();
+      writeDemoStore('smartrag_demo_quizzes', store);
+    }
+  };
+  if (isLocalSessionActive(auth)) {
+    updateLocalQuiz();
+    return;
+  }
   try {
     await updateDoc(doc(db, 'books', bookId, 'quizzes', quizId), {
       status: 'submitted',
@@ -1313,13 +1406,7 @@ export async function markQuizSubmitted(bookId, quizId) {
     });
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const store = readDemoStore('smartrag_demo_quizzes', {});
-      const key = `${bookId}:${quizId}`;
-      if (store[key]) {
-        store[key].status = 'submitted';
-        store[key].updatedAt = new Date().toISOString();
-        writeDemoStore('smartrag_demo_quizzes', store);
-      }
+      updateLocalQuiz();
       return;
     }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
@@ -1331,6 +1418,10 @@ export async function getQuiz(bookId, quizId) {
   assertValidId(bookId, 'bookId');
   assertValidId(quizId, 'quizId');
   const path = `books/${bookId}/quizzes/${quizId}`;
+  if (isLocalSessionActive(auth)) {
+    const store = readDemoStore('smartrag_demo_quizzes', {});
+    return store[`${bookId}:${quizId}`] || null;
+  }
   try {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizzes', quizId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
@@ -1349,6 +1440,17 @@ export async function listBookQuizzes({ uid, bookId, pageSize = 20, cursor = nul
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}/quizzes`;
   const safeLimit = clampInt(pageSize, 1, 50, 20);
+  const listLocalQuizzes = () => {
+    const store = readDemoStore('smartrag_demo_quizzes', {});
+    const items = Object.values(store)
+      .filter((q) => q && q.bookId === bookId && (!q.ownerUid || q.ownerUid === uid))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      .slice(0, safeLimit);
+    return { items, nextCursor: null };
+  };
+  if (isLocalSessionActive(auth)) {
+    return listLocalQuizzes();
+  }
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -1365,12 +1467,7 @@ export async function listBookQuizzes({ uid, bookId, pageSize = 20, cursor = nul
     };
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const store = readDemoStore('smartrag_demo_quizzes', {});
-      const items = Object.values(store)
-        .filter((q) => q && q.bookId === bookId && (!q.ownerUid || q.ownerUid === uid))
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-        .slice(0, safeLimit);
-      return { items, nextCursor: null };
+      return listLocalQuizzes();
     }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
@@ -1395,20 +1492,26 @@ export async function createQuizKey(uid, bookId, quizId, payload) {
     createdAt: serverTimestamp(),
   };
 
+  const saveLocalKey = () => {
+    const localDoc = {
+      ...docData,
+      id: quizId,
+      createdAt: new Date().toISOString(),
+    };
+    const store = readDemoStore('smartrag_demo_quiz_keys', {});
+    store[`${bookId}:${quizId}`] = localDoc;
+    writeDemoStore('smartrag_demo_quiz_keys', store);
+    return localDoc;
+  };
+  if (isLocalSessionActive(auth)) {
+    return saveLocalKey();
+  }
   try {
     await setDoc(doc(db, 'books', bookId, 'quizKeys', quizId), docData);
     return { id: quizId, ...docData };
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const localDoc = {
-        ...docData,
-        id: quizId,
-        createdAt: new Date().toISOString(),
-      };
-      const store = readDemoStore('smartrag_demo_quiz_keys', {});
-      store[`${bookId}:${quizId}`] = localDoc;
-      writeDemoStore('smartrag_demo_quiz_keys', store);
-      return localDoc;
+      return saveLocalKey();
     }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
@@ -1419,6 +1522,10 @@ export async function getQuizKey(bookId, quizId) {
   assertValidId(bookId, 'bookId');
   assertValidId(quizId, 'quizId');
   const path = `books/${bookId}/quizKeys/${quizId}`;
+  if (isLocalSessionActive(auth)) {
+    const store = readDemoStore('smartrag_demo_quiz_keys', {});
+    return store[`${bookId}:${quizId}`] || null;
+  }
   try {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizKeys', quizId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
@@ -1458,21 +1565,27 @@ export async function createQuizResult(uid, bookId, payload, explicitAttemptId =
     submittedAt: serverTimestamp(),
   };
 
+  const saveLocalResult = () => {
+    const localDoc = {
+      ...docData,
+      id: attemptId,
+      bookId,
+      submittedAt: new Date().toISOString(),
+    };
+    const store = readDemoStore('smartrag_demo_quiz_results', {});
+    store[`${bookId}:${attemptId}`] = localDoc;
+    writeDemoStore('smartrag_demo_quiz_results', store);
+    return localDoc;
+  };
+  if (isLocalSessionActive(auth)) {
+    return saveLocalResult();
+  }
   try {
     await setDoc(doc(db, 'books', bookId, 'quizResults', attemptId), docData);
     return { id: attemptId, ...docData };
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const localDoc = {
-        ...docData,
-        id: attemptId,
-        bookId,
-        submittedAt: new Date().toISOString(),
-      };
-      const store = readDemoStore('smartrag_demo_quiz_results', {});
-      store[`${bookId}:${attemptId}`] = localDoc;
-      writeDemoStore('smartrag_demo_quiz_results', store);
-      return localDoc;
+      return saveLocalResult();
     }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
   }
@@ -1484,6 +1597,17 @@ export async function listQuizResults({ uid, bookId, pageSize = 20, cursor = nul
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}/quizResults`;
   const safeLimit = clampInt(pageSize, 1, 50, 20);
+  const listLocalResults = () => {
+    const store = readDemoStore('smartrag_demo_quiz_results', {});
+    const items = Object.values(store)
+      .filter((r) => r && r.bookId === bookId && (!r.ownerUid || r.ownerUid === uid))
+      .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')))
+      .slice(0, safeLimit);
+    return { items, nextCursor: null };
+  };
+  if (isLocalSessionActive(auth)) {
+    return listLocalResults();
+  }
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -1500,12 +1624,7 @@ export async function listQuizResults({ uid, bookId, pageSize = 20, cursor = nul
     };
   } catch (err) {
     if (isDemoOrPermissionError(err)) {
-      const store = readDemoStore('smartrag_demo_quiz_results', {});
-      const items = Object.values(store)
-        .filter((r) => r && r.bookId === bookId && (!r.ownerUid || r.ownerUid === uid))
-        .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')))
-        .slice(0, safeLimit);
-      return { items, nextCursor: null };
+      return listLocalResults();
     }
     handleFirestoreError(err, OperationType.LIST, path, auth);
   }
@@ -1516,6 +1635,10 @@ export async function getQuizResult(bookId, attemptId) {
   assertValidId(bookId, 'bookId');
   assertValidId(attemptId, 'attemptId');
   const path = `books/${bookId}/quizResults/${attemptId}`;
+  if (isLocalSessionActive(auth)) {
+    const store = readDemoStore('smartrag_demo_quiz_results', {});
+    return store[`${bookId}:${attemptId}`] || null;
+  }
   try {
     const snap = await getDoc(doc(db, 'books', bookId, 'quizResults', attemptId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
@@ -1552,11 +1675,14 @@ export async function createIngestionJob(uid, bookId, payload, explicitJobId = n
     updatedAt: serverTimestamp(),
   };
 
+  if (isLocalSessionActive(auth)) {
+    return { id: jobId, ...docData };
+  }
   try {
     await setDoc(doc(db, 'books', bookId, 'ingestionJobs', jobId), docData);
     return { id: jobId, ...docData };
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return { id: jobId, ...docData };
     }
     handleFirestoreError(err, OperationType.CREATE, path, auth);
@@ -1580,10 +1706,13 @@ export async function updateIngestionJob(bookId, jobId, patch) {
   if (patch.lastCompletedPage !== undefined) allowed.lastCompletedPage = clampInt(patch.lastCompletedPage, 0, 20000, 0);
   if (patch.errorMessage !== undefined) allowed.errorMessage = clampStr(patch.errorMessage, 500, '');
 
+  if (isLocalSessionActive(auth)) {
+    return;
+  }
   try {
     await updateDoc(doc(db, 'books', bookId, 'ingestionJobs', jobId), allowed);
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return;
     }
     handleFirestoreError(err, OperationType.UPDATE, path, auth);
@@ -1595,11 +1724,18 @@ export async function getIngestionJob(bookId, jobId) {
   assertValidId(bookId, 'bookId');
   assertValidId(jobId, 'jobId');
   const path = `books/${bookId}/ingestionJobs/${jobId}`;
+  if (isLocalSessionActive(auth)) {
+    return {
+      id: jobId,
+      status: 'processing',
+      currentStage: 2,
+    };
+  }
   try {
     const snap = await getDoc(doc(db, 'books', bookId, 'ingestionJobs', jobId));
     return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return {
         id: jobId,
         status: 'processing',
@@ -1616,6 +1752,9 @@ export async function listIngestionJobs({ uid, bookId, pageSize = 10, cursor = n
   assertValidId(bookId, 'bookId');
   const path = `books/${bookId}/ingestionJobs`;
   const safeLimit = clampInt(pageSize, 1, 50, 10);
+  if (isLocalSessionActive(auth)) {
+    return { items: [], nextCursor: null };
+  }
   try {
     const constraints = [
       where('ownerUid', '==', uid),
@@ -1631,7 +1770,7 @@ export async function listIngestionJobs({ uid, bookId, pageSize = 10, cursor = n
       nextCursor: snap.docs.length === safeLimit ? snap.docs[snap.docs.length - 1] : null,
     };
   } catch (err) {
-    if (localStorage.getItem('smartrag_demo_user') || /permission|insufficient|Missing or insufficient permissions/i.test(err?.message || '')) {
+    if (isDemoOrPermissionError(err)) {
       return { items: [], nextCursor: null };
     }
     handleFirestoreError(err, OperationType.LIST, path, auth);

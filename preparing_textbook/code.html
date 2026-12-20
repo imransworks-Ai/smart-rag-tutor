@@ -209,9 +209,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pop-in transition-transform duration-200 hover:scale-105" aria-hidden="true">
-        AS
-      </div>
+      <div data-student-initials class="w-8 h-8 rounded-full bg-secondary-container border border-border-subtle flex items-center justify-center text-on-secondary-container font-label text-label-md animate-pulse transition-transform duration-200 hover:scale-105" aria-hidden="true"></div>
+      <script>(function(){try{var c=JSON.parse(localStorage.getItem('bookora_student_chrome')||'null');if(c&&c.initials){document.querySelectorAll('[data-student-initials]').forEach(function(e){e.textContent=c.initials;e.classList.remove('animate-pulse');});}}catch(e){}})();</script>
     </header>
 
     <!-- Main Processing Timeline Container -->

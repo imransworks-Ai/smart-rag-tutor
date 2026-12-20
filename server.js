@@ -312,7 +312,13 @@ for (const route of routes) {
   }
 }
 
-app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
+app.use('/js', express.static(path.join(__dirname, 'public', 'js'), {
+  etag: true,
+  maxAge: 0,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  },
+}));
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts')));
 app.use(express.static(__dirname));
 
