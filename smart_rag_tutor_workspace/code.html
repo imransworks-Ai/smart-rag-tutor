@@ -315,19 +315,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 Your AI tutor uses the content of this book to answer your questions.
               </p>
             </div>
-            <div class="w-full max-w-lg flex flex-col gap-2.5">
-              <button type="button" onclick="useSuggestion(&#39;Explain the main concept of Chapter 1.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:110ms]">
-                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain the main concept of Chapter 1.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
-              </button>
-              <button type="button" onclick="useSuggestion(&#39;Give me a short answer about normalization.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:160ms]">
-                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Give me a short answer about normalization.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
-              </button>
-              <button type="button" onclick="useSuggestion(&#39;Explain an exercise question from this book.&#39;)" class="group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm [animation-delay:210ms]">
-                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Explain an exercise question from this book.</span>
-                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
-              </button>
+            <div id="chat-suggestions-list" class="w-full max-w-lg flex flex-col gap-2.5" aria-live="polite">
+              <div class="h-[52px] w-full rounded-md bg-panel-secondary border border-border-subtle animate-pulse"></div>
+              <div class="h-[52px] w-full rounded-md bg-panel-secondary border border-border-subtle animate-pulse [animation-delay:80ms]"></div>
+              <div class="h-[52px] w-full rounded-md bg-panel-secondary border border-border-subtle animate-pulse [animation-delay:160ms]"></div>
             </div>
           </section>
 
@@ -1036,6 +1027,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       formatMessageTimestamp,
       buildFollowupRetrievalQuery,
       mapChatbotError,
+      buildBookSuggestions,
     } from '/js/chat-renderer.js';
     import {
       exportAnswerPdf,
@@ -1655,6 +1647,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
 
       renderSidebarBooks();
       renderActiveMessages();
+      renderBookSuggestions(book, null);
 
       const convPromise = listBookConversations({ uid: state.user.uid, bookId: book.id, pageSize: CONV_PAGE_SIZE })
         .then((res) => {
@@ -1682,6 +1675,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
             window.__activeBookIndex = idx;
             document.getElementById('center-index-status').textContent =
               idx.source === 'indexeddb' ? `Ready (${idx.chunks.length} cached)` : `Ready (${idx.chunks.length} indexed)`;
+            renderBookSuggestions(book, idx);
           }
         } catch (err) {
           console.error(err);
@@ -1691,6 +1685,37 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
       }
 
       await convPromise;
+    }
+
+    function renderBookSuggestions(book, bookIndex) {
+      const container = document.getElementById('chat-suggestions-list');
+      if (!container) return;
+      const chunks = Array.isArray(bookIndex?.chunks) ? bookIndex.chunks : [];
+      const prompts = buildBookSuggestions(book, chunks);
+      const delays = ['[animation-delay:110ms]', '[animation-delay:160ms]', '[animation-delay:210ms]'];
+      container.innerHTML = '';
+      prompts.forEach((promptText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `group w-full p-3.5 rounded-md bg-panel-secondary border border-border-subtle hover:border-primary hover:bg-card text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] animate-fade-up-sm ${delays[idx] || ''}`;
+        btn.addEventListener('click', () => {
+          window.useSuggestion?.(promptText);
+        });
+
+        const label = document.createElement('span');
+        label.className = 'font-body text-body-md text-on-surface';
+        label.setAttribute('data-design-text-token', 'body-md');
+        label.textContent = promptText;
+
+        const icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined text-[18px] text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = 'arrow_forward';
+
+        btn.appendChild(label);
+        btn.appendChild(icon);
+        container.appendChild(btn);
+      });
     }
 
     document.getElementById('btn-new-chat').addEventListener('click', () => {
@@ -1889,6 +1914,7 @@ CREATE TABLE Students (StudentID INT PRIMARY KEY, DeptID INT REFERENCES Departme
           document.getElementById('center-index-status').textContent = 'Empty Library';
           renderSidebarBooks();
           renderActiveMessages();
+          renderBookSuggestions(null, null);
         }
       } catch (err) {
         console.error(err);

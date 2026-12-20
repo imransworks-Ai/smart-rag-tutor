@@ -353,3 +353,204 @@ export function mapChatbotError(err) {
     requiresSignIn: false,
   };
 }
+
+const GENERIC_SECTION_RE = /^(?:general|untitled|unknown|none|n\/a|table of contents|contents|preface|foreword|acknowledg?e?ments?|copyright|index|bibliography|references|appendix|glossary|cover|title page|page\s+\d+|\d+(?:\.\d+)*)$/i;
+const EXERCISE_SECTION_RE = /\b(?:exercises?|practice\s+(?:questions?|problems?)|review\s+questions?|problem\s+set|end[- ]of[- ]chapter|quiz\s+yourself|test\s+your\s+knowledge|self[- ]assessment|short\s+questions?|long\s+questions?)\b/i;
+const TOPIC_STOPWORDS = new Set([
+  'about', 'above', 'across', 'after', 'again', 'against', 'along', 'among', 'another', 'answer',
+  'around', 'because', 'before', 'below', 'between', 'chapter', 'could', 'different', 'during',
+  'either', 'every', 'example', 'examples', 'exercise', 'exercises', 'figure', 'first', 'following',
+  'found', 'general', 'given', 'however', 'important', 'including', 'inside', 'instead', 'into',
+  'large', 'later', 'learn', 'learning', 'lesson', 'many', 'meaning', 'might', 'more', 'most',
+  'never', 'number', 'other', 'others', 'overview', 'page', 'pages', 'part', 'people', 'point',
+  'possible', 'practice', 'question', 'questions', 'rather', 'read', 'reading', 'review', 'right',
+  'second', 'section', 'several', 'should', 'shown', 'since', 'small', 'something', 'sometimes',
+  'still', 'study', 'such', 'summary', 'system', 'table', 'textbook', 'their', 'there', 'these',
+  'thing', 'things', 'think', 'third', 'those', 'though', 'three', 'through', 'together', 'topic',
+  'under', 'understanding', 'unit', 'until', 'using', 'usually', 'value', 'values', 'various',
+  'very', 'where', 'whether', 'which', 'while', 'within', 'without', 'word', 'words', 'work',
+  'working', 'world', 'would', 'write', 'years',
+]);
+
+function cleanLabel(raw, maxLen = 58) {
+  let s = String(raw || '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\d.\-–—:•*#]+\s*/, '')
+    .replace(/[\s.,;:!?–—-]+$/, '')
+    .trim();
+  if (!s || s.length < 3) return '';
+  if (s.length > maxLen) {
+    s = `${s.slice(0, maxLen - 1).replace(/\s+\S*$/, '').trim()}…`;
+  }
+  return s;
+}
+
+function isMeaningfulSection(label) {
+  if (!label || label.length < 4 || label.length > 90) return false;
+  if (GENERIC_SECTION_RE.test(label)) return false;
+  if (/^[\d\s.\-–—:()]+$/.test(label)) return false;
+  if (!/[A-Za-z\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF]/.test(label)) return false;
+  return true;
+}
+
+function cleanBookTitle(book) {
+  const raw = book?.title || book?.originalFileName || '';
+  const noExt = String(raw).replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ');
+  return cleanLabel(noExt, 54) || 'this textbook';
+}
+
+function extractKeyTopicsFromChunks(chunks, excludeLowerSet) {
+  const phraseCounts = new Map();
+  const wordCounts = new Map();
+  const sampleStep = Math.max(1, Math.floor(chunks.length / 40));
+
+  for (let i = 0; i < chunks.length; i += sampleStep) {
+    const text = String(chunks[i]?.content || '');
+    if (!text) continue;
+
+    // Score capitalized 2-3 word conceptual phrases (e.g., "Binary Search Tree", "Cell Division")
+    const phrases = text.match(/\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,}){1,2}\b/g) || [];
+    for (const p of phrases) {
+      const cleaned = cleanLabel(p, 42);
+      const lower = cleaned.toLowerCase();
+      if (!cleaned || excludeLowerSet.has(lower)) continue;
+      if (TOPIC_STOPWORDS.has(lower.split(' ')[0])) continue;
+      phraseCounts.set(cleaned, (phraseCounts.get(cleaned) || 0) + 2);
+    }
+
+    // Also count recurring domain words across the textbook
+    const words = text.match(/\b[A-Za-z][A-Za-z-]{4,24}\b/g) || [];
+    for (const w of words) {
+      const lower = w.toLowerCase();
+      if (TOPIC_STOPWORDS.has(lower) || excludeLowerSet.has(lower)) continue;
+      if (/^(?:chapter|section|figure|table|https?|www)$/i.test(lower)) continue;
+      wordCounts.set(lower, (wordCounts.get(lower) || 0) + 1);
+    }
+  }
+
+  const rankedPhrases = [...phraseCounts.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([phrase]) => phrase);
+
+  const rankedWords = [...wordCounts.entries()]
+    .filter(([, count]) => count >= 3)
+    .sort((a, b) => b[1] - a[1])
+    .map(([word]) => word);
+
+  return [...rankedPhrases, ...rankedWords];
+}
+
+export function buildBookSuggestions(book, chunks = []) {
+  if (!book) {
+    return [
+      'Upload a textbook to ask grounded questions about it.',
+      'Summarize the core concepts once your book is ready.',
+      'Request a short answer or detailed explanation from any chapter.',
+    ];
+  }
+
+  const bookTitle = cleanBookTitle(book);
+  const safeChunks = Array.isArray(chunks) ? chunks : [];
+
+  const chapters = [];
+  const chapterSeen = new Set();
+  const headings = [];
+  const headingSeen = new Set();
+  let exerciseLocation = null;
+
+  for (const ch of safeChunks) {
+    const rawChapter = String(ch?.chapter || '').replace(/\s+/g, ' ').trim();
+    const rawHeading = String(ch?.heading || '').replace(/\s+/g, ' ').trim();
+    const rawContent = String(ch?.content || '');
+
+    if (isMeaningfulSection(rawChapter)) {
+      const key = rawChapter.toLowerCase();
+      if (!chapterSeen.has(key)) {
+        chapterSeen.add(key);
+        chapters.push(cleanLabel(rawChapter, 52));
+      }
+    }
+
+    if (isMeaningfulSection(rawHeading)) {
+      const key = rawHeading.toLowerCase();
+      if (!headingSeen.has(key) && !chapterSeen.has(key)) {
+        headingSeen.add(key);
+        headings.push(cleanLabel(rawHeading, 52));
+      }
+    }
+
+    if (!exerciseLocation && (EXERCISE_SECTION_RE.test(rawHeading) || EXERCISE_SECTION_RE.test(rawContent.slice(0, 1400)))) {
+      exerciseLocation = isMeaningfulSection(rawChapter)
+        ? cleanLabel(rawChapter, 46)
+        : (isMeaningfulSection(rawHeading) ? cleanLabel(rawHeading, 46) : null);
+    }
+  }
+
+  const usedTopics = new Set([bookTitle.toLowerCase()]);
+  chapters.forEach((c) => usedTopics.add(c.toLowerCase()));
+  headings.forEach((h) => usedTopics.add(h.toLowerCase()));
+
+  const extractedTopics = safeChunks.length > 0 ? extractKeyTopicsFromChunks(safeChunks, usedTopics) : [];
+
+  const suggestions = [];
+  const seenPrompts = new Set();
+  const pushUnique = (text) => {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    const key = clean.toLowerCase();
+    if (!clean || seenPrompts.has(key) || suggestions.length >= 3) return;
+    seenPrompts.add(key);
+    suggestions.push(clean);
+  };
+
+  // Slot 1: First meaningful chapter/heading, or overview of active book title
+  if (chapters.length > 0) {
+    pushUnique(`Explain the main concepts of ${chapters[0]}.`);
+  } else if (headings.length > 0) {
+    pushUnique(`Explain the main concepts of "${headings[0]}".`);
+  } else {
+    pushUnique(`Summarize the main concepts covered in "${bookTitle}".`);
+  }
+
+  // Slot 2: Distinct heading, second chapter, or top recurring key term from this book
+  const slot2Heading = headings.find((h) => !chapters[0] || h.toLowerCase() !== chapters[0].toLowerCase());
+  const slot2Chapter = chapters.length > 1 ? chapters[1] : null;
+  if (slot2Heading) {
+    pushUnique(`Give me a short answer about ${slot2Heading}.`);
+  } else if (slot2Chapter) {
+    pushUnique(`Give me a short answer summarizing ${slot2Chapter}.`);
+  } else if (extractedTopics.length > 0) {
+    pushUnique(`Give me a short answer about ${extractedTopics[0]}.`);
+  } else {
+    pushUnique(`What are the key definitions introduced in "${bookTitle}"?`);
+  }
+
+  // Slot 3: Real exercise question from the book (if detected), or another distinct chapter/topic
+  if (exerciseLocation) {
+    pushUnique(`Explain an exercise question from ${exerciseLocation}.`);
+  } else if (chapters.length > 2) {
+    pushUnique(`Give me key takeaways from ${chapters[2]}.`);
+  } else if (headings.length > 1) {
+    pushUnique(`Explain ${headings[1]} in detail with examples from this book.`);
+  } else if (extractedTopics.length > 1) {
+    pushUnique(`Explain ${extractedTopics[1]} as covered in "${bookTitle}".`);
+  } else if (slot2Chapter) {
+    pushUnique(`Compare key ideas from ${chapters[0]} and ${slot2Chapter}.`);
+  } else {
+    pushUnique(`What are the most important exam takeaways from "${bookTitle}"?`);
+  }
+
+  // Safety guarantee: always fill 3 unique active-book prompts
+  const fallbacks = [
+    `Summarize the key takeaways from "${bookTitle}".`,
+    `Explain an important example from "${bookTitle}".`,
+    `List the core concepts covered in "${bookTitle}".`,
+  ];
+  for (const fb of fallbacks) {
+    if (suggestions.length >= 3) break;
+    pushUnique(fb);
+  }
+
+  return suggestions;
+}
